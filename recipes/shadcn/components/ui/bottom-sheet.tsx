@@ -41,7 +41,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *
  * 모양: 최대 480 으로 가운데, 위 두 모서리 r6 24, 그림자 없이 딤(overlay-dim 라이트 0.50 · 다크 0.65)과 표면 색으로 뜬다.
  * 높이는 내용만큼이고 화면 높이의 90% 를 넘지 않는다(넘을 내용은 페이지로). 바닥 버튼 아래에 안전 영역을 더한다.
- * 머리 위 24 · 아래 16 · 사이 8, 제목 t8 22 / 30 · 700 · 설명 t5 fg-neutral-muted. 닫기 버튼이 있으면 제목 오른쪽 64(24 + 원 28 + 12).
+ * 머리 위 24 · 아래 16 · 사이 8, 제목 t8 22 / 30 · 700 · 설명 t5 fg-neutral-muted. 머리 바로 아래가 끝 흐림 없는 본문이면 머리 아래 16 을
+ * 머리 12 + 본문 위 안쪽 4 로 나눈다 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게. 닫기 버튼이 있으면 제목 오른쪽 64(24 + 원 28 + 12).
  * 닫기 버튼은 28 원(bg-neutral-weak · 아이콘 14 fg-neutral) · 누르는 영역 44, 위 24 · 오른쪽 24. 누르면 bg-neutral-weak-pressed +
  * 2px 거리 축소(기준 28), 호버는 누름 색. 이름 "닫기". 본문이 맨 끝(바닥이 없을 때)이면 아래 16 을 둔다.
  * 끝 흐림(scrollFog, bottom-sheet.yaml · scroll-fog.yaml overlayBody) — 걸 본문인지는 내용의 종류로 정한다(칸 두셋처럼 늘 들어맞는
@@ -283,6 +284,15 @@ const BACK = [
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus-ring",
 ].join(" ");
 
+// 머리 — 위 24 · 아래 16 · 사이 8. 머리 바로 아래(머리 동작 · 닫기 버튼 건너)가 끝 흐림 없는 본문이면 아래 12 — 본문 위 안쪽 4 와 합쳐 16
+// (bottom-sheet.yaml header.paddingBottom · body.paddingTop)
+const HEADER = [
+  "flex shrink-0 flex-col gap-x2 px-global-gutter pb-x4 pt-x6",
+  "[&:has(+[data-slot=bottom-sheet-body]:not([data-scroll-fog]))]:pb-x3",
+  "[&:has(+[data-slot=bottom-sheet-header-action]+[data-slot=bottom-sheet-body]:not([data-scroll-fog]))]:pb-x3",
+  "[&:has(~[data-slot=bottom-sheet-close]+[data-slot=bottom-sheet-body]:not([data-scroll-fog]))]:pb-x3",
+].join(" ");
+
 // 머리 오른쪽 동작(headerAction) — Button ghost 아이콘만 36 하나. 닫기 원(28) 왼쪽 사이 4 · 세로는 닫기 원 가운데(위 24 + 14 — 큰 글자에서는
 // 닫기 원과 함께 제목 첫 줄을 따라 내려간다),
 // 닫기 버튼이 없으면 닫기 자리(오른쪽 화면 여백). 제목은 남은 폭(닫기 자리 40 + 4 + 36 = 80, 닫기가 없으면 36 + 4 + 8 = 48)을 비운다(bottom-sheet.yaml 축 headerAction)
@@ -417,7 +427,7 @@ const BottomSheetContent = React.forwardRef<React.ElementRef<typeof DrawerPrimit
             <ChevronLeft aria-hidden strokeWidth={2} />
           </button>
         )}
-        <div data-slot="bottom-sheet-header" className="flex shrink-0 flex-col gap-x2 px-global-gutter pb-x4 pt-x6">
+        <div data-slot="bottom-sheet-header" className={HEADER}>
           <DrawerPrimitive.Title
             data-slot="bottom-sheet-title"
             className={cn(
@@ -465,7 +475,14 @@ BottomSheetContent.displayName = "BottomSheetContent";
 // 본문 — 좌우 화면 여백 24, 넘치면 이 안에서 스크롤. 바닥이 없어 맨 끝이면 아래 16(바닥의 아래 여백).
 // 끝에 닿아도 뒤 화면이 따라 스크롤되지 않는다(overscroll-behavior: contain — Scroll Area)
 const BODY = "min-h-0 flex-1 overflow-y-auto overscroll-contain px-global-gutter";
-const BODY_PLAIN = "last:pb-x4";
+// 머리 바로 아래(머리 동작 · 닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
+// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다
+const BODY_PLAIN = [
+  "last:pb-x4",
+  "[[data-slot=bottom-sheet-header]+&]:pt-x1 [[data-slot=bottom-sheet-header]+&]:scroll-pt-x1",
+  "[[data-slot=bottom-sheet-header-action]+&]:pt-x1 [[data-slot=bottom-sheet-header-action]+&]:scroll-pt-x1",
+  "[[data-slot=bottom-sheet-close]+&]:pt-x1 [[data-slot=bottom-sheet-close]+&]:scroll-pt-x1",
+].join(" ");
 // 끝 흐림(scrollFog) — 본문 안 여백 위 20 · 아래 80(바닥이 있어도), 스크롤 여유도 위 20 · 아래 80
 const BODY_FOG = "pt-[20px] pb-[80px] scroll-pt-[20px] scroll-pb-[80px]";
 

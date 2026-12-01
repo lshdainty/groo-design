@@ -38,7 +38,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  * 모양: 화면 높이 전체(dvh), 붙은 쪽 끝 — 모서리 · 그림자 · 선 없이 딤(overlay-dim 라이트 0.50 · 다크 0.65)과 표면 색(bg-layer-floating)으로
  *   뜬다. 폭은 왼쪽 80% · 오른쪽 480 · 720 · 960(화면의 80% 를 넘지 않는다 — 딤이 늘 20% 남는다). 붙은 쪽 안전 영역(가로 노치)은 폭에
  *   더하고, 패널 내용 맨 아래에 아래 안전 영역을 둔다(바닥이 없어도).
- *   머리 위 24(+ 위 안전 영역) · 좌우 24 · 아래 16 · 최소 70 · 사이 6, 제목 t8 22 / 30 · 700 · 설명 t5 fg-neutral-muted. 닫기 버튼이 있으면
+ *   머리 위 24(+ 위 안전 영역) · 좌우 24 · 아래 16 · 최소 70 · 사이 6, 제목 t8 22 / 30 · 700 · 설명 t5 fg-neutral-muted. 머리 바로 아래가 끝 흐림
+ *   없는 본문이면 머리 아래 16 을 머리 12(최소 66) + 본문 위 안쪽 4 로 나눈다 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게. 닫기 버튼이 있으면
  *   머리 오른쪽 52. 닫기 버튼은 52 투명 상자 · 아이콘 22 fg-neutral-subtle — 아이콘이 위 28 · 오른쪽 24. 누르면 bg-layer-floating-pressed +
  *   2px 거리 축소(52 → 0.962), 호버는 누름 색, 키보드 포커스에 2px 링(띄움 2). 이름 "닫기".
  *   본문 좌우 24(왼쪽 패널 — 주 메뉴는 16: Side Navigation 의 항목 좌우 8 이 들어와 아이콘이 제목과 같은 24 에 선다), 맨 끝이면 아래 24.
@@ -244,9 +245,12 @@ const SIZE = {
 } as const;
 
 // 머리 — 위 24(+ 위 안전 영역) · 좌우 24 · 아래 16 · 최소 70 · 사이 6. 본문이 위로 스크롤되면 안쪽 아래 1px stroke-neutral-subtle(150ms) —
-// 본문이 흐림 마스크를 걸어도 선이 흐려지지 않게 머리에 그린다
+// 본문이 흐림 마스크를 걸어도 선이 흐려지지 않게 머리에 그린다.
+// 머리 바로 아래(닫기 버튼 건너)가 끝 흐림 없는 본문이면 아래 12 · 최소 66 — 본문 위 안쪽 4 와 합쳐 16 · 70(side-panel.yaml)
 const HEADER = [
   "flex min-h-[calc(70px+env(safe-area-inset-top))] shrink-0 flex-col gap-x1_5 px-x6 pb-x4 pt-[calc(var(--spacing-x6)+env(safe-area-inset-top))]",
+  "[&:has(+[data-slot=side-panel-body]:not([data-scroll-fog]))]:pb-x3 [&:has(+[data-slot=side-panel-body]:not([data-scroll-fog]))]:min-h-[calc(66px+env(safe-area-inset-top))]",
+  "[&:has(~[data-slot=side-panel-close]+[data-slot=side-panel-body]:not([data-scroll-fog]))]:pb-x3 [&:has(~[data-slot=side-panel-close]+[data-slot=side-panel-body]:not([data-scroll-fog]))]:min-h-[calc(66px+env(safe-area-inset-top))]",
   "[transition:box-shadow_var(--motion-duration-color-transition)_var(--motion-ease-easing)]",
   "[&:has(~[data-slot=side-panel-body][data-scrolled])]:shadow-[inset_0_-1px_0_0_var(--color-stroke-neutral-subtle)]",
 ].join(" ");
@@ -469,7 +473,13 @@ const BODY = [
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus-ring",
 ].join(" ");
 const BODY_SIDE: Record<Side, string> = { left: "px-x4", right: "px-x6" };
-const BODY_PLAIN = "last:pb-x6";
+// 머리 바로 아래(닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
+// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다
+const BODY_PLAIN = [
+  "last:pb-x6",
+  "[[data-slot=side-panel-header]+&]:pt-x1 [[data-slot=side-panel-header]+&]:scroll-pt-x1",
+  "[[data-slot=side-panel-close]+&]:pt-x1 [[data-slot=side-panel-close]+&]:scroll-pt-x1",
+].join(" ");
 // 끝 흐림(scrollFog) — 본문 안 여백 위 20 · 아래 80(바닥이 있어도), 스크롤 여유도 위 20 · 아래 80
 const BODY_FOG = "pt-[20px] pb-[80px] scroll-pt-[20px] scroll-pb-[80px]";
 

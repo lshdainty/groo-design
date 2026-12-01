@@ -202,10 +202,15 @@ function sheetLook(brand: Brand, reduced: number): SheetLook {
   const pressed = resolveState(spec, {}, 'pressed');
   const focused = resolveState(spec, {}, 'focused');
   const h = resolveState(spec, { handle: 'shown' }, 'enabled');
+  const fogged = resolveState(spec, { scrollFog: 'on' }, 'enabled');
   const w = 'bottom-sheet';
   const c = close('bottom-sheet', v, pressed, brand);
   // 머리 오른쪽 — "64(24 + 원 28 + 12)": 오른쪽 거리 + 원 + 제목과의 사이
-  const hd = header(v, w, { slot: 'header.paddingX', re: /오른쪽\s*(\d+)/ });
+  const split = header(v, w, { slot: 'header.paddingX', re: /오른쪽\s*(\d+)/ });
+  // 머리 아래 16 — 끝 흐림이면 나누지 않고(16), 끄면 머리 12 + 본문 위 안쪽 4 로 나눈다. 두 길의 합이 같아야 겉모습이 같다
+  const insetTop = len(v['body.paddingTop'], `${w} body.paddingTop(본문 위 안쪽)`);
+  const hd = { ...split, padBottom: len(fogged['header.paddingBottom'], `${w} scrollFog header.paddingBottom`) };
+  same(split.padBottom + insetTop, hd.padBottom, `${w} 머리 아래 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
   const parts = /(\d+)\s*\+\s*원\s*(\d+)\s*\+\s*(\d+)/.exec(noteOf(v['header.paddingX']));
   if (!parts) throw new Error('bottom-sheet.yaml header.paddingX 비고에서 "N + 원 N + N" 을 찾지 못했다');
   same(Number(parts[1]), c.right, 'bottom-sheet 머리 오른쪽 — 닫기 버튼의 오른쪽 거리');
@@ -226,7 +231,7 @@ function sheetLook(brand: Brand, reduced: number): SheetLook {
     header: hd,
     title: text(v, 'title', brand, w),
     description: text(v, 'description', brand, w),
-    body: { padX: len(v['body.paddingX'], `${w} body.paddingX`), padBottom: len(v['body.paddingBottom'], `${w} body.paddingBottom(바닥이 없을 때)`) },
+    body: { padX: len(v['body.paddingX'], `${w} body.paddingX`), insetTop, padBottom: len(v['body.paddingBottom'], `${w} body.paddingBottom(바닥이 없을 때)`) },
     // 본문 끝 흐림(scrollFog=on) — Scroll Fog overlayBody 와 같은지 확인한 값
     fog: overlayFog('bottom-sheet'),
     footer: footer(v, w),

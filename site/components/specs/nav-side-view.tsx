@@ -793,6 +793,8 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
   const fogStyle = fog ? fogMaskStyle(look.fog.mask, { top: look.fog.top, bottom: look.fog.bottom }) : {};
   const padX = bodyPadX ?? (left ? look.body.padXLeft : look.body.padX);
   const closeTarget = Math.max(look.close.target, look.close.size);
+  // 머리 아래 16 · 최소 70 — 끝 흐림이 없으면 머리 12 · 66 + 본문 위 안쪽 4 로 나눈다(첫 줄 초점 고리가 스크롤 칸에 들게)
+  const inset = fog ? 0 : look.body.insetTop;
   return (
     <>
       {dim && (
@@ -838,9 +840,9 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
             rowGap: H.gap,
             flexShrink: 0,
             boxSizing: 'border-box',
-            minHeight: H.minH + safeTop,
+            minHeight: H.minH - inset + safeTop,
             paddingTop: H.padTop + safeTop,
-            paddingBottom: H.padBottom,
+            paddingBottom: H.padBottom - inset,
             paddingLeft: H.padX,
             paddingRight: close ? closeTarget : H.padX,
             boxShadow: `inset 0 -${look.divider.h}px 0 ${scrolled ? ncv(look.divider.color, mode) : 'transparent'}`,
@@ -878,7 +880,7 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
             minHeight: 0,
             overflowY: live ? 'auto' : 'hidden',
             overflowX: 'hidden',
-            paddingTop: fog ? look.fog.padTop : 0,
+            paddingTop: fog ? look.fog.padTop : inset,
             paddingBottom: fog ? look.fog.padBottom : footer ? 0 : look.body.padBottom,
             paddingLeft: padX,
             paddingRight: padX,

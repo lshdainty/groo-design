@@ -294,6 +294,10 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
   const hd = look.handle;
   const live = !!onClose || !!rootProps;
   const body = useBodyScroll();
+  // 머리 아래 16 — 머리 바로 아래가 끝 흐림 없는 본문이면 머리 12 + 본문 위 안쪽 4 로 나눈다(첫 줄 초점 고리가 스크롤 칸에 들게).
+  // 끝 흐림(본문 위 20 이 이미 그 자리) · 위에 붙는 칸이 있으면 나누지 않는다
+  const inset = fog || top ? 0 : look.body.insetTop;
+  const head = inset ? { ...look.header, padBottom: look.header.padBottom - inset } : look.header;
   return (
     <div
       ref={ref}
@@ -333,7 +337,7 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
           </>
         ))}
       {close && <OvCloseButton look={look.close} ring={look.ring} mode={mode} state={closeState} onClick={closeState ? undefined : onClose} marks={marks} />}
-      <Head hd={look.header} title={title} description={description} t={look.title} d={look.description} mode={mode} close={close} titleId={titleId} descId={descId} marks={marks} decor={decor?.header} />
+      <Head hd={head} title={title} description={description} t={look.title} d={look.description} mode={mode} close={close} titleId={titleId} descId={descId} marks={marks} decor={decor?.header} />
       {top ? (
         <div data-ov-top="" style={{ position: 'relative', flex: 'none', paddingLeft: bodyPad ? look.body.padX : 0, paddingRight: bodyPad ? look.body.padX : 0 }}>
           {top}
@@ -342,6 +346,7 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
       <Body
         fog={fog ? look.fog : undefined}
         padX={bodyPad ? look.body.padX : 0}
+        padTop={inset}
         trail={footer ? 0 : look.body.padBottom}
         hasHead
         state={{ scrolled: false }}

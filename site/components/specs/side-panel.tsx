@@ -183,7 +183,7 @@ const Layout: Fig = ({ caption }) => {
         <div className="flex flex-col items-center gap-2">
           {frame(false, true)}
           <Cap w={480}>
-            머리 위 {p.header.padTop} · 좌우 {p.header.padX} · 아래 {p.header.padBottom}, 제목 {parseFloat(p.title.fontSize)} / {parseFloat(p.title.lineHeight)} · {p.title.fontWeight} · 설명 {parseFloat(p.description.fontSize)} / {parseFloat(p.description.lineHeight)} · 사이 {p.header.gap}. 닫기 상자 {p.close.size} · 아이콘 {p.close.icon}(위 {p.close.top} · 오른쪽 {p.close.right}). 본문 좌우 {p.body.padX}, 바닥 위 {p.footer.padTop} · 아래 {p.footer.padBottom} · 버튼 사이 {p.footer.gap}
+            머리 위 {p.header.padTop} · 좌우 {p.header.padX} · 아래 {p.header.padBottom - p.body.insetTop} + 본문 위 안쪽 {p.body.insetTop}(끝 흐림을 켜면 머리 아래 {p.header.padBottom}), 제목 {parseFloat(p.title.fontSize)} / {parseFloat(p.title.lineHeight)} · {p.title.fontWeight} · 설명 {parseFloat(p.description.fontSize)} / {parseFloat(p.description.lineHeight)} · 사이 {p.header.gap}. 닫기 상자 {p.close.size} · 아이콘 {p.close.icon}(위 {p.close.top} · 오른쪽 {p.close.right}). 본문 좌우 {p.body.padX}, 바닥 위 {p.footer.padTop} · 아래 {p.footer.padBottom} · 버튼 사이 {p.footer.gap}
           </Cap>
         </div>
         <div className="flex flex-col items-center gap-2">

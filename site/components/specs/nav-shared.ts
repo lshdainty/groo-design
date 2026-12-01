@@ -187,12 +187,14 @@ export type SidePanelLook = {
   widths: Record<PanelSize, number>;
   defaults: { side: PanelSide; size: PanelSize };
   bg: NColor;
+  // 머리 — padBottom · minH 는 머리 아래를 나누지 않은 값(16 · 70). 머리 바로 아래가 끝 흐림 없는 본문이면
+  // 머리는 그보다 body.insetTop 만큼 작고(12 · 66) 본문 위 안쪽이 body.insetTop(4)이다
   header: { padTop: number; padX: number; padBottom: number; minH: number; gap: number };
   title: NType & { color: NColor };
   description: NType & { color: NColor };
   close: OvClose;
   divider: { h: number; color: NColor; motion: NMotion };
-  body: { padX: number; padXLeft: number; padBottom: number };
+  body: { padX: number; padXLeft: number; insetTop: number; padBottom: number };
   footer: { padTop: number; padX: number; padBottom: number; gap: number; justify: string; buttonSize: string };
   fog: { top: number; bottom: number; padTop: number; padBottom: number; mask: string };
   ring: NRing;
