@@ -98,7 +98,7 @@ rules:
         fontWeight: 400
         foreground: $color-fg-neutral-muted
       body:
-        paddingTop: { value: $spacing-x1, note: "머리 바로 아래일 때 — 머리 아래 12 와 합쳐 16. 첫 줄이 높이 36 이상 컨트롤이면 초점 고리(바깥 4)가 이 안에 든다" }
+        paddingTop: { value: $spacing-x1, note: "머리 바로 아래일 때 — 머리 아래 12 와 합쳐 16. 첫 줄이 높이 36 이상 컨트롤이면 초점 고리(바깥 4)가 이 안에 든다. 스크롤되면 내용 경계는 머리 글 끝에서 12. 스크롤 여유도 위 4" }
         paddingX: $spacing-global-gutter
         paddingBottom: { value: $spacing-x4, note: "바닥이 없을 때만 — 그 아래 안전 영역. 바닥이 있으면 0" }
       footer:

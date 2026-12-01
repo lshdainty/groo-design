@@ -244,30 +244,22 @@ const SIZE = {
   large: "w-[calc(960px+env(safe-area-inset-right))]",
 } as const;
 
-// 머리 — 위 24(+ 위 안전 영역) · 좌우 24 · 아래 16 · 최소 70 · 사이 6. 본문이 위로 스크롤되면 머리 아래 1px stroke-neutral-subtle(150ms) —
+// 머리 — 위 24(+ 위 안전 영역) · 좌우 24 · 아래 16 · 최소 70 · 사이 6. 본문이 위로 스크롤되면 안쪽 아래 1px stroke-neutral-subtle(150ms) —
 // 본문이 흐림 마스크를 걸어도 선이 흐려지지 않게 머리에 그린다.
-// 머리 바로 아래(닫기 버튼 건너)가 끝 흐림 없는 본문이면 --head-split 1 — 머리 아래 16 · 최소 70 을 머리 12 · 66 + 본문 위 안쪽 4 로
-// 나눈다(side-panel.yaml header · body.paddingTop). 그때 선은 ::after(머리 밖 아래 4 — 본문 위 안쪽 자리)의 맨 아래 1px 에 서고, 스크롤되면
-// 그 위 3 을 면 색으로 덮어 스크롤된 내용이 머리 쪽으로 비치지 않게 한다 — 머리 글 끝에서 선 · 내용까지가 나누기 전과 같다.
-// ::after 는 z-1 로 본문 위에 뜬다(본문은 isolate). 나누지 않으면 ::after 는 높이 · 선 0 이고 선은 머리 안쪽 아래 1px(inset)이다
+// 머리 바로 아래(닫기 버튼 건너)가 끝 흐림 없는 본문이면 아래 12 · 최소 66 — 본문 위 안쪽 4 와 합쳐 16 · 70(side-panel.yaml)
 const HEADER = [
-  "relative flex shrink-0 flex-col gap-x1_5 px-x6 pt-[calc(var(--spacing-x6)+env(safe-area-inset-top))]",
-  "min-h-[calc(70px-var(--spacing-x1)*var(--head-split,0)+env(safe-area-inset-top))] pb-[calc(var(--spacing-x4)-var(--spacing-x1)*var(--head-split,0))]",
-  "[&:has(+[data-slot=side-panel-body]:not([data-scroll-fog]))]:[--head-split:1]",
-  "[&:has(~[data-slot=side-panel-close]+[data-slot=side-panel-body]:not([data-scroll-fog]))]:[--head-split:1]",
+  "flex min-h-[calc(70px+env(safe-area-inset-top))] shrink-0 flex-col gap-x1_5 px-x6 pb-x4 pt-[calc(var(--spacing-x6)+env(safe-area-inset-top))]",
+  "[&:has(+[data-slot=side-panel-body]:not([data-scroll-fog]))]:pb-x3 [&:has(+[data-slot=side-panel-body]:not([data-scroll-fog]))]:min-h-[calc(66px+env(safe-area-inset-top))]",
+  "[&:has(~[data-slot=side-panel-close]+[data-slot=side-panel-body]:not([data-scroll-fog]))]:pb-x3 [&:has(~[data-slot=side-panel-close]+[data-slot=side-panel-body]:not([data-scroll-fog]))]:min-h-[calc(66px+env(safe-area-inset-top))]",
   "[transition:box-shadow_var(--motion-duration-color-transition)_var(--motion-ease-easing)]",
-  "[&:has(~[data-slot=side-panel-body][data-scrolled])]:shadow-[inset_0_calc(var(--head-split,0)*1px-1px)_0_0_var(--color-stroke-neutral-subtle)]",
-  "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:z-1 after:content-['']",
-  "after:h-[calc(var(--spacing-x1)*var(--head-split,0))] after:border-0 after:border-b-[length:calc(var(--head-split,0)*1px)] after:border-solid after:border-transparent",
-  "after:[transition:border-color_var(--motion-duration-color-transition)_var(--motion-ease-easing)]",
-  "[&:has(~[data-slot=side-panel-body][data-scrolled])]:after:bg-bg-layer-floating [&:has(~[data-slot=side-panel-body][data-scrolled])]:after:border-stroke-neutral-subtle",
+  "[&:has(~[data-slot=side-panel-body][data-scrolled])]:shadow-[inset_0_-1px_0_0_var(--color-stroke-neutral-subtle)]",
 ].join(" ");
 
 // 닫기 — 52 투명 상자 · 아이콘 22 fg-neutral-subtle(px — 글자 크기를 따르지 않는다). 제목 첫 줄 가운데에 선다 —
 // 위 24 + 제목(t8) 첫 줄 높이 ÷ 2 − 상자 52 ÷ 2. 100% 에서는 아이콘이 위 28 · 오른쪽 24, 글자를 키우면 제목 줄을 따라 내려간다.
-// 누르면 bg-layer-floating-pressed + 2px 거리 축소(기준 52 → 0.962). z-2 — 스크롤됐을 때 머리 아래 띠(z-1)가 키보드 포커스 링을 덮지 않게
+// 누르면 bg-layer-floating-pressed + 2px 거리 축소(기준 52 → 0.962)
 const CLOSE = [
-  "absolute z-2 top-[calc(var(--spacing-x6)+var(--text-t8--line-height)/2-26px+env(safe-area-inset-top))] flex size-[52px] cursor-pointer items-center justify-center",
+  "absolute top-[calc(var(--spacing-x6)+var(--text-t8--line-height)/2-26px+env(safe-area-inset-top))] flex size-[52px] cursor-pointer items-center justify-center",
   "rounded-r3 border-0 bg-transparent p-0 text-fg-neutral-subtle [&>svg]:size-[22px]",
   "[transition:background-color_var(--motion-duration-color-transition)_var(--motion-ease-easing),scale_var(--motion-duration-pressed-scale)_var(--motion-ease-pressed-scale)]",
   "hover:bg-bg-layer-floating-pressed active:bg-bg-layer-floating-pressed active:[scale:calc(1-2/52)] motion-reduce:active:[scale:1]",
@@ -475,15 +467,14 @@ const SidePanelContent = React.forwardRef<React.ElementRef<typeof DialogPrimitiv
 SidePanelContent.displayName = "SidePanelContent";
 
 // 본문 — 좌우 24(왼쪽 패널 16), 이 안에서만 스크롤. 맨 끝 자식(바닥이 없으면)이면 아래 24. 손가락 가로 끌기는 패널이 받는다.
-// 끝에 닿아도 뒤 화면이 따라 스크롤되지 않는다(overscroll-behavior: contain — Scroll Area 의 옆 패널).
-// 제 안의 쌓임(z-index)을 가둔다 — 머리 아래 면 색 띠가 스크롤된 내용 위에 남게
+// 끝에 닿아도 뒤 화면이 따라 스크롤되지 않는다(overscroll-behavior: contain — Scroll Area 의 옆 패널)
 const BODY = [
-  "isolate min-h-0 flex-1 overflow-y-auto overscroll-contain [touch-action:pan-y_pinch-zoom]",
+  "min-h-0 flex-1 overflow-y-auto overscroll-contain [touch-action:pan-y_pinch-zoom]",
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus-ring",
 ].join(" ");
 const BODY_SIDE: Record<Side, string> = { left: "px-x4", right: "px-x6" };
 // 머리 바로 아래(닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
-// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 머리 아래 띠 밑(나누기 전 본문 위 끝)에 멈춘다
+// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다
 const BODY_PLAIN = [
   "last:pb-x6",
   "[[data-slot=side-panel-header]+&]:pt-x1 [[data-slot=side-panel-header]+&]:scroll-pt-x1",

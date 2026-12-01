@@ -93,11 +93,11 @@ rules:
         transitionEasing: $motion-ease-easing
       divider:
         height: 1px
-        background: { value: $color-stroke-neutral-subtle, note: "머리 아래 — 본문이 위 끝에서 떨어지면 나타난다. 불투명 색. 머리 글 끝에서 16 의 마지막 1px — 본문 위 안쪽 4 가 있으면 그 맨 아래 줄에 긋고 위 3 은 면 색으로 덮는다(스크롤된 내용이 선 위로 비치지 않게)" }
+        background: { value: $color-stroke-neutral-subtle, note: "머리 아래 — 본문이 위 끝에서 떨어지면 나타난다. 불투명 색" }
         transitionDuration: $motion-duration-color-transition
         transitionEasing: $motion-ease-easing
       body:
-        paddingTop: { value: $spacing-x1, note: "머리 바로 아래일 때 — 머리 아래 12 와 합쳐 16. 첫 줄이 높이 36 이상 컨트롤이면 초점 고리(바깥 4)가 이 안에 든다" }
+        paddingTop: { value: $spacing-x1, note: "머리 바로 아래일 때 — 머리 아래 12 와 합쳐 16. 첫 줄이 높이 36 이상 컨트롤이면 초점 고리(바깥 4)가 이 안에 든다. 스크롤되면 머리 아래 선과 내용 경계는 머리 글 끝에서 12. 스크롤 여유도 위 4" }
         paddingX: $spacing-x6
         paddingBottom: { value: $spacing-x6, note: "바닥이 없을 때만 — 바닥이 있으면 0" }
         overflowY: auto
