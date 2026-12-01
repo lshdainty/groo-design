@@ -3,7 +3,10 @@
 // 위 밑줄형 검색칸(콤보박스 — 초점은 늘 검색칸, ↓ ↑ 는 강조만 옮기고 Enter 로 고른다), 아래 결과 목록(listbox · option).
 // live 면 실제로 치고 거르고 고른다. 서버 검색(server)은 마지막 입력 뒤 300ms 에 한 번 보내고, 1초가 넘으면 줄 스켈레톤이다.
 // highlight · fieldState 를 주면 그 자리에 멈춘 그림이다. 인라인 스타일은 단축 속성과 개별 속성을 섞지 않는다(PR #154).
+// placement="anchored"(바깥 칸)는 묶음 안 밑줄 칸 대신 화면의 칸(상자형 medium)을 그리고, 글자가 있으면 그 아래 Popover 에 줄(actions)을 띄운다.
+// 이 자리는 강조가 비지 않는다 — 열면 첫 줄, 칠 때마다 첫 줄, 마우스가 목록을 떠나면 키보드로 짚었던 줄(없으면 첫 줄)로 돌아간다.
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { ocv } from './overlay-shared';
 import { pressRatio, type SearchLook, type SearchPrefix, type SearchSize, type ViewMode } from './data-shared';
 import { srOnly, useReducedMotion } from './data-card-view';
 import { dcv } from './display-shared';
@@ -16,7 +19,7 @@ import { TfInputView } from './text-field-view';
 export type SOption = { value: string; title: string; detail?: ReactNode; detailText?: string; keywords?: string[]; badge?: ReactNode };
 export type SGroup = { label?: string; items: SOption[] };
 export type SearchStatus = 'results' | 'empty' | 'failure' | 'loading';
-export type SearchPart = 'field' | 'header' | 'option' | 'prefix' | 'radio' | 'highlight' | 'title' | 'detail';
+export type SearchPart = 'field' | 'surface' | 'header' | 'option' | 'prefix' | 'radio' | 'highlight' | 'title' | 'detail';
 
 // 거르는 규칙 — NFC 로 맞추고 대소문자 · 공백을 무시해 이름 · 별칭 중 하나에 들어 있으면(searchable-list.yaml results.filter — Q-007-1 C).
 // 초성 검색은 아직 정하지 않았다. 줄이 남지 않은 분류는 머리째 숨긴다
@@ -31,13 +34,18 @@ export type SearchableListProps = {
   look: SearchLook;
   mode?: ViewMode;
   groups: SGroup[];
-  // 앞 붙이개 — 값마다 그림(로고 타일 · 카드 그림 · 아바타)
+  // 앞 붙이개 — 값마다 그림(로고 타일 · 카드 그림 · 아바타 · 바깥 칸의 앞 아이콘)
   prefixes?: Record<string, ReactNode>;
-  prefixKind?: SearchPrefix;
+  prefixKind?: SearchPrefix | 'icon';
   value?: string;
   defaultValue?: string;
   onValueChange?: (v: string) => void;
-  placement?: 'sheet' | 'inline';
+  placement?: 'sheet' | 'inline' | 'anchored';
+  // 바깥 칸 — 검색어로 만드는 줄("'{검색어}' 거래 찾기" · "담다 챗봇에 묻기"). 거르지 않는다
+  actions?: (q: string) => SGroup[];
+  // 바깥 칸 — 화면의 칸 폭 · 이름(보이는 이름 · placeholder 는 그 화면의 것)
+  fieldWidth?: number;
+  fieldLabel?: string;
   size?: SearchSize | 'responsive';
   placeholder: string;
   ariaLabel: string;
@@ -73,6 +81,10 @@ export function SearchableListView({
   value: valueProp,
   defaultValue,
   onValueChange,
+  placement = 'sheet',
+  actions,
+  fieldWidth = 360,
+  fieldLabel = '검색',
   size = 'responsive',
   placeholder,
   ariaLabel,
@@ -103,6 +115,11 @@ export function SearchableListView({
   const [slow, setSlow] = useState(false);
   const [hl, setHl] = useState<string | null>(null);
   const [hlByKey, setHlByKey] = useState(false);
+  // 바깥 칸 — 키보드로 짚었던 줄 · 닫힘(Esc · 바깥 누르기 · 고름). 다시 치면 열린다
+  const [kbHl, setKbHl] = useState<string | null>(null);
+  const [closed, setClosed] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const anchored = placement === 'anchored';
   const [press, setPress] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [said, setSaid] = useState('');
@@ -111,10 +128,14 @@ export function SearchableListView({
   const reduce = useReducedMotion();
   const query = live ? q : (queryProp ?? '');
   const fq = server ? (live ? sent : query) : query;
-  const shownGroups = useMemo(() => filterGroups(groups, fq), [groups, fq]);
+  const shownGroups = useMemo(() => (anchored && actions ? actions(fq) : filterGroups(groups, fq)), [anchored, actions, groups, fq]);
   const options = shownGroups.flatMap((g) => g.items);
   const status: SearchStatus = statusProp ?? (live && server && pending && slow ? 'loading' : live && failed ? 'failure' : options.length === 0 ? 'empty' : 'results');
-  const highlight = live ? hl : (hlProp ?? null);
+  // 바깥 칸은 칸에 글자가 있으면 열리고 비면 닫힌다
+  const open = anchored && query.trim() !== '' && !(live && closed);
+  // 바깥 칸은 강조가 비지 않는다 — 짚은 줄이 없으면 첫 줄
+  const rawHl = live ? hl : (hlProp ?? null);
+  const highlight = anchored ? (options.some((o) => o.value === rawHl) ? rawHl : (options[0]?.value ?? null)) : rawHl;
   const pressed = live ? press : (pressedProp ?? null);
   const say = (s: string) => {
     setSaid(s);
@@ -124,6 +145,15 @@ export function SearchableListView({
   useEffect(() => {
     if (live && autoFocus) inputRef.current?.focus();
   }, [live, autoFocus]);
+  // 바깥 칸 — 칸 · 목록 바깥을 누르면 닫는다(글자는 그대로)
+  useEffect(() => {
+    if (!live || !anchored) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setClosed(true);
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [live, anchored]);
   // 서버 검색 — 마지막 입력 뒤 debounce 에 한 번(다시 시도는 바로). 받는 동안 옛 결과를 남기고, 1초가 넘으면 줄 스켈레톤
   const [retryN, setRetryN] = useState(0);
   const firstRun = useRef(true);
@@ -178,19 +208,30 @@ export function SearchableListView({
     if (!live) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      if (!options.length || status !== 'results') return;
-      const i = hl ? options.findIndex((o) => o.value === hl) : -1;
+      if (!options.length || status !== 'results' || (anchored && !open)) return;
+      const cur = anchored ? highlight : hl;
+      const i = cur ? options.findIndex((o) => o.value === cur) : -1;
       const n = e.key === 'ArrowDown' ? (i === -1 ? 0 : Math.min(options.length - 1, i + 1)) : i === -1 ? options.length - 1 : Math.max(0, i - 1);
       setHl(options[n].value);
+      setKbHl(options[n].value);
       setHlByKey(true);
       scrollTo(options[n].value);
     } else if (e.key === 'Enter') {
-      // 강조가 없으면 아무것도 하지 않는다 — 폼을 제출하지 않는다
+      // 강조가 없으면 아무것도 하지 않는다 — 폼을 제출하지 않는다. 바깥 칸은 늘 짚은 줄(기본 첫 줄)을 실행하고 닫는다
       e.preventDefault();
-      if (hl && status === 'results') {
-        pick(hl);
-        const o = options.find((x) => x.value === hl);
-        say(`${o?.title ?? ''} 고름`);
+      const cur = anchored ? (open ? highlight : null) : hl;
+      if (cur && status === 'results') {
+        pick(cur);
+        const o = options.find((x) => x.value === cur);
+        say(anchored ? `${o?.title ?? ''} — 실행하고 닫는다` : `${o?.title ?? ''} 고름`);
+        if (anchored) setClosed(true);
+      }
+    } else if (e.key === 'Escape' && anchored) {
+      // 바깥 칸 — 닫기만 한다(글자 · 초점은 칸에 그대로)
+      if (open) {
+        e.preventDefault();
+        setClosed(true);
+        say('닫는다 — 글자 · 초점은 칸에 그대로');
       }
     } else if (e.key === 'Escape') {
       if (q) {
@@ -230,7 +271,8 @@ export function SearchableListView({
           live
             ? () => {
                 pick(o.value);
-                say(`${o.title} 고름`);
+                say(anchored ? `${o.title} — 실행하고 닫는다` : `${o.title} 고름`);
+                if (anchored) setClosed(true);
                 inputRef.current?.focus();
               }
             : undefined
@@ -347,6 +389,85 @@ export function SearchableListView({
   };
 
   const fieldSize = sizeOf === 'responsive' ? 'responsive' : sizeOf;
+  if (anchored) {
+    // 바깥 칸 — 화면의 칸(상자형 medium) + 칸 아래 8 · 왼쪽 끝 · 칸 폭(최소 320)의 Popover, 목록 위아래 8
+    const pop = look.anchored.surface;
+    return (
+      <div ref={rootRef} style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', maxWidth: fieldWidth, fontFamily: f.title.fontFamily }}>
+        <div style={{ position: 'relative', ...marks?.field }}>
+          {pins?.field}
+          <TfInputView
+            look={look.field.look}
+            variant="outline"
+            size="medium"
+            mode={mode}
+            state={live ? undefined : focused ? 'focused' : 'enabled'}
+            value={query}
+            onValue={
+              live
+                ? (v) => {
+                    setQ(v);
+                    setHl(null);
+                    setKbHl(null);
+                    setClosed(false);
+                  }
+                : undefined
+            }
+            placeholder={placeholder}
+            prefixIcon="search"
+            clearable
+            ariaLabel={fieldLabel}
+            inputRef={inputRef}
+            inputProps={{
+              role: 'combobox',
+              'aria-expanded': open,
+              'aria-controls': open ? listId : undefined,
+              'aria-autocomplete': 'list',
+              'aria-activedescendant': open && highlight ? optId(highlight) : undefined,
+              autoComplete: 'off',
+              onKeyDown: onKey,
+              enterKeyHint: 'search',
+            }}
+          />
+        </div>
+        {open && (
+          <div
+            style={{
+              position: 'relative',
+              marginTop: look.anchored.offset,
+              boxSizing: 'border-box',
+              // 칸 폭 — Popover 의 최소 · 최대 폭 안(화면 가장자리 여백을 남긴다)
+              width: '100%',
+              minWidth: `min(${pop.minWidth}px, calc(100vw - ${pop.edge * 2}px))`,
+              maxWidth: pop.maxWidth,
+              borderRadius: pop.radius,
+              background: ocv(pop.bg, mode),
+              boxShadow: ocv(pop.shadow, mode),
+              overflow: 'hidden',
+              ...marks?.surface,
+            }}
+          >
+            <div
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              aria-label={ariaLabel}
+              // 바깥 칸 — 마우스가 목록을 떠나면 지우지 않고 키보드로 짚었던 줄(없으면 첫 줄)로 돌아간다
+              onPointerLeave={live ? (e) => e.pointerType === 'mouse' && !hlByKey && (setHl(kbHl), setHlByKey(true)) : undefined}
+              style={{ display: 'flex', flexDirection: 'column', paddingTop: look.anchored.padY, paddingBottom: look.anchored.padY, maxHeight: pop.maxHeight, overflowY: 'auto' }}
+            >
+              {results()}
+            </div>
+          </div>
+        )}
+        {live && (
+          <span role="status" style={srOnly}>
+            {said}
+          </span>
+        )}
+      </div>
+    );
+  }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: look.gap, width: '100%', minHeight: 0, fontFamily: f.title.fontFamily }}>
       <div style={{ position: 'relative', marginLeft: look.field.marginX, marginRight: look.field.marginX, ...marks?.field }}>

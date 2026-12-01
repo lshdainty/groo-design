@@ -7,7 +7,7 @@ import { Panel } from '../foundations/ui';
 import { buttonLook } from './button-look';
 import { ButtonView } from './button-view';
 import { APPROVERS, BANK_GROUPS, CARD_PRODUCTS } from './data-data';
-import { ExCardDemo, ExInstitutionDemo, KeyboardDemo, SearchPlayground, type SearchSet } from './data-search-play';
+import { ExCardDemo, ExInstitutionDemo, HeaderSearch, KeyboardDemo, SearchPlayground, type SearchSet } from './data-search-play';
 import { SearchableListView, type SGroup } from './data-search-view';
 import { DimV, EDGE, GuideV, MODES, ModeLabel, PINK, SCREEN_W, SL, bankPrefix, personPrefix, type Fig } from './data-screens';
 import { B } from './display-screens';
@@ -301,6 +301,35 @@ const Placement: Fig = ({ caption }) => {
   );
 };
 
+// 바깥 칸 — 담다 머리 검색칸(상자형 medium) 아래 Popover, 두 줄. 강조는 비지 않는다
+const Anchored: Fig = ({ caption }) => {
+  const s = SL();
+  const a = s.anchored;
+  return (
+    <Panel caption={caption}>
+      <div className="flex flex-col gap-5">
+        {MODES.map((mode) => (
+          <div key={mode} className="flex flex-col gap-2">
+            <ModeLabel mode={mode} />
+            <Wrap gap="gap-5">
+              <Col strong="치면 — 첫 줄이 짚여 있습니다" cap={`초점은 칸에 그대로 — Enter 는 짚은 줄을 실행합니다. 칸 아래 ${a.offset} · 칸 왼쪽 끝 · 칸 폭(최소 ${a.surface.minWidth}), 목록 위아래 ${a.padY}`} w={360}>
+                <div style={{ width: 360, minHeight: 200 }}>
+                  <HeaderSearch look={s} mode={mode} live={false} query="스타벅스" />
+                </div>
+              </Col>
+              <Col strong="↓ — 둘째 줄" cap={`앞 아이콘 ${a.icon} · 제목 · 설명은 List 줄 그대로, 라디오 · 분류 머리는 없습니다`} w={360}>
+                <div style={{ width: 360, minHeight: 200 }}>
+                  <HeaderSearch look={s} mode={mode} live={false} query="스타벅스" highlight="chatbot" />
+                </div>
+              </Col>
+            </Wrap>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+};
+
 const States: Fig = ({ caption }) => (
   <Panel caption={caption}>
     <Wrap gap="gap-4">
@@ -462,6 +491,14 @@ const ExStock: Fig = ({ caption }) => (
     </SheetBox>
   </CodePreview>
 );
+// 머리 검색칸 — searchable-list.md 코드 그대로(placement="anchored"). 직접 쳐서 ↓ · Enter
+const ExAnchored: Fig = ({ caption }) => (
+  <CodePreview caption={caption} w={360} pad={24}>
+    <div style={{ width: '100%', minHeight: 200 }}>
+      <HeaderSearch look={SL()} />
+    </div>
+  </CodePreview>
+);
 const ExCard: Fig = ({ caption }) => (
   <CodePreview caption={caption} w={360} pad={24}>
     <ExCardDemo look={SL()} set={SETS()[1]} next={buttonLook({ variant: 'neutralSolid', size: 'large' })} />
@@ -487,6 +524,7 @@ export const searchableListFigures: Record<string, Fig> = {
   selected: Selected,
   groups: Groups,
   placement: Placement,
+  anchored: Anchored,
   states: States,
   keyboard: Keyboard,
   'debounce-guide': DebounceGuide,
@@ -496,4 +534,5 @@ export const searchableListFigures: Record<string, Fig> = {
   'ex-institution': ExInstitution,
   'ex-card': ExCard,
   'ex-stock': ExStock,
+  'ex-anchored': ExAnchored,
 };
