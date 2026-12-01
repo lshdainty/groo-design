@@ -3,7 +3,7 @@
 // 값은 searchable-list.yaml 을 푼 SearchLook 만 쓴다(data-look). 앞 붙이개(로고 타일 · 카드 그림 · 아바타)는 서버 그림이 넘긴다.
 // 코드는 searchable-list.md 의 "코드" 절과 같은 레시피 API 다.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Bot, Search } from 'lucide-react';
+import { MessageCircle, Search } from 'lucide-react';
 import { ButtonView } from './button-view';
 import type { ButtonLook } from './button-look';
 import { SearchableListView, type SGroup, type SearchStatus } from './data-search-view';
@@ -39,7 +39,7 @@ export const headerActions = (q: string): SGroup[] => [
 export function headerActionIcons(look: SearchLook, mode: ViewMode): Record<string, ReactNode> {
   const color = mode === 'auto' ? 'var(--p-fg-neutral)' : look.list.faces.none[mode].enabled.prefix.iconColor;
   const icon = { size: look.anchored.icon, color, strokeWidth: 2, 'aria-hidden': true } as const;
-  return { transactions: <Search {...icon} />, chatbot: <Bot {...icon} /> };
+  return { transactions: <Search {...icon} />, chatbot: <MessageCircle {...icon} /> };
 }
 // 담다 머리 검색칸 — 1280 이상 웹. 치면 칸 아래 Popover 에 두 줄, 초점은 칸에 그대로
 export function HeaderSearch({ look, mode = 'auto', query, highlight, live = true, onSaid, onRun }: { look: SearchLook; mode?: ViewMode; query?: string; highlight?: string; live?: boolean; onSaid?: (s: string) => void; onRun?: (v: string) => void }) {
@@ -103,7 +103,7 @@ export function SearchPlayground({ look, ov, sets, next }: { look: SearchLook; o
   const code = useMemo(() => {
     if (place === 'anchored')
       return [
-        'import { Bot, Search } from "lucide-react"',
+        'import { MessageCircle, Search } from "lucide-react"',
         'import { Input } from "@/components/ui/input"',
         'import { SearchableList, SearchableListAnchor, SearchableListItem, SearchableListPopover, SearchableListResults } from "@/components/ui/searchable-list"',
         '',
@@ -115,7 +115,7 @@ export function SearchPlayground({ look, ov, sets, next }: { look: SearchLook; o
         '  <SearchableListPopover aria-label="거래 검색">',
         '    <SearchableListResults aria-label="검색 동작">',
         '      <SearchableListItem value="transactions" prefix={<Search />} title={`\'${query.trim()}\' 거래 찾기`} detail="Enter" />',
-        '      <SearchableListItem value="chatbot" prefix={<Bot />} title="담다 챗봇에 묻기" />',
+        '      <SearchableListItem value="chatbot" prefix={<MessageCircle />} title="담다 챗봇에 묻기" />',
         '    </SearchableListResults>',
         '  </SearchableListPopover>',
         '</SearchableList>',

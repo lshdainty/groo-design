@@ -328,7 +328,7 @@ import {
 [그림: 담다 머리 검색칸 — 치면 칸 아래 두 줄, ↓ · Enter](../../site/components/specs/searchable-list.tsx#ex-anchored)
 
 ```tsx
-import { Bot, Search } from "lucide-react"
+import { MessageCircle, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
   SearchableList, SearchableListAnchor, SearchableListItem, SearchableListPopover, SearchableListResults,
@@ -345,7 +345,7 @@ import {
   <SearchableListPopover aria-label="거래 검색">
     <SearchableListResults aria-label="검색 동작">
       <SearchableListItem value="transactions" prefix={<Search />} title={`'${query.trim()}' 거래 찾기`} detail="Enter" />
-      <SearchableListItem value="chatbot" prefix={<Bot />} title="담다 챗봇에 묻기" />
+      <SearchableListItem value="chatbot" prefix={<MessageCircle />} title="담다 챗봇에 묻기" />
     </SearchableListResults>
   </SearchableListPopover>
 </SearchableList>
