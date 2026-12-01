@@ -8,6 +8,7 @@ import { dcv } from './display-shared';
 import type { ResultSectionLook } from './feedback-shared';
 import type { ImageFrameLook, LogoTileLook, LtSize } from './image-shared';
 import type { ListLook } from './list-shared';
+import type { PopoverLook } from './overlay-shared';
 import type { SkeletonLook } from './loading-shared';
 import type { RadioLook } from './radio-group-shared';
 import type { TfInputLook } from './text-field-shared';
@@ -268,7 +269,7 @@ export function heatStep(v: number, max: number, cuts: number[]) {
 // ══ Searchable List ════════════════════════════════════════
 export const SEARCH_SIZES = ['large', 'medium'] as const;
 export type SearchSize = (typeof SEARCH_SIZES)[number];
-export type SearchPlacement = 'sheet' | 'inline';
+export type SearchPlacement = 'sheet' | 'inline' | 'anchored';
 export type SearchPrefix = 'none' | 'logo' | 'cardArt' | 'avatar';
 export type SearchLook = {
   gap: number;
@@ -295,6 +296,8 @@ export type SearchLook = {
   // 강조를 화살표로 옮길 때는 전환 없이, 마우스로 올리면 색 전환
   color: DMotion;
   press: DPress;
+  // 바깥 칸(anchored) — 화면의 Input(상자형 medium) 아래 Popover. 표면은 popover.yaml, 목록 위아래 · 앞 아이콘은 이 YAML
+  anchored: { surface: PopoverLook; padY: number; offset: number; icon: number; fieldHeight: number };
 };
 
 // ══ Swipe Actions ══════════════════════════════════════════

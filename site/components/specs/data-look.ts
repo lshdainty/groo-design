@@ -16,6 +16,7 @@ import { imageFrameLook, logoTileLook } from './image-look';
 import { listLook } from './list-look';
 import { loadingKit } from './loading-look';
 import { menuKit } from './menu-look';
+import { overlayLook } from './overlay-look';
 import { radioLook } from './radio-group-look';
 import { textFieldLook } from './text-field-look';
 import {
@@ -625,7 +626,7 @@ export function searchLook(): SearchLook {
   const F = 'searchable-list.yaml';
   const spec = loadComponentSpec('searchable-list');
   sameSet(axisValues(spec, 'size'), ['large', 'medium'], `${F} size`);
-  sameSet(axisValues(spec, 'placement'), ['sheet', 'inline'], `${F} placement`);
+  sameSet(axisValues(spec, 'placement'), ['sheet', 'inline', 'anchored'], `${F} placement`);
   sameSet(axisValues(spec, 'prefix'), ['none', 'logo', 'cardArt', 'avatar'], `${F} prefix`);
   sameSet(axisValues(spec, 'selected'), ['other', 'current'], `${F} selected`);
   sameSet(axisValues(spec, 'selectionMark'), ['on', 'off'], `${F} selectionMark`);
@@ -660,6 +661,16 @@ export function searchLook(): SearchLook {
   same(len(pr['highlight.insetX'], `${F} pressed highlight.insetX`), insetX, `${F} 누름 바탕 들임 — 강조와 같다`);
   const debounce = numIn(String(unbox(b['results.debounce'])), /(\d+)ms/, `${F} results.debounce`);
   const avatarNote = noteOf(resolveState(spec, { prefix: 'avatar' }, 'enabled')['prefix.size']);
+  // 바깥 칸(anchored) — 화면의 Input 상자형 medium 아래 Popover(popover.yaml 의 표면 그대로), 목록 위아래 8 · 앞 아이콘은 List 줄의 앞 아이콘
+  const an = resolveState(spec, { placement: 'anchored' }, 'enabled');
+  const pop = overlayLook(brand).popover;
+  const anOffset = len(an['surface.offset'], `${F} anchored surface.offset`);
+  same(anOffset, pop.offset, `${F} 바깥 칸 거리 — popover.yaml offset`);
+  same(len(an['surface.radius'], `${F} anchored surface.radius`), pop.radius, `${F} 바깥 칸 모서리 — popover.yaml radius`);
+  const anIcon = len(an['prefix.size'], `${F} anchored prefix.size`);
+  same(anIcon, listLook(brand).faces.none.light.enabled.prefix.iconSize, `${F} 바깥 칸 앞 아이콘 — list.yaml 앞 아이콘`);
+  const anField = len(an['field.minHeight'], `${F} anchored field.minHeight`);
+  same(anField, tf.sizes.outline.medium.minHeight, `${F} 바깥 칸 — input.yaml 상자형 medium`);
   const look: SearchLook = {
     gap: len(b['root.gap'], `${F} root.gap`),
     breakpoint,
@@ -686,6 +697,7 @@ export function searchLook(): SearchLook {
     badge: badgeLook(brand),
     color: motionOf('searchable-list', '강조 · 누름 — 바탕'),
     press: pressOf(pr['option.scale'], `${F} pressed option.scale`, motionOf('searchable-list', '누름 — 콘텐츠')),
+    anchored: { surface: pop, padY: len(an['surface.paddingY'], `${F} anchored surface.paddingY`), offset: anOffset, icon: anIcon, fieldHeight: anField },
   };
   if (String(unbox(pr['highlight.background'])) !== String(unbox(hl['highlight.background']))) throw new Error(`${F} 누름 · 강조 바탕이 다르다 — 그림은 한 색으로 그린다`);
   searchCache = look;

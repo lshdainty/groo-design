@@ -3,6 +3,7 @@
 // 값은 searchable-list.yaml 을 푼 SearchLook 만 쓴다(data-look). 앞 붙이개(로고 타일 · 카드 그림 · 아바타)는 서버 그림이 넘긴다.
 // 코드는 searchable-list.md 의 "코드" 절과 같은 레시피 API 다.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Bot, Search } from 'lucide-react';
 import { ButtonView } from './button-view';
 import type { ButtonLook } from './button-look';
 import { SearchableListView, type SGroup, type SearchStatus } from './data-search-view';
@@ -25,6 +26,47 @@ function Said({ text, label = '읽는 글' }: { text: string; label?: string }) 
     </span>
   );
 }
+// 바깥 칸 — 담다 머리 검색칸(1280 이상)의 두 줄. 줄은 값이 아니라 동작이다(라디오 없음 · 분류 머리 없음)
+export const headerActions = (q: string): SGroup[] => [
+  {
+    items: [
+      { value: 'transactions', title: `'${q.trim()}' 거래 찾기`, detail: 'Enter', detailText: 'Enter' },
+      { value: 'chatbot', title: '담다 챗봇에 묻기' },
+    ],
+  },
+];
+// 앞 아이콘 — List 줄의 앞 아이콘(크기 · 색)
+export function headerActionIcons(look: SearchLook, mode: ViewMode): Record<string, ReactNode> {
+  const color = mode === 'auto' ? 'var(--p-fg-neutral)' : look.list.faces.none[mode].enabled.prefix.iconColor;
+  const icon = { size: look.anchored.icon, color, strokeWidth: 2, 'aria-hidden': true } as const;
+  return { transactions: <Search {...icon} />, chatbot: <Bot {...icon} /> };
+}
+// 담다 머리 검색칸 — 1280 이상 웹. 치면 칸 아래 Popover 에 두 줄, 초점은 칸에 그대로
+export function HeaderSearch({ look, mode = 'auto', query, highlight, live = true, onSaid, onRun }: { look: SearchLook; mode?: ViewMode; query?: string; highlight?: string; live?: boolean; onSaid?: (s: string) => void; onRun?: (v: string) => void }) {
+  return (
+    <SearchableListView
+      look={look}
+      mode={mode}
+      placement="anchored"
+      groups={[]}
+      actions={headerActions}
+      prefixes={headerActionIcons(look, mode)}
+      prefixKind="icon"
+      mark={false}
+      placeholder="거래 검색"
+      fieldLabel="거래 검색"
+      ariaLabel="검색 동작"
+      fieldWidth={360}
+      live={live}
+      query={query}
+      highlight={highlight}
+      focused={!live}
+      onValueChange={onRun}
+      onSaid={onSaid}
+    />
+  );
+}
+
 export type SearchSet = { key: 'bank' | 'card' | 'people'; label: string; groups: SGroup[]; prefixes: Record<string, ReactNode>; prefixKind: 'logo' | 'cardArt' | 'avatar'; placeholder: string; target: string; server?: boolean; initial?: string; emptyDescription?: string };
 
 // 판 — 시트(Bottom Sheet — bottom-sheet.yaml 의 머리 · 닫기) · 단계 안(흰 화면)
@@ -48,7 +90,7 @@ function Stage({ look, ov, children, mode, sheet, title, footer }: { look: Searc
 
 export function SearchPlayground({ look, ov, sets, next }: { look: SearchLook; ov: OverlayLook; sets: SearchSet[]; next: ButtonLook }) {
   const [setKey, setSetKey] = useState<SearchSet['key']>('bank');
-  const [place, setPlace] = useState<'sheet' | 'inline'>('sheet');
+  const [place, setPlace] = useState<'sheet' | 'inline' | 'anchored'>('sheet');
   const [status, setStatus] = useState<SearchStatus | 'live'>('live');
   const [size, setSize] = useState<'responsive' | 'large' | 'medium'>('responsive');
   const [mode, setMode] = useState<ViewMode>('auto');
@@ -59,6 +101,25 @@ export function SearchPlayground({ look, ov, sets, next }: { look: SearchLook; o
   const set = sets.find((s) => s.key === setKey) ?? sets[0];
   const value = picked ?? set.initial;
   const code = useMemo(() => {
+    if (place === 'anchored')
+      return [
+        'import { Bot, Search } from "lucide-react"',
+        'import { Input } from "@/components/ui/input"',
+        'import { SearchableList, SearchableListAnchor, SearchableListItem, SearchableListPopover, SearchableListResults } from "@/components/ui/searchable-list"',
+        '',
+        '// 1280 이상 웹 — 담다 머리 검색칸. 초점은 칸에 그대로, 줄을 고르면 그 동작을 하고 닫힌다',
+        '<SearchableList placement="anchored" selectionMark={false} query={query} onQueryChange={setQuery} onValueChange={run}>',
+        '  <SearchableListAnchor className="w-[360px]">',
+        '    {(field) => <Input {...field} variant="outline" size="medium" prefixIcon={<Search />} clearable placeholder="거래 검색" aria-label="거래 검색" />}',
+        '  </SearchableListAnchor>',
+        '  <SearchableListPopover aria-label="거래 검색">',
+        '    <SearchableListResults aria-label="검색 동작">',
+        '      <SearchableListItem value="transactions" prefix={<Search />} title={`\'${query.trim()}\' 거래 찾기`} detail="Enter" />',
+        '      <SearchableListItem value="chatbot" prefix={<Bot />} title="담다 챗봇에 묻기" />',
+        '    </SearchableListResults>',
+        '  </SearchableListPopover>',
+        '</SearchableList>',
+      ].join('\n');
     const item = set.key === 'bank' ? 'title={it.name} prefix={<LogoTile name={it.name} />}' : set.key === 'card' ? 'title={c.name} detail={…} prefix={<CardArt name={c.name} issuer={c.issuer} src={c.imageUrl} width={56} />}' : 'title={p.name} detail={p.team} prefix={<Avatar name={p.name} />}';
     const prefixImport = set.key === 'bank' ? 'import { LogoTile } from "@/components/ui/logo-tile"' : set.key === 'card' ? 'import { CardArt } from "@/components/ui/image-frame"' : 'import { Avatar } from "@/components/ui/avatar"';
     return [
@@ -74,11 +135,18 @@ export function SearchPlayground({ look, ov, sets, next }: { look: SearchLook; o
       ...(place === 'inline' ? ['<Button size="large" disabled={!value} onClick={next}>다음</Button>'] : []),
     ].join('\n');
   }, [set, place, size, status]);
+  const anchored = place === 'anchored';
   return (
     <NavPlayFrame
       surface={mode === 'auto' ? 'var(--p-bg-layer-basement)' : look.list.surface.basement[mode]}
       stage={
         <div className="flex flex-col items-center gap-3">
+          {anchored ? (
+            // 데스크톱 머리 — 칸 아래로 Popover 가 뜰 자리를 둔다
+            <div style={{ boxSizing: 'border-box', width: '100%', minHeight: 240, paddingTop: look.option.padY, paddingBottom: look.option.padY, paddingLeft: look.option.padY, paddingRight: look.option.padY, borderRadius: look.highlight.radius, background: surfaceOf(look, mode, 'default'), fontFamily: FONT }}>
+              <HeaderSearch key={`anchored-${nonce}`} look={look} mode={mode} onSaid={setSaid} />
+            </div>
+          ) : (
           <Stage look={look} ov={ov} mode={mode} sheet={place === 'sheet'} title={`${set.label} 선택`} footer={place === 'inline' ? <ButtonView look={next} mode={mode} label="다음" fill state={value ? 'live' : 'disabled'} onClick={() => setSaid(`${value} 로 다음 단계`)} /> : undefined}>
             <SearchableListView
               key={`${setKey}-${nonce}`}
@@ -100,19 +168,24 @@ export function SearchPlayground({ look, ov, sets, next }: { look: SearchLook; o
               maxHeight={340}
             />
           </Stage>
+          )}
           <div className="flex flex-wrap justify-center gap-2">
             <Said text={said} />
-            {set.server && <Said label="서버 요청" text={`${requests}번`} />}
+            {set.server && !anchored && <Said label="서버 요청" text={`${requests}번`} />}
           </div>
         </div>
       }
-      note={`검색칸에 초점이 있는 채로 ↓ ↑ 로 강조를 옮기고 Enter 로 고른다(콤보박스). ${set.server ? `서버 검색 — 마지막 입력 뒤 ${look.debounce}ms 에 한 번 보낸다.` : '들고 있는 목록은 치는 대로 거른다.'} Esc 는 검색어를 지우고, 비었으면 닫는다.`}
+      note={anchored ? '칸에 치면 칸 아래 Popover 가 열리고 첫 줄이 짚여 있다. 초점은 칸에 그대로 — ↓ ↑ 로 줄을 짚고 Enter 로 실행한다. 마우스로 짚었다가 목록을 떠나면 키보드로 짚었던 줄(없으면 첫 줄)로 돌아간다. Esc 는 닫고 글자는 남긴다.' : `검색칸에 초점이 있는 채로 ↓ ↑ 로 강조를 옮기고 Enter 로 고른다(콤보박스). ${set.server ? `서버 검색 — 마지막 입력 뒤 ${look.debounce}ms 에 한 번 보낸다.` : '들고 있는 목록은 치는 대로 거른다.'} Esc 는 검색어를 지우고, 비었으면 닫는다.`}
       controls={
         <>
-          <Seg label="목록" value={setKey} options={sets.map((s) => [s.key, s.label] as const)} onChange={(v) => (setSetKey(v as SearchSet['key']), setPicked(undefined), setRequests(0), setNonce((k) => k + 1))} />
-          <Seg label="놓인 자리" value={place} options={[['sheet', '검색 시트 — 고르면 닫힌다'], ['inline', '단계 안 — 라디오만 바뀐다']]} onChange={(v) => setPlace(v as 'sheet' | 'inline')} />
-          <Seg label="상태" value={status} options={[['live', '직접 쳐 보기'], ['empty', '0건'], ['failure', '실패'], ['loading', '불러오는 중']]} onChange={(v) => setStatus(v as SearchStatus | 'live')} />
-          <Seg label="검색칸 크기" value={size} options={[['responsive', `반응형 — ${look.breakpoint} 미만 large`], ['large', `large ${look.field.heights.large}`], ['medium', `medium ${look.field.heights.medium}`]]} onChange={(v) => setSize(v as 'responsive' | 'large' | 'medium')} />
+          <Seg label="놓인 자리" value={place} options={[['sheet', '검색 시트 — 고르면 닫힌다'], ['inline', '단계 안 — 라디오만 바뀐다'], ['anchored', `바깥 칸 — 머리 검색칸(${look.breakpoint} 이상)`]]} onChange={(v) => (setPlace(v as 'sheet' | 'inline' | 'anchored'), setSaid(''), setNonce((k) => k + 1))} />
+          {!anchored && (
+            <>
+              <Seg label="목록" value={setKey} options={sets.map((s) => [s.key, s.label] as const)} onChange={(v) => (setSetKey(v as SearchSet['key']), setPicked(undefined), setRequests(0), setNonce((k) => k + 1))} />
+              <Seg label="상태" value={status} options={[['live', '직접 쳐 보기'], ['empty', '0건'], ['failure', '실패'], ['loading', '불러오는 중']]} onChange={(v) => setStatus(v as SearchStatus | 'live')} />
+              <Seg label="검색칸 크기" value={size} options={[['responsive', `반응형 — ${look.breakpoint} 미만 large`], ['large', `large ${look.field.heights.large}`], ['medium', `medium ${look.field.heights.medium}`]]} onChange={(v) => setSize(v as 'responsive' | 'large' | 'medium')} />
+            </>
+          )}
           <Seg label="모드" value={mode} options={MODES} onChange={setMode} />
         </>
       }

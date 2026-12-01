@@ -4,6 +4,7 @@ import { Search, SearchX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input, type InputProps } from "@/components/ui/input";
 import { listHeaderVariants } from "@/components/ui/list";
+import { Popover, PopoverAnchor, PopoverContent, type PopoverContentProps } from "@/components/ui/popover";
 import { radiomarkDotVariants, radiomarkVariants } from "@/components/ui/radio-group";
 import { ResultSection } from "@/components/ui/result-section";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,12 +19,19 @@ import { imageFrameRadius } from "@/components/ui/image-frame";
  *   SearchableList          묶음. value · onValueChange(value — 고르면. 시트는 여기서 닫는다) · query · onQueryChange(query — 치는 대로) ·
  *                           onSearch(query — 서버 검색, 마지막 입력 뒤 searchDelay 기본 300ms 에 한 번) · placement "sheet"(기본 —
  *                           Input Button 의 검색 시트 · 팝오버, 고르면 닫힌다) · "inline"(화면 · 단계 안 — 라디오만 바뀐다) ·
+ *                           "anchored"(바깥 칸 — 화면에 이미 있는 Input 에 붙은 Popover, 1280 이상 웹만. 열림은 묶음이 쥔다) ·
  *                           size "responsive"(기본 — 1280 미만 large 40 · 이상 medium 34, 앱은 large) · selectionMark(기본 true — 줄 오른쪽
  *                           라디오. 누르면 바로 더하고 닫는 목록(종목 추가)은 false — 지금 값이 없어 라디오를 그리지 않는다, value 를 주지 않는다)
  *   SearchableListInput     검색칸 — Input variant="underline" 을 스스로 건다(앞 돋보기 · 지우기). placeholder("{무엇} 검색") · aria-label(기본 "검색").
  *                           role="combobox" · aria-expanded · aria-controls · aria-autocomplete="list" · aria-activedescendant(강조한 줄, 없으면 비움).
  *                           ↓ ↑ 강조 · Enter 고름 · Esc 지움(비었으면 시트 · 팝오버를 닫게 둔다). 스스로 초점을 옮기지 않는다 —
- *                           시트 · 팝오버가 열릴 때 focusSearchableList 로 넘겨받는다
+ *                           시트 · 팝오버가 열릴 때 focusSearchableList 로 넘겨받는다. 키보드 · ARIA 는 useSearchableListField 그대로다
+ *   useSearchableListField  검색칸의 키보드 · ARIA 를 다른 입력에 펼쳐 쓰는 훅 — ref · value · onChange · onKeyDown · role="combobox" ·
+ *                           aria-expanded · aria-controls · aria-autocomplete · aria-activedescendant 를 돌려준다. SearchableList 안에서 부른다
+ *   SearchableListAnchor    바깥 칸(anchored) — 화면의 Input 을 감싸 Popover 의 기준으로 삼는다. children 은 (field) => 입력 — field 를
+ *                           Input 에 펼친다(useSearchableListField 와 같은 값). 칸을 눌러도 Popover 는 닫히지 않는다
+ *   SearchableListPopover   바깥 칸(anchored)의 표면 — Popover 를 칸 아래 · 왼쪽 끝에 칸 폭(최소 320 · 최대 480)으로, 위아래 8.
+ *                           열 때 · 닫을 때 초점을 옮기지 않는다(onOpenAutoFocus · onCloseAutoFocus 를 막는다 — 초점은 칸에 그대로)
  *   SearchableListResults   결과 목록 — role="listbox", aria-label(대상 — "은행")
  *   SearchableListGroup     분류 — label(List Header mediumWeak — 14 · 500 · fg-neutral-subtle), role="group" 의 이름. 줄이 없으면 머리째 숨긴다
  *   SearchableListItem      결과 줄 — role="option" · aria-selected(지금 값). value · title · detail · prefix(Logo Tile 40 · 카드 그림 56 · Avatar).
@@ -49,11 +57,14 @@ import { imageFrameRadius } from "@/components/ui/image-frame";
  *   분류 머리는 건너뛴다) · Enter 는 강조한 줄을 고른다(강조가 없으면 아무것도 하지 않고 폼을 제출하지 않는다) · Esc 는 검색어가 있으면 지우고
  *   (시트 · 팝오버는 그대로) 비었으면 시트 · 팝오버의 Esc 로 닫힌다 · Tab 은 검색칸을 떠난다. 줄은 Tab 으로 들어가지 않는다.
  *   글자를 조합하는 동안(한글 입력)의 화살표 · Enter · Esc 는 조합의 것이다.
+ * 바깥 칸(anchored): 칸에 글자(공백 아닌)가 있으면 열리고 비면 닫힌다. Esc · 바깥 누르기 · 줄 고르기도 닫는다(Esc 는 글자 · 초점을 칸에 남긴다).
+ *   이 자리만 강조가 비지 않는다 — 열면 첫 줄을 짚고 칠 때마다 첫 줄로 돌아가, Enter 는 늘 짚은 줄(기본 첫 줄)을 실행한다. 마우스로 짚었다가
+ *   포인터가 목록을 떠나면 지우지 않고 키보드로 짚었던 줄(없으면 첫 줄)로 돌아간다. 줄은 라디오 없음(selectionMark false) · 분류 머리 없음.
  * 서버 검색은 마지막 입력 뒤 300ms 에 한 번 — 글자마다 보내지 않는다. 들고 있는 목록은 onQueryChange 로 바로 거른다.
  * 결과 개수는 알리지 않는다 — 0건 · 실패만 Result Section 의 role="status" 가 한 번 알린다.
  */
 
-export type SearchableListPlacement = "sheet" | "inline";
+export type SearchableListPlacement = "sheet" | "inline" | "anchored";
 export type SearchableListSize = "large" | "medium" | "responsive";
 
 type HighlightSource = "keyboard" | "pointer";
@@ -74,6 +85,13 @@ type SearchableListContextValue = {
   highlight: (id: string | null, source: HighlightSource) => void;
   /** 줄이 빠질 때 — 그 줄이 강조돼 있었으면 강조를 지운다 */
   release: (id: string) => void;
+  /** 바깥 칸(anchored) — Popover 가 열렸는지 · 닫기 */
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  /** 바깥 칸(anchored) — 칸을 감싼 기준(누르면 닫지 않는다) */
+  anchorRef: React.MutableRefObject<HTMLDivElement | null>;
+  /** 바깥 칸(anchored) — 키보드로 짚었던 줄(없으면 첫 줄)로 돌아간다 */
+  restore: () => void;
 };
 
 const SearchableListContext = React.createContext<SearchableListContextValue | null>(null);
@@ -165,7 +183,10 @@ export interface SearchableListProps extends Omit<React.HTMLAttributes<HTMLDivEl
   onSearch?: (query: string) => void;
   /** 서버 검색을 기다리는 시간(ms) — 기본 300 */
   searchDelay?: number;
-  /** "sheet"(기본 — 검색 시트 · 팝오버, 고르면 닫힌다) · "inline"(화면 · 단계 안, 라디오만 바뀐다) */
+  /**
+   * "sheet"(기본 — 검색 시트 · 팝오버, 고르면 닫힌다) · "inline"(화면 · 단계 안, 라디오만 바뀐다) ·
+   * "anchored"(바깥 칸 — 화면의 Input 에 붙은 Popover, 1280 이상 웹만. SearchableListAnchor · SearchableListPopover 와 함께 쓴다)
+   */
   placement?: SearchableListPlacement;
   /** "responsive"(기본 — 1280 미만 large 40 · 이상 medium 34) · "large"(앱) · "medium" */
   size?: SearchableListSize;
@@ -201,9 +222,15 @@ const SearchableList = React.forwardRef<HTMLDivElement, SearchableListProps>(
     const query = queryProp !== undefined ? queryProp : innerQuery;
     const [highlighted, setHighlighted] = React.useState<string | null>(null);
     const [highlightSource, setHighlightSource] = React.useState<HighlightSource>("keyboard");
+    // 바깥 칸(anchored)의 열림 — 칸에 글자가 있으면 열리고 비면 닫힌다
+    const [open, setOpen] = React.useState(false);
     const listboxId = `${React.useId()}listbox`;
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const listboxRef = React.useRef<HTMLElement | null>(null);
+    const anchorRef = React.useRef<HTMLDivElement | null>(null);
+    // 키보드로 짚었던 줄 — 바깥 칸에서 마우스가 목록을 떠나면 이 줄로 돌아간다
+    const keyboardRef = React.useRef<string | null>(null);
+    const anchored = placement === "anchored";
     const timer = React.useRef<number | undefined>(undefined);
     const latest = React.useRef({ onValueChange, onQueryChange, onSearch, searchDelay, controlledValue: valueProp !== undefined, controlledQuery: queryProp !== undefined });
     React.useLayoutEffect(() => {
@@ -211,26 +238,45 @@ const SearchableList = React.forwardRef<HTMLDivElement, SearchableListProps>(
     });
     React.useEffect(() => () => window.clearTimeout(timer.current), []);
 
-    const select = React.useCallback((next: string) => {
-      if (!latest.current.controlledValue) setInnerValue(next);
-      latest.current.onValueChange?.(next);
-    }, []);
+    const select = React.useCallback(
+      (next: string) => {
+        if (!latest.current.controlledValue) setInnerValue(next);
+        latest.current.onValueChange?.(next);
+        // 바깥 칸은 줄을 고르면(동작을 실행하면) 닫는다 — 시트 · 팝오버는 부르는 자리가 닫는다
+        if (anchored) setOpen(false);
+      },
+      [anchored],
+    );
 
     // 치기 · 지우기 · Esc — 강조는 지우고, 서버 검색은 마지막 입력 뒤 한 번
-    const changeQuery = React.useCallback((next: string) => {
-      setHighlighted(null);
-      if (!latest.current.controlledQuery) setInnerQuery(next);
-      latest.current.onQueryChange?.(next);
-      if (latest.current.onSearch) {
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => latest.current.onSearch?.(next), latest.current.searchDelay);
-      }
-    }, []);
+    const changeQuery = React.useCallback(
+      (next: string) => {
+        setHighlighted(null);
+        keyboardRef.current = null;
+        // 바깥 칸 — 글자가 있으면 열고 비면 닫는다. 강조는 결과가 첫 줄로 다시 짚는다
+        if (anchored) setOpen(next.trim() !== "");
+        if (!latest.current.controlledQuery) setInnerQuery(next);
+        latest.current.onQueryChange?.(next);
+        if (latest.current.onSearch) {
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => latest.current.onSearch?.(next), latest.current.searchDelay);
+        }
+      },
+      [anchored],
+    );
 
     const highlight = React.useCallback((id: string | null, source: HighlightSource) => {
+      if (source === "keyboard") keyboardRef.current = id;
       setHighlighted(id);
       setHighlightSource(source);
     }, []);
+
+    // 바깥 칸 — 마우스가 목록을 떠나면 지우지 않고 키보드로 짚었던 줄(없으면 첫 줄)로 돌아간다
+    const restore = React.useCallback(() => {
+      const options = optionsOf(listboxRef.current);
+      const back = options.find((o) => o.id === keyboardRef.current) ?? options[0];
+      highlight(back ? back.id : null, "keyboard");
+    }, [highlight]);
 
     // 강조한 줄이 사라지면(걸러짐 · 새 결과) 강조도 지운다 — aria-activedescendant 가 없는 줄을 가리키지 않게. 줄이 빠질 때 알린다
     const highlightedRef = React.useRef<string | null>(null);
@@ -242,25 +288,143 @@ const SearchableList = React.forwardRef<HTMLDivElement, SearchableListProps>(
     }, []);
 
     const ctx = React.useMemo<SearchableListContextValue>(
-      () => ({ value, select, query, changeQuery, placement, size, selectionMark, listboxId, inputRef, listboxRef, highlighted, highlightSource, highlight, release }),
-      [value, select, query, changeQuery, placement, size, selectionMark, listboxId, highlighted, highlightSource, highlight, release],
+      () => ({ value, select, query, changeQuery, placement, size, selectionMark, listboxId, inputRef, listboxRef, highlighted, highlightSource, highlight, release, open, setOpen, anchorRef, restore }),
+      [value, select, query, changeQuery, placement, size, selectionMark, listboxId, highlighted, highlightSource, highlight, release, open, restore],
     );
 
+    const root = (
+      <div
+        ref={ref}
+        data-slot="searchable-list"
+        data-placement={placement}
+        data-selection-mark={selectionMark ? undefined : "off"}
+        // 바깥 칸은 칸이 화면(머리)에 있고 목록은 Popover 로 뜬다 — 묶음은 자리를 차지하지 않는다
+        className={cn(anchored ? "contents font-sans" : "flex flex-col gap-x2 font-sans", className)}
+        {...props}
+      />
+    );
     return (
       <SearchableListContext.Provider value={ctx}>
-        <div
-          ref={ref}
-          data-slot="searchable-list"
-          data-placement={placement}
-          data-selection-mark={selectionMark ? undefined : "off"}
-          className={cn("flex flex-col gap-x2 font-sans", className)}
-          {...props}
-        />
+        {anchored ? (
+          <Popover open={open} onOpenChange={setOpen}>
+            {root}
+          </Popover>
+        ) : (
+          root
+        )}
       </SearchableListContext.Provider>
     );
   },
 );
 SearchableList.displayName = "SearchableList";
+
+// ── 검색칸의 키보드 · ARIA ────────────────────────────────────
+/** useSearchableListField 가 돌려주는 값 — 입력(<input> · Input)에 그대로 펼친다 */
+export interface SearchableListFieldProps {
+  ref: (node: HTMLInputElement | null) => void;
+  value: string;
+  onChange: React.ChangeEventHandler<HTMLInputElement>;
+  onKeyDown: React.KeyboardEventHandler<HTMLInputElement>;
+  role: "combobox";
+  "aria-expanded": boolean;
+  "aria-controls": string | undefined;
+  "aria-autocomplete": "list";
+  "aria-activedescendant": string | undefined;
+  autoComplete: "off";
+  spellCheck: false;
+}
+
+export interface UseSearchableListFieldOptions {
+  /** 입력의 ref — 돌려주는 ref 와 합친다 */
+  ref?: React.Ref<HTMLInputElement>;
+  /** 먼저 받는 키 — preventDefault 하면 묶음의 키 처리를 건너뛴다 */
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+}
+
+/**
+ * 검색칸의 키보드 · ARIA — SearchableListInput 과 바깥 칸(SearchableListAnchor)이 함께 쓴다. SearchableList 안에서 부른다.
+ * 글자는 거르고 · ↓ ↑ 는 강조만 옮기고(끝에서 멈춘다) · Enter 는 강조한 줄을 고른다(강조가 없으면 아무것도 하지 않고 폼을 제출하지 않는다).
+ * Esc 는 놓인 자리를 따른다 — sheet · inline 은 검색어가 있으면 지우고(비었으면 시트 · 팝오버가 닫는다), anchored 는 Popover 만 닫고
+ * 글자 · 초점을 칸에 남긴다. 글자를 조합하는 동안(한글)의 키는 조합의 것이다.
+ */
+export function useSearchableListField(options: UseSearchableListFieldOptions = {}): SearchableListFieldProps {
+  const ctx = useSearchableList("useSearchableListField");
+  const { inputRef, changeQuery, placement } = ctx;
+  const { ref: outerRef, onKeyDown } = options;
+  const anchored = placement === "anchored";
+  const queryRef = React.useRef(ctx.query);
+  React.useLayoutEffect(() => {
+    queryRef.current = ctx.query;
+  });
+
+  // Esc(sheet · inline) — 검색어가 있으면 지운다. 시트 · 팝오버(Radix)는 문서에서 먼저 Esc 를 받아 닫으므로 창(window)에서 더 먼저 받아
+  // 막아 둔다(막힌 Esc 는 닫지 않는다). 비었으면 그대로 두어 시트 · 팝오버가 닫힌다. 바깥 칸은 Popover 가 Esc 로 닫히게 둔다
+  React.useEffect(() => {
+    if (anchored) return;
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing || e.target !== inputRef.current || queryRef.current === "") return;
+      e.preventDefault();
+      changeQuery("");
+    };
+    window.addEventListener("keydown", onEscape, true);
+    return () => window.removeEventListener("keydown", onEscape, true);
+  }, [anchored, inputRef, changeQuery]);
+
+  const ref = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node;
+      if (typeof outerRef === "function") outerRef(node);
+      else if (outerRef) (outerRef as React.MutableRefObject<HTMLInputElement | null>).current = node;
+    },
+    [inputRef, outerRef],
+  );
+
+  const move = (step: 1 | -1) => {
+    const options = optionsOf(ctx.listboxRef.current);
+    if (options.length === 0) return;
+    const at = options.findIndex((o) => o.id === ctx.highlighted);
+    const next = at < 0 ? (step === 1 ? 0 : options.length - 1) : Math.min(options.length - 1, Math.max(0, at + step));
+    const option = options[next];
+    if (!option) return;
+    ctx.highlight(option.id, "keyboard");
+    // 묶음 안 검색칸은 목록 위에 붙어 있다 — 그 아래로 보이게
+    revealOption(option, inputRef.current?.closest<HTMLElement>('[data-slot="searchable-list-field"]') ?? null, "nearest");
+  };
+
+  // 바깥 칸은 열린 동안만 목록이 문서에 있다
+  const expanded = anchored ? ctx.open : true;
+  return {
+    ref,
+    value: ctx.query,
+    onChange: (e) => changeQuery(e.target.value),
+    onKeyDown: (e) => {
+      onKeyDown?.(e);
+      // 글자를 조합하는 동안(한글)의 키는 조합의 것이다
+      if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        move(e.key === "ArrowDown" ? 1 : -1);
+      } else if (e.key === "Enter") {
+        // 강조가 없으면 아무것도 하지 않는다 — 폼을 제출하지 않는다
+        e.preventDefault();
+        const option = ctx.highlighted ? document.getElementById(ctx.highlighted) : null;
+        const value = option?.getAttribute("data-value");
+        if (value != null) ctx.select(value);
+      } else if (e.key === "Escape" && anchored && ctx.open) {
+        // 바깥 칸 — Popover 만 닫는다(글자 · 초점은 칸에 그대로)
+        e.preventDefault();
+        ctx.setOpen(false);
+      }
+    },
+    role: "combobox",
+    "aria-expanded": expanded,
+    "aria-controls": expanded ? ctx.listboxId : undefined,
+    "aria-autocomplete": "list",
+    "aria-activedescendant": ctx.highlighted ?? undefined,
+    autoComplete: "off",
+    spellCheck: false,
+  };
+}
 
 // ── 검색칸 ───────────────────────────────────────────────────
 export interface SearchableListInputProps
@@ -272,76 +436,27 @@ export interface SearchableListInputProps
 const SearchableListInput = React.forwardRef<HTMLInputElement, SearchableListInputProps>(
   ({ "aria-label": ariaLabel = "검색", onKeyDown, className, ...props }, ref) => {
     const ctx = useSearchableList("SearchableListInput");
-    const fieldRef = React.useRef<HTMLDivElement>(null);
-    const queryRef = React.useRef(ctx.query);
-    React.useLayoutEffect(() => {
-      queryRef.current = ctx.query;
-    });
-    const { inputRef, changeQuery } = ctx;
-
-    // Esc — 검색어가 있으면 지운다. 시트 · 팝오버(Radix)는 문서에서 먼저 Esc 를 받아 닫으므로 창(window)에서 더 먼저 받아
-    // 막아 둔다(막힌 Esc 는 닫지 않는다). 비었으면 그대로 두어 시트 · 팝오버가 닫힌다
-    React.useEffect(() => {
-      const onEscape = (e: KeyboardEvent) => {
-        if (e.key !== "Escape" || e.isComposing || e.target !== inputRef.current || queryRef.current === "") return;
-        e.preventDefault();
-        changeQuery("");
-      };
-      window.addEventListener("keydown", onEscape, true);
-      return () => window.removeEventListener("keydown", onEscape, true);
-    }, [inputRef, changeQuery]);
-
-    const move = (step: 1 | -1) => {
-      const options = optionsOf(ctx.listboxRef.current);
-      if (options.length === 0) return;
-      const at = options.findIndex((o) => o.id === ctx.highlighted);
-      const next = at < 0 ? (step === 1 ? 0 : options.length - 1) : Math.min(options.length - 1, Math.max(0, at + step));
-      const option = options[next];
-      if (!option) return;
-      ctx.highlight(option.id, "keyboard");
-      revealOption(option, fieldRef.current, "nearest");
-    };
+    const { ref: fieldRef, value, onChange, onKeyDown: onFieldKeyDown, ...aria } = useSearchableListField({ ref, onKeyDown });
 
     return (
       <div
-        ref={fieldRef}
         data-slot="searchable-list-field"
         className={cn("sticky top-0 z-[1] px-x6", ctx.placement === "sheet" ? "bg-bg-layer-floating" : "bg-bg-layer-default")}
       >
         <Input
-          ref={mergeRefs(ref, inputRef)}
+          ref={fieldRef}
           variant="underline"
           size={ctx.size}
           prefixIcon={<Search />}
           clearable
           type="text"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={ctx.listboxId}
-          aria-autocomplete="list"
-          aria-activedescendant={ctx.highlighted ?? undefined}
+          {...aria}
           aria-label={ariaLabel}
-          autoComplete="off"
-          spellCheck={false}
           className={className}
           {...props}
-          value={ctx.query}
-          onChange={(e) => changeQuery(e.target.value)}
-          onKeyDown={(e) => {
-            onKeyDown?.(e);
-            // 글자를 조합하는 동안(한글)의 키는 조합의 것이다
-            if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229) return;
-            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-              e.preventDefault();
-              move(e.key === "ArrowDown" ? 1 : -1);
-            } else if (e.key === "Enter") {
-              // 강조가 없으면 아무것도 하지 않는다 — 폼을 제출하지 않는다
-              e.preventDefault();
-              const option = ctx.highlighted ? document.getElementById(ctx.highlighted) : null;
-              const value = option?.getAttribute("data-value");
-              if (value != null) ctx.select(value);
-            }
-          }}
+          value={value}
+          onChange={onChange}
+          onKeyDown={onFieldKeyDown}
         />
       </div>
     );
@@ -349,9 +464,76 @@ const SearchableListInput = React.forwardRef<HTMLInputElement, SearchableListInp
 );
 SearchableListInput.displayName = "SearchableListInput";
 
+// ── 바깥 칸 ──────────────────────────────────────────────────
+export interface SearchableListAnchorProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  /** 화면의 Input — field 를 펼친다(`(field) => <Input {...field} … />`) */
+  children: (field: SearchableListFieldProps) => React.ReactNode;
+}
+
+/** 바깥 칸(anchored) — 화면에 이미 있는 Input 을 감싸 Popover 의 기준으로 삼는다. 칸 상자 폭이 Popover 폭이다 */
+const SearchableListAnchor = React.forwardRef<HTMLDivElement, SearchableListAnchorProps>(({ children, className, ...props }, ref) => {
+  const ctx = useSearchableList("SearchableListAnchor");
+  const field = useSearchableListField();
+  return (
+    <PopoverAnchor asChild>
+      <div ref={mergeRefs(ref, ctx.anchorRef)} data-slot="searchable-list-anchor" className={cn("min-w-0", className)} {...props}>
+        {children(field)}
+      </div>
+    </PopoverAnchor>
+  );
+});
+SearchableListAnchor.displayName = "SearchableListAnchor";
+
+export type SearchableListPopoverProps = Omit<PopoverContentProps, "title" | "description">;
+
+// 표면 — Popover 를 칸 아래 8 · 칸 왼쪽 끝에, 폭은 칸 폭(Popover 의 320 ~ 480 안). 목록은 위아래 8 안에서 스크롤한다
+const SearchableListPopover = React.forwardRef<HTMLDivElement, SearchableListPopoverProps>(
+  ({ className, children, onOpenAutoFocus, onCloseAutoFocus, onInteractOutside, ...props }, ref) => {
+    const ctx = useSearchableList("SearchableListPopover");
+    return (
+      <PopoverContent
+        ref={ref}
+        data-slot="searchable-list-popover"
+        side="bottom"
+        align="start"
+        className={cn("w-(--radix-popover-trigger-width)", className)}
+        // 열어도 초점은 칸에 그대로 — Popover 의 첫 초점 옮기기를 막는다
+        onOpenAutoFocus={(e) => {
+          onOpenAutoFocus?.(e);
+          e.preventDefault();
+        }}
+        // 닫아도 초점을 옮기지 않는다 — Esc · 줄 고르기 뒤에도 칸에 남는다
+        onCloseAutoFocus={(e) => {
+          onCloseAutoFocus?.(e);
+          e.preventDefault();
+        }}
+        // 칸(지우기 포함)을 누르는 것은 바깥이 아니다
+        onInteractOutside={(e) => {
+          onInteractOutside?.(e);
+          if (ctx.anchorRef.current?.contains(e.target as Node)) e.preventDefault();
+        }}
+        {...props}
+      >
+        <div data-slot="searchable-list-popover-body" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-x2">
+          {children}
+        </div>
+      </PopoverContent>
+    );
+  },
+);
+SearchableListPopover.displayName = "SearchableListPopover";
+
 // ── 결과 ─────────────────────────────────────────────────────
 const SearchableListResults = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, onPointerLeave, ...props }, ref) => {
   const ctx = useSearchableList("SearchableListResults");
+  const { placement, highlighted, highlight, listboxRef } = ctx;
+  // 바깥 칸은 강조가 비지 않는다 — 열 때 · 칠 때(강조를 지운 뒤) · 짚은 줄이 사라졌을 때 첫 줄을 짚는다
+  React.useLayoutEffect(() => {
+    if (placement !== "anchored") return;
+    const options = optionsOf(listboxRef.current);
+    if (options.length === 0 || options.some((o) => o.id === highlighted)) return;
+    highlight(options[0].id, "keyboard");
+  });
   return (
     <div
       ref={mergeRefs(ref, ctx.listboxRef as React.MutableRefObject<HTMLDivElement | null>)}
@@ -361,10 +543,12 @@ const SearchableListResults = React.forwardRef<HTMLDivElement, React.HTMLAttribu
       // 화살표로 옮기는 동안은 바탕 전환을 끈다 — 떠나는 줄도 바로 지워진다
       data-highlight-source={ctx.highlightSource}
       className={cn("flex flex-col", className)}
-      // 마우스가 목록을 떠나면 마우스로 짚은 강조를 지운다 — 키보드로 짚은 강조는 남는다
+      // 마우스가 목록을 떠나면 마우스로 짚은 강조를 지운다 — 키보드로 짚은 강조는 남는다. 바깥 칸은 지우지 않고 키보드로 짚었던 줄(없으면 첫 줄)로
       onPointerLeave={(e) => {
         onPointerLeave?.(e);
-        if (e.pointerType === "mouse" && ctx.highlightSource === "pointer" && ctx.highlighted) ctx.highlight(null, "pointer");
+        if (e.pointerType !== "mouse" || ctx.highlightSource !== "pointer" || !ctx.highlighted) return;
+        if (placement === "anchored") ctx.restore();
+        else ctx.highlight(null, "pointer");
       }}
       {...props}
     />
@@ -576,6 +760,8 @@ SearchableListSkeleton.displayName = "SearchableListSkeleton";
 export {
   SearchableList,
   SearchableListInput,
+  SearchableListAnchor,
+  SearchableListPopover,
   SearchableListResults,
   SearchableListGroup,
   SearchableListItem,

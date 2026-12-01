@@ -3213,7 +3213,7 @@ groo 가 사용자에게 말하는 방법입니다. 심플하고 믿음직하게
 | `wheel-picker` 선택 띠 | `r2` | 8px | Time Picker · 연 · 월 휠(`wheel-picker.yaml`) |
 | `table` | — · `r3` | 0 · 12px | 표는 모서리 없이 카드 안에 붙는다 · 일괄 작업 바 12(`table.yaml`) |
 | `chart` | `r3` · `r1` | 12px · 4px | 툴팁 · 지표 타일 12 · 막대 위 · 열지도 칸 4(`chart.yaml`) |
-| `searchable-list` | — | — | 줄은 List · 검색칸은 Input 그대로(`searchable-list.yaml`) |
+| `searchable-list` | — · `r5` | — · 20px | 줄은 List · 검색칸은 Input 그대로 · 바깥 칸(`anchored` — 1280 이상 머리 검색칸 아래 동작 줄)의 표면은 Popover 20(`searchable-list.yaml`) |
 | `swipe-actions` 배지 | `full` | 9999px | 원형 배지 36(`swipe-actions.yaml`) |
 | `footer` 링크 포커스 링 | `r1` | 4px | 바닥 자체는 모서리 없음(`footer.yaml`) |
 
@@ -3253,7 +3253,7 @@ HR 은 데이터 밀도가 높은 화면이 많습니다 — 표 · 툴바의 �
 
 - HR 웹은 데스크톱이 대부분이라 반응형 기본(1280 이상 트리거 40 · 선택지 39)을 씁니다. Input Button 은 칸 아래 팝오버로 엽니다(1280 미만은 시트).
 - 휴가 신청은 정책을 먼저 고르는 두 단계입니다 — ① 휴가 정책 Select Box(하나 고르기 · 설명 한 줄) → ② 그 정책의 칸만. 날짜 · 기간은 Input Button(달력 팝오버 — "완료")입니다.
-- 결재자 · 사람 고르기는 Input Button + 검색 팝오버(위 검색칸 · 아래 목록)입니다. 칸에 바로 치는 콤보박스는 두지 않습니다 — 부서는 Tree View 입니다.
+- 결재자 · 사람 고르기는 Input Button + 검색 팝오버(위 검색칸 · 아래 목록)입니다. 값을 고르는 칸에 바로 치는 콤보박스는 두지 않습니다 — 부서는 Tree View 입니다. 예외는 1280 이상 머리 검색칸 아래 동작 줄(Searchable List 바깥 칸) 하나뿐입니다.
 - 예 / 아니오를 받는 값은 Select 가 아니라 Checkbox, 2 ~ 4개 폼 값은 Chip 입니다.
 
 ### Card
