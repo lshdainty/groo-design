@@ -86,7 +86,7 @@ rules:
         transitionEasing: $motion-ease-easing
       header:
         paddingTop: $spacing-x6
-        paddingBottom: $spacing-x4
+        paddingBottom: { value: $spacing-x3, note: "머리 아래 16 = 머리 12 + 본문 위 안쪽 4 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게(DESIGN.md 스크롤 칸 가장자리). 머리 바로 아래가 끝 흐림 없는 본문이 아니면 16" }
         paddingX: { value: $spacing-global-gutter, note: "닫기 버튼이 있으면 제목 오른쪽 64(24 + 원 28 + 12)" }
         gap: { value: $spacing-x2, note: "제목 ↔ 설명" }
       title:
@@ -98,6 +98,7 @@ rules:
         fontWeight: 400
         foreground: $color-fg-neutral-muted
       body:
+        paddingTop: { value: $spacing-x1, note: "머리 바로 아래일 때 — 머리 아래 12 와 합쳐 16. 첫 줄이 높이 36 이상 컨트롤이면 초점 고리(바깥 4)가 이 안에 든다" }
         paddingX: $spacing-global-gutter
         paddingBottom: { value: $spacing-x4, note: "바닥이 없을 때만 — 그 아래 안전 영역. 바닥이 있으면 0" }
       footer:
@@ -164,6 +165,8 @@ rules:
   # ── 본문 끝 흐림(Scroll Fog) ──────────────────────────
   - when: { scrollFog: "on" }
     enabled:
+      header:
+        paddingBottom: { value: $spacing-x4, note: "머리 아래 16 을 나누지 않는다 — 본문 위 20 이 이미 초점 고리 자리다" }
       fog:
         mask: { value: $gradient-fade-mask, note: "Scroll Fog overlayBody(scroll-fog.yaml) — 늘 켜져 있다. 넘쳤는지 재서 켜고 끄지 않는다" }
         size: { value: 위 20px · 아래 80px, note: "본문 상자의 위 · 아래 끝" }

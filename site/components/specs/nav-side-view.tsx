@@ -793,6 +793,11 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
   const fogStyle = fog ? fogMaskStyle(look.fog.mask, { top: look.fog.top, bottom: look.fog.bottom }) : {};
   const padX = bodyPadX ?? (left ? look.body.padXLeft : look.body.padX);
   const closeTarget = Math.max(look.close.target, look.close.size);
+  // 머리 아래 16 · 최소 70 — 끝 흐림이 없으면 머리 12 · 66 + 본문 위 안쪽 4 로 나눈다(첫 줄 초점 고리가 스크롤 칸에 들게).
+  // 그때 머리 아래 선은 본문 위 안쪽의 맨 아래 줄(머리 글 끝에서 16 의 마지막 1px)에 긋고, 그 위는 면 색으로 덮어 스크롤된 내용이 비치지 않게 한다 —
+  // 머리를 본문 위에 올리고(zIndex 1) 본문은 제 안의 쌓임을 가둔다(isolation)
+  const inset = fog ? 0 : look.body.insetTop;
+  const line = scrolled ? ncv(look.divider.color, mode) : 'transparent';
   return (
     <>
       {dim && (
@@ -833,21 +838,23 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
         <div
           style={{
             position: 'relative',
+            zIndex: 1,
             display: 'flex',
             flexDirection: 'column',
             rowGap: H.gap,
             flexShrink: 0,
             boxSizing: 'border-box',
-            minHeight: H.minH + safeTop,
+            minHeight: H.minH - inset + safeTop,
             paddingTop: H.padTop + safeTop,
-            paddingBottom: H.padBottom,
+            paddingBottom: H.padBottom - inset,
             paddingLeft: H.padX,
             paddingRight: close ? closeTarget : H.padX,
-            boxShadow: `inset 0 -${look.divider.h}px 0 ${scrolled ? ncv(look.divider.color, mode) : 'transparent'}`,
+            boxShadow: inset ? `0 ${inset}px 0 ${line}` : `inset 0 -${look.divider.h}px 0 ${line}`,
             transition: `box-shadow ${look.divider.motion.duration} ${look.divider.motion.easing}`,
             ...zone?.header,
           }}
         >
+          {inset > 0 && scrolled && <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: '100%', height: inset - look.divider.h, background: ncv(look.bg, mode), pointerEvents: 'none' }} />}
           {pins?.header}
           <div data-panel-title style={{ position: 'relative', marginTop: 0, marginBottom: 0, ...textOf(look.title, ncv(look.title.color, mode)), ...zone?.title }}>
             {title}
@@ -878,7 +885,8 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
             minHeight: 0,
             overflowY: live ? 'auto' : 'hidden',
             overflowX: 'hidden',
-            paddingTop: fog ? look.fog.padTop : 0,
+            isolation: 'isolate',
+            paddingTop: fog ? look.fog.padTop : inset,
             paddingBottom: fog ? look.fog.padBottom : footer ? 0 : look.body.padBottom,
             paddingLeft: padX,
             paddingRight: padX,

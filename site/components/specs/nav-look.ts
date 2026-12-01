@@ -449,6 +449,12 @@ function panelLook(brand: Brand): SidePanelLook {
     return proseValue(String(k === 'light' ? raw.value : raw.dark).replace(/^\$/, ''));
   };
   const fogSize = String(unbox(fog['fog.size']));
+  // 머리 아래 16 · 최소 70 — 끝 흐림이면 나누지 않고, 끄면 머리 12 · 66 + 본문 위 안쪽 4 로 나눈다. 두 길의 합이 같아야 겉모습이 같다
+  const insetTop = len(b['body.paddingTop'], `${F} body.paddingTop(본문 위 안쪽)`);
+  const headPadBottom = len(fog['header.paddingBottom'], `${F} scrollFog header.paddingBottom`);
+  const headMinH = len(fog['header.minHeight'], `${F} scrollFog header.minHeight`);
+  same(len(b['header.paddingBottom'], `${F} header.paddingBottom`) + insetTop, headPadBottom, `${F} 머리 아래 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
+  same(len(b['header.minHeight'], `${F} header.minHeight`) + insetTop, headMinH, `${F} 머리 최소 높이 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
   const rm = reducedMotion();
   return {
     dim: { name: 'overlay-dim', light: dim('light'), dark: dim('dark') },
@@ -458,12 +464,12 @@ function panelLook(brand: Brand): SidePanelLook {
     widths,
     defaults: { side: must(spec.defaults?.side, `${F} defaults.side`) as SidePanelLook['defaults']['side'], size: must(spec.defaults?.size, `${F} defaults.size`) as SidePanelLook['defaults']['size'] },
     bg: tok(b['root.background'], brand, `${F} root.background`),
-    header: { padTop: len(b['header.paddingTop'], `${F} header.paddingTop`), padX: len(b['header.paddingX'], `${F} header.paddingX`), padBottom: len(b['header.paddingBottom'], `${F} header.paddingBottom`), minH: len(b['header.minHeight'], `${F} header.minHeight`), gap: len(b['header.gap'], `${F} header.gap`) },
+    header: { padTop: len(b['header.paddingTop'], `${F} header.paddingTop`), padX: len(b['header.paddingX'], `${F} header.paddingX`), padBottom: headPadBottom, minH: headMinH, gap: len(b['header.gap'], `${F} header.gap`) },
     title: { ...typeOf(b['title.typography'], `${F} title.typography`), fontWeight: weightOf(b['title.fontWeight'], `${F} title.fontWeight`), color: tok(b['title.foreground'], brand, `${F} title.foreground`) },
     description: { ...typeOf(b['description.typography'], `${F} description.typography`), fontWeight: weightOf(b['description.fontWeight'], `${F} description.fontWeight`), color: tok(b['description.foreground'], brand, `${F} description.foreground`) },
     close,
     divider: { h: len(b['divider.height'], `${F} divider.height`), color: tok(b['divider.background'], brand, `${F} divider.background`), motion: motionPair(b['divider.transitionDuration'], b['divider.transitionEasing'], `${F} divider`) },
-    body: { padX: len(b['body.paddingX'], `${F} body.paddingX`), padXLeft: len(left['body.paddingX'], `${F} left body.paddingX`), padBottom: len(b['body.paddingBottom'], `${F} body.paddingBottom`) },
+    body: { padX: len(b['body.paddingX'], `${F} body.paddingX`), padXLeft: len(left['body.paddingX'], `${F} left body.paddingX`), insetTop, padBottom: len(b['body.paddingBottom'], `${F} body.paddingBottom`) },
     footer: {
       padTop: len(b['footer.paddingTop'], `${F} footer.paddingTop`),
       padX: len(b['footer.paddingX'], `${F} footer.paddingX`),

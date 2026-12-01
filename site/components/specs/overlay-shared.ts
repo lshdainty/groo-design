@@ -74,11 +74,13 @@ export type SheetLook = {
   radius: number;
   bg: OvColor;
   close: OvClose;
+  // 머리 — padBottom 은 머리 글 끝에서 본문 첫 내용까지(16). 머리 바로 아래가 끝 흐림 없는 본문이면 그 16 을
+  // 머리 padBottom − body.insetTop(12)과 본문 위 안쪽 body.insetTop(4)으로 나눈다
   header: OvHeader;
   title: OvText;
   description: OvText;
-  // 본문 — 좌우 · 바닥이 없을 때 아래(그 아래 안전 영역)
-  body: { padX: number; padBottom: number };
+  // 본문 — 좌우 · 위 안쪽(머리 바로 아래 · 끝 흐림 없음) · 바닥이 없을 때 아래(그 아래 안전 영역)
+  body: { padX: number; insetTop: number; padBottom: number };
   // 본문 끝 흐림(축 scrollFog=on) — 걸면 늘 켜져 있다
   fog: OvFog;
   footer: OvFooter;
