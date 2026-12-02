@@ -19,6 +19,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *   SidePanelBody      본문 — 이 안에서만 스크롤, 위로 스크롤되면 머리 아래 1px 선. scrollFog 면 끝 흐림(Scroll Fog overlayBody —
  *                      늘 켜진 위 20 · 아래 80 + 본문 안 여백 위 20 · 아래 80) — 넘칠 수 있는 본문(주 메뉴 · 목록 · 긴 폼)에만
  *   SidePanelFooter    바닥 — 오른쪽 정렬, 사이 8. Button small 36 을 크기를 주지 않은 바로 아래 자식에 넣는다
+ *                      버튼으로 그릴 수 없는 바닥(대화 입력 줄)은 폭 전체 자식 하나(w-full 요소)로 둔다 — 오른쪽 정렬과 상관없이 폭을 다 쓰고,
+ *                      요소(div)에는 크기를 주지 않는다(side-panel.md "바닥을 직접 짜는 자리")
  *
  * 1280 미만에서 오른쪽 패널을 Bottom Sheet 로 바꾸는 부품은 오른쪽 패널을 쓸 자리가 생길 때 Responsive Dialog 처럼 더한다.
  *
