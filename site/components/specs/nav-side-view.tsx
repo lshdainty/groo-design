@@ -795,6 +795,8 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
   const closeTarget = Math.max(look.close.target, look.close.size);
   // 머리 아래 16 · 최소 70 — 끝 흐림이 없으면 머리 12 · 66 + 본문 위 안쪽 4 로 나눈다(첫 줄 초점 고리가 스크롤 칸에 들게)
   const inset = fog ? 0 : look.body.insetTop;
+  // 바닥 위 16 — 끝 흐림이 없으면 본문 아래 안쪽 4 + 바닥 12 로 나눈다(마지막 줄 초점 고리가 스크롤 칸에 들게)
+  const footInset = fog || !footer ? 0 : look.body.insetBottom;
   return (
     <>
       {dim && (
@@ -881,11 +883,11 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
             overflowY: live ? 'auto' : 'hidden',
             overflowX: 'hidden',
             paddingTop: fog ? look.fog.padTop : inset,
-            paddingBottom: fog ? look.fog.padBottom : footer ? 0 : look.body.padBottom,
+            paddingBottom: fog ? look.fog.padBottom : footer ? footInset : look.body.padBottom,
             paddingLeft: padX,
             paddingRight: padX,
-            scrollPaddingTop: fog ? look.fog.top : 0,
-            scrollPaddingBottom: fog ? look.fog.bottom : 0,
+            scrollPaddingTop: fog ? look.fog.top : inset,
+            scrollPaddingBottom: fog ? look.fog.bottom : look.body.scrollBottom,
             outline: 'none',
             ...fogStyle,
             ...zone?.body,
@@ -895,7 +897,7 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
           {pins?.body}
         </div>
         {footer && (
-          <div style={{ position: 'relative', display: 'flex', justifyContent: look.footer.justify, columnGap: look.footer.gap, flexShrink: 0, paddingTop: look.footer.padTop, paddingBottom: look.footer.padBottom, paddingLeft: look.footer.padX, paddingRight: look.footer.padX, ...zone?.footer }}>
+          <div style={{ position: 'relative', display: 'flex', justifyContent: look.footer.justify, columnGap: look.footer.gap, flexShrink: 0, paddingTop: look.footer.padTop - footInset, paddingBottom: look.footer.padBottom, paddingLeft: look.footer.padX, paddingRight: look.footer.padX, ...zone?.footer }}>
             {footer}
             {pins?.footer}
           </div>

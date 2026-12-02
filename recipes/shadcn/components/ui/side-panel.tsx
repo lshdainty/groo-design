@@ -45,7 +45,9 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *   머리 오른쪽 52. 닫기 버튼은 52 투명 상자 · 아이콘 22 fg-neutral-subtle — 아이콘이 위 28 · 오른쪽 24. 누르면 bg-layer-floating-pressed +
  *   2px 거리 축소(52 → 0.962), 호버는 누름 색, 키보드 포커스에 2px 링(띄움 2). 이름 "닫기".
  *   본문 좌우 24(왼쪽 패널 — 주 메뉴는 16: Side Navigation 의 항목 좌우 8 이 들어와 아이콘이 제목과 같은 24 에 선다), 맨 끝이면 아래 24.
- *   넘쳐 스크롤할 수 있는 본문은 키보드로도 스크롤하도록 Tab 이 선다(안쪽 링). 바닥 위 16 · 좌우 24 · 아래 24.
+ *   넘쳐 스크롤할 수 있는 본문은 키보드로도 스크롤하도록 Tab 이 선다(안쪽 링). 바닥 위 16 · 좌우 24 · 아래 24. 바닥 바로 위가 끝 흐림 없는
+ *   본문이면 바닥 위 16 을 본문 아래 안쪽 4 + 바닥 12 로 나눈다 — 마지막 줄 초점 고리가 스크롤 칸에 잘리지 않게. 끝 흐림 없는 본문은 바닥이
+ *   있든 없든 스크롤 여유 아래 4.
  * 쌓임: 딤 z-modal 100 · 패널 z-modal-content 101(specs/z-index.md L2) — 그 안에서 연 Popover · Select 목록(L3) · Alert Dialog(L5)가 위에 뜬다.
  * 모션: 300ms enter-expressive 로 붙은 쪽에서 미끄러져 들어오고(딤 300ms enter) 300ms exit-expressive 로 나간다(딤 300ms exit).
  *   모션 줄이기면 150ms 서서히 나타나고 사라진다(미끄러지지 않는다).
@@ -476,9 +478,11 @@ const BODY = [
 ].join(" ");
 const BODY_SIDE: Record<Side, string> = { left: "px-x4", right: "px-x6" };
 // 머리 바로 아래(닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
-// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다
+// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다.
+// 바닥 바로 위면 아래 안쪽 4 — 바닥 위 12 와 합쳐 16(side-panel.yaml body.paddingBottomAboveFooter · footer.paddingTop).
+// 스크롤 여유 아래 4 는 바닥이 있든 없든 — 키보드로 내려간 칸이 칸 아래 끝에서 4 띄우고 멈춘다
 const BODY_PLAIN = [
-  "last:pb-x6",
+  "last:pb-x6 [&:has(+[data-slot=side-panel-footer])]:pb-x1 scroll-pb-x1",
   "[[data-slot=side-panel-header]+&]:pt-x1 [[data-slot=side-panel-header]+&]:scroll-pt-x1",
   "[[data-slot=side-panel-close]+&]:pt-x1 [[data-slot=side-panel-close]+&]:scroll-pt-x1",
 ].join(" ");
@@ -507,9 +511,11 @@ const SidePanelBody = React.forwardRef<HTMLDivElement, SidePanelBodyProps>(({ sc
 });
 SidePanelBody.displayName = "SidePanelBody";
 
-// 바닥 — 위 16 · 좌우 24 · 아래 24, 오른쪽 정렬 [취소] [저장], 사이 8. Button small 36
+// 바닥 — 위 16 · 좌우 24 · 아래 24, 오른쪽 정렬 [취소] [저장], 사이 8. Button small 36.
+// 바로 위가 끝 흐림 없는 본문이면 위 12 — 본문 아래 안쪽 4 와 합쳐 16(side-panel.yaml footer.paddingTop)
+const FOOTER = "flex shrink-0 items-center justify-end gap-x2 px-x6 pb-x6 pt-x4 [[data-slot=side-panel-body]:not([data-scroll-fog])+&]:pt-x3";
 const SidePanelFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, children, ...props }, ref) => (
-  <div ref={ref} data-slot="side-panel-footer" className={cn("flex shrink-0 items-center justify-end gap-x2 px-x6 pb-x6 pt-x4", className)} {...props}>
+  <div ref={ref} data-slot="side-panel-footer" className={cn(FOOTER, className)} {...props}>
     {withButtonSize(children, "small")}
   </div>
 ));

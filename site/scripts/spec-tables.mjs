@@ -348,6 +348,9 @@ export const PROP_LABEL_BY_COMPONENT = {
   Badge: { 'root.gap': '앞 아이콘과 글 사이', 'group.gap': '배지 사이' },
   // 나눈 자리 — 목록 | 상세를 가로로 나눈다(쌓는 방향이 아니다)
   Resizable: { 'group.direction': '나누는 방향' },
+  // 본문 아래 여백은 둘 — 바닥이 없을 때(paddingBottom) · 바닥 바로 위일 때(paddingBottomAboveFooter)
+  BottomSheet: { 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
+  SidePanel: { 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
   // 나무 줄을 누르면 하는 일(고른다 · 고르며 편다 · 고르며 접는다) — 다른 부품의 누름 피드백(누름)과 다르다
   TreeView: { 'row.press': '누르면' },
   // 틀 · 그림 · 윤곽 · 그림 위 자리 · 불러오는 동안 · 대체 그림 — 부위 이름까지 한국어로
