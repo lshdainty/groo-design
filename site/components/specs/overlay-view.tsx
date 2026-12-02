@@ -446,6 +446,13 @@ export const DialogSurface = forwardRef<HTMLDivElement, DialogSurfaceProps>(func
   const live = !scroll && !unclipped;
   const body = useBodyScroll();
   const state = scroll ?? (unclipped ? { scrolled: false } : body.state);
+  const fogged = fog && !unclipped;
+  // 머리 아래 16 — 머리 바로 아래가 끝 흐림 없는 본문이면 머리 12 + 본문 위 안쪽 4 로 나눈다(첫 줄 초점 고리가 스크롤 칸에 들게).
+  // 바닥 위 16 — 바닥 바로 위가 끝 흐림 없는 본문이면 본문 아래 안쪽 4 + 바닥 12 로 나눈다(마지막 줄 초점 고리가 스크롤 칸에 들게).
+  // 끝 흐림(본문 위 20 · 아래 80 이 이미 그 자리)이면 나누지 않는다. 스크롤 여유 아래 4 는 바닥이 있든 없든
+  const inset = fogged ? 0 : look.body.insetTop;
+  const footInset = fogged || !footer ? 0 : look.body.insetBottom;
+  const head = inset ? { ...look.header, padBottom: look.header.padBottom - inset } : look.header;
   return (
     <div
       ref={ref}
@@ -468,12 +475,15 @@ export const DialogSurface = forwardRef<HTMLDivElement, DialogSurfaceProps>(func
       }}
     >
       {close && <OvCloseButton look={look.close} ring={look.ring} mode={mode} state={closeState} onClick={closeState ? undefined : onClose} marks={marks} />}
-      <Head hd={look.header} title={title} description={description} t={look.title} d={look.description} mode={mode} close={close} titleId={titleId} descId={descId} marks={marks} decor={decor?.header} divider={{ ...look.scroll.divider, on: state.scrolled }} />
+      <Head hd={head} title={title} description={description} t={look.title} d={look.description} mode={mode} close={close} titleId={titleId} descId={descId} marks={marks} decor={decor?.header} divider={{ ...look.scroll.divider, on: state.scrolled }} />
       <Body
         scroll={look.scroll}
-        fog={fog && !unclipped ? look.scroll.fog : undefined}
+        fog={fogged ? look.scroll.fog : undefined}
         padX={bodyPad ? look.body.padX : 0}
-        trail={footer ? 0 : look.body.padBottom}
+        padTop={inset}
+        trail={footer ? footInset : look.body.padBottom}
+        scrollTop={inset}
+        scrollBottom={look.body.scrollBottom}
         hasHead
         state={state}
         focusable={live && body.state.overflow}
@@ -488,7 +498,7 @@ export const DialogSurface = forwardRef<HTMLDivElement, DialogSurfaceProps>(func
         {children}
       </Body>
       {footer && (
-        <div style={{ position: 'relative', display: 'flex', justifyContent: look.footer.justify, gap: look.footer.gap, flex: 'none', padding: `${look.footer.padTop}px ${look.footer.padX}px ${look.footer.padBottom}px`, ...marks?.footer }}>
+        <div style={{ position: 'relative', display: 'flex', justifyContent: look.footer.justify, gap: look.footer.gap, flex: 'none', padding: `${look.footer.padTop - footInset}px ${look.footer.padX}px ${look.footer.padBottom}px`, ...marks?.footer }}>
           {footer}
           {decor?.footer}
         </div>
@@ -541,6 +551,11 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
   const hasHead = title !== undefined;
   const showClose = close ?? hasHead;
   const cap = (n: number) => (avail !== undefined ? Math.min(n, avail) : n);
+  // 머리 아래 · 바닥 위 — Dialog 와 같이 나눈다(머리 바로 아래 · 바닥 바로 위가 끝 흐림 없는 본문일 때). 머리가 없으면 본문 위 24 가 이미
+  // 초점 고리 자리라 나누지 않고, 위에 붙는 칸이 있으면 본문이 머리 바로 아래가 아니다
+  const inset = fog || top || !hasHead ? 0 : look.body.insetTop;
+  const footInset = fog || !footer ? 0 : look.body.insetBottom;
+  const head = inset ? { ...look.header, padBottom: look.header.padBottom - inset } : look.header;
   return (
     <div
       ref={ref}
@@ -564,7 +579,7 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
       }}
     >
       {hasHead && showClose && <OvCloseButton look={look.close} ring={look.ring} mode={mode} state={closeState} onClick={closeState ? undefined : onClose} marks={marks} />}
-      {hasHead && <Head hd={look.header} title={title} description={description} t={look.title} d={look.description} mode={mode} close={showClose} titleId={titleId} descId={descId} marks={marks} decor={decor?.header} divider={{ ...look.scroll.divider, on: state.scrolled }} />}
+      {hasHead && <Head hd={head} title={title} description={description} t={look.title} d={look.description} mode={mode} close={showClose} titleId={titleId} descId={descId} marks={marks} decor={decor?.header} divider={{ ...look.scroll.divider, on: state.scrolled }} />}
       {top ? (
         <div data-ov-top="" style={{ position: 'relative', flex: 'none', paddingTop: hasHead ? 0 : look.body.padTop, paddingLeft: bodyPad ? look.body.padX : 0, paddingRight: bodyPad ? look.body.padX : 0 }}>
           {top}
@@ -574,9 +589,12 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
         scroll={look.scroll}
         fog={fog ? look.scroll.fog : undefined}
         padX={bodyPad ? look.body.padX : 0}
-        // 머리가 없는 고르는 패널 — 본문 위 여백(YAML body.paddingTop — 머리가 없을 때만). 위에 붙는 칸이 있으면 그 칸 위로 간다
-        padTop={hasHead || top ? 0 : look.body.padTop}
-        trail={footer ? 0 : look.body.padBottom}
+        // 머리가 없는 고르는 패널 — 본문 위 여백(YAML body.paddingTop — 머리가 없을 때만). 위에 붙는 칸이 있으면 그 칸 위로 간다.
+        // 머리 바로 아래면 위 안쪽(body.paddingTopBelowHeader)
+        padTop={!hasHead && !top ? look.body.padTop : inset}
+        trail={footer ? footInset : look.body.padBottom}
+        scrollTop={inset}
+        scrollBottom={look.body.scrollBottom}
         hasHead={hasHead}
         state={state}
         focusable={live && bodyTabStop && body.state.overflow}
@@ -590,7 +608,7 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
         {children}
       </Body>
       {footer && (
-        <div style={{ position: 'relative', display: 'flex', justifyContent: look.footer.justify, gap: look.footer.gap, flex: 'none', padding: `${look.footer.padTop}px ${look.footer.padX}px ${look.footer.padBottom}px`, ...marks?.footer }}>
+        <div style={{ position: 'relative', display: 'flex', justifyContent: look.footer.justify, gap: look.footer.gap, flex: 'none', padding: `${look.footer.padTop - footInset}px ${look.footer.padX}px ${look.footer.padBottom}px`, ...marks?.footer }}>
           {footer}
           {decor?.footer}
         </div>
