@@ -194,8 +194,9 @@ export type SidePanelLook = {
   description: NType & { color: NColor };
   close: OvClose;
   divider: { h: number; color: NColor; motion: NMotion };
-  // 본문 — insetBottom 은 바닥 바로 위(끝 흐림 없음)의 아래 안쪽(4), scrollBottom 은 끝 흐림 없는 본문의 아래 스크롤 여유(4 — 바닥이 있든 없든)
-  body: { padX: number; padXLeft: number; insetTop: number; insetBottom: number; scrollBottom: number; padBottom: number };
+  // 본문 — insetBottom 은 바닥 바로 위(끝 흐림 없음)의 아래 안쪽(4), scrollTop · scrollBottom 은 끝 흐림 없는 본문의 위 · 아래 스크롤 여유
+  // (4 — 머리 · 바닥이 있든 없든)
+  body: { padX: number; padXLeft: number; insetTop: number; insetBottom: number; scrollTop: number; scrollBottom: number; padBottom: number };
   // 바닥 — padTop 은 바닥 위를 나누지 않은 값(16). 바닥 바로 위가 끝 흐림 없는 본문이면 바닥은 그보다 body.insetBottom 만큼 작고(12)
   // 본문 아래 안쪽이 body.insetBottom(4)이다
   footer: { padTop: number; padX: number; padBottom: number; gap: number; justify: string; buttonSize: string };
