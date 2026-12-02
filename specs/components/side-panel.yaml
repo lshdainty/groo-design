@@ -26,7 +26,7 @@ slots:
   divider: 머리 아래 선 — 본문이 스크롤됐을 때만
   body: 본문 — 넘치면 이 안에서만 스크롤(머리 · 바닥은 고정)
   fog: 끝 흐림 — Scroll Fog(scroll-fog.yaml 의 overlayBody). 넘칠 수 있는 본문에만 걸고, 걸면 늘 켜져 있다
-  footer: 바닥 — 버튼, 오른쪽 정렬(오른쪽 패널)
+  footer: 바닥 — 버튼, 오른쪽 정렬(오른쪽 패널). 버튼으로 그릴 수 없는 바닥(대화 입력 줄)은 칸을 통째로 받는다
   focusRing: 키보드 포커스 링(웹)
 
 variants:
