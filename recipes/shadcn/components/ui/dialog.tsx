@@ -369,7 +369,8 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
             </div>
           )}
           {children}
-          {/* 보이는 제목이 없을 때 — aria-label 을 숨은 제목으로(본문이 맨 앞 자식으로 남게 맨 뒤에 둔다) */}
+          {/* 보이는 제목이 없을 때 — aria-label 을 숨은 제목으로(본문이 맨 앞 자식으로 남아 위 24 를 받게 맨 뒤에 둔다. 본문 아래 24 는
+              "바닥이 뒤따르지 않으면" 으로 가려 이 숨은 제목에 걸리지 않는다) */}
           {!hasHeader && ariaLabel != null && <DialogPrimitive.Title className="sr-only">{ariaLabel}</DialogPrimitive.Title>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -378,7 +379,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
 );
 DialogContent.displayName = "DialogContent";
 
-// 본문 — 좌우 24, 이 안에서만 스크롤. 맨 앞 자식(머리가 없으면)이면 위 24, 맨 끝 자식(바닥이 없으면)이면 아래 24.
+// 본문 — 좌우 24, 이 안에서만 스크롤. 맨 앞 자식(머리가 없으면)이면 위 24, 바닥이 뒤따르지 않으면 아래 24.
 // 끝에 닿아도 뒤 화면이 따라 스크롤되지 않는다(overscroll-behavior: contain — Scroll Area)
 const BODY = [
   "min-h-0 flex-1 overflow-y-auto overscroll-contain px-x6 first:pt-x6",
@@ -386,9 +387,11 @@ const BODY = [
 ].join(" ");
 // 머리 바로 아래면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
 // 바닥 바로 위면 아래 안쪽 4 — 바닥 위 12 와 합쳐 16(dialog.yaml body.paddingBottomAboveFooter · footer.paddingTop).
+// 바닥이 뒤따르지 않으면 아래 24 — "맨 끝 자식" 으로 가리지 않는다. 보이는 제목이 없으면 숨은 제목이 본문 뒤에 붙어 본문이 맨 끝이
+// 아니게 되기 때문이다(그때도 바닥이 없으니 아래 24).
 // 스크롤 여유 위 · 아래 4 는 머리 · 바닥이 있든 없든 — 키보드로 옮긴 칸이 칸 위 · 아래 끝에서 4 띄우고 멈춰 초점 고리가 잘리지 않는다
 const BODY_PLAIN = [
-  "last:pb-x6 [&:has(+[data-slot=dialog-footer])]:pb-x1 scroll-pt-x1 scroll-pb-x1",
+  "[&:not(:has(+[data-slot=dialog-footer]))]:pb-x6 [&:has(+[data-slot=dialog-footer])]:pb-x1 scroll-pt-x1 scroll-pb-x1",
   "[[data-slot=dialog-header]+&]:pt-x1",
 ].join(" ");
 // 끝 흐림(scrollFog) — 본문 안 여백 위 20(머리가 없으면 24 그대로) · 아래 80(바닥이 있어도), 스크롤 여유도 위 20 · 아래 80
