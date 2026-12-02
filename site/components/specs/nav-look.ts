@@ -455,6 +455,15 @@ function panelLook(brand: Brand): SidePanelLook {
   const headMinH = len(fog['header.minHeight'], `${F} scrollFog header.minHeight`);
   same(len(b['header.paddingBottom'], `${F} header.paddingBottom`) + insetTop, headPadBottom, `${F} 머리 아래 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
   same(len(b['header.minHeight'], `${F} header.minHeight`) + insetTop, headMinH, `${F} 머리 최소 높이 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
+  // 바닥 위 16 — 끝 흐림이면 나누지 않고, 끄면 본문 아래 안쪽 4 + 바닥 12 로 나눈다. 두 길의 합이 같아야 겉모습이 같다
+  const insetBottom = len(b['body.paddingBottomAboveFooter'], `${F} body.paddingBottomAboveFooter(바닥 바로 위)`);
+  const footPadTop = len(fog['footer.paddingTop'], `${F} scrollFog footer.paddingTop`);
+  same(len(b['footer.paddingTop'], `${F} footer.paddingTop`) + insetBottom, footPadTop, `${F} 바닥 위 — 본문 아래 안쪽 + 바닥이 나누지 않은 값과 같다`);
+  // 스크롤 여유 — 위는 본문 위 안쪽(머리 바로 아래일 때), 아래는 바닥이 있든 없든. 둘 다 초점 고리 바깥 4
+  const scrollPad = String(unbox(b['body.scrollPadding']));
+  same(numIn(scrollPad, /위\s*(\d+)px/, `${F} body.scrollPadding`), insetTop, `${F} 위 스크롤 여유 — 본문 위 안쪽`);
+  const scrollBottom = numIn(scrollPad, /아래\s*(\d+)px/, `${F} body.scrollPadding`);
+  same(scrollBottom, insetBottom, `${F} 아래 스크롤 여유 — 본문 아래 안쪽(바닥 바로 위)`);
   const rm = reducedMotion();
   return {
     dim: { name: 'overlay-dim', light: dim('light'), dark: dim('dark') },
@@ -469,9 +478,9 @@ function panelLook(brand: Brand): SidePanelLook {
     description: { ...typeOf(b['description.typography'], `${F} description.typography`), fontWeight: weightOf(b['description.fontWeight'], `${F} description.fontWeight`), color: tok(b['description.foreground'], brand, `${F} description.foreground`) },
     close,
     divider: { h: len(b['divider.height'], `${F} divider.height`), color: tok(b['divider.background'], brand, `${F} divider.background`), motion: motionPair(b['divider.transitionDuration'], b['divider.transitionEasing'], `${F} divider`) },
-    body: { padX: len(b['body.paddingX'], `${F} body.paddingX`), padXLeft: len(left['body.paddingX'], `${F} left body.paddingX`), insetTop, padBottom: len(b['body.paddingBottom'], `${F} body.paddingBottom`) },
+    body: { padX: len(b['body.paddingX'], `${F} body.paddingX`), padXLeft: len(left['body.paddingX'], `${F} left body.paddingX`), insetTop, insetBottom, scrollBottom, padBottom: len(b['body.paddingBottom'], `${F} body.paddingBottom`) },
     footer: {
-      padTop: len(b['footer.paddingTop'], `${F} footer.paddingTop`),
+      padTop: footPadTop,
       padX: len(b['footer.paddingX'], `${F} footer.paddingX`),
       padBottom: len(b['footer.paddingBottom'], `${F} footer.paddingBottom`),
       gap: len(b['footer.gap'], `${F} footer.gap`),

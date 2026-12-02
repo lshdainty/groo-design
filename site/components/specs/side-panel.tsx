@@ -171,7 +171,8 @@ const Layout: Fig = ({ caption }) => {
           <Band style={{ right: 0, top: p.close.top + p.close.icon / 2 - 2, width: p.close.right, height: 4 }} label={`${p.close.right}`} tag="below" />
           <Band style={{ left: 0, bottom: p.footer.padBottom + 36 + p.footer.padTop, width: p.body.padX, height: 60 }} label={`${p.body.padX}`} />
           <Band style={{ right: 0, bottom: 0, width: 120, height: p.footer.padBottom }} label={`${p.footer.padBottom}`} />
-          <Band style={{ right: 0, bottom: p.footer.padBottom + 36, width: 120, height: p.footer.padTop }} label={`${p.footer.padTop}`} />
+          <Band style={{ right: 0, bottom: p.footer.padBottom + 36, width: 120, height: p.footer.padTop - p.body.insetBottom }} label={`${p.footer.padTop - p.body.insetBottom}`} />
+          <Band style={{ right: p.body.padX, bottom: p.footer.padBottom + 36 + p.footer.padTop - p.body.insetBottom, width: 120 - p.body.padX, height: p.body.insetBottom }} label={`${p.body.insetBottom}`} />
         </>
       )}
       {scrolled && <span aria-hidden className="absolute" style={{ left: -4, right: -4, top: 128 - 3, height: 6, outline: '1px dashed #DB2777', borderRadius: 3, zIndex: 130 }} />}
@@ -183,7 +184,7 @@ const Layout: Fig = ({ caption }) => {
         <div className="flex flex-col items-center gap-2">
           {frame(false, true)}
           <Cap w={480}>
-            머리 위 {p.header.padTop} · 좌우 {p.header.padX} · 아래 {p.header.padBottom - p.body.insetTop} + 본문 위 안쪽 {p.body.insetTop}(끝 흐림을 켜면 머리 아래 {p.header.padBottom}), 제목 {parseFloat(p.title.fontSize)} / {parseFloat(p.title.lineHeight)} · {p.title.fontWeight} · 설명 {parseFloat(p.description.fontSize)} / {parseFloat(p.description.lineHeight)} · 사이 {p.header.gap}. 닫기 상자 {p.close.size} · 아이콘 {p.close.icon}(위 {p.close.top} · 오른쪽 {p.close.right}). 본문 좌우 {p.body.padX}, 바닥 위 {p.footer.padTop} · 아래 {p.footer.padBottom} · 버튼 사이 {p.footer.gap}
+            머리 위 {p.header.padTop} · 좌우 {p.header.padX} · 아래 {p.header.padBottom - p.body.insetTop} + 본문 위 안쪽 {p.body.insetTop}(끝 흐림을 켜면 머리 아래 {p.header.padBottom}), 제목 {parseFloat(p.title.fontSize)} / {parseFloat(p.title.lineHeight)} · {p.title.fontWeight} · 설명 {parseFloat(p.description.fontSize)} / {parseFloat(p.description.lineHeight)} · 사이 {p.header.gap}. 닫기 상자 {p.close.size} · 아이콘 {p.close.icon}(위 {p.close.top} · 오른쪽 {p.close.right}). 본문 좌우 {p.body.padX} · 아래 안쪽 {p.body.insetBottom} + 바닥 위 {p.footer.padTop - p.body.insetBottom}(끝 흐림을 켜면 바닥 위 {p.footer.padTop}) · 아래 {p.footer.padBottom} · 버튼 사이 {p.footer.gap}. 끝 흐림 없는 본문의 스크롤 여유 아래 {p.body.scrollBottom}
           </Cap>
         </div>
         <div className="flex flex-col items-center gap-2">

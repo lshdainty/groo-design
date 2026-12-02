@@ -186,6 +186,8 @@ function Body({
   padX,
   padTop = 0,
   trail = 0,
+  scrollTop,
+  scrollBottom,
   hasHead,
   state,
   focusable = false,
@@ -204,6 +206,9 @@ function Body({
   padTop?: number;
   // 바닥이 없을 때 본문 아래 여백(YAML body.paddingBottom — 바닥이 없을 때만)
   trail?: number;
+  // 스크롤 여유(끝 흐림이 없을 때) — 키보드로 옮긴 칸이 칸 끝에서 띄우고 멈춘다
+  scrollTop?: number;
+  scrollBottom?: number;
   hasHead: boolean;
   state: ScrollState;
   // 넘쳐서 키보드로 스크롤해야 하면 본문이 초점을 받는다
@@ -234,8 +239,8 @@ function Body({
         paddingRight: padX,
         paddingBottom: fog ? fog.padBottom : trail,
         paddingLeft: padX,
-        scrollPaddingTop: fog ? fog.scrollTop : undefined,
-        scrollPaddingBottom: fog ? fog.scrollBottom : undefined,
+        scrollPaddingTop: fog ? fog.scrollTop : scrollTop,
+        scrollPaddingBottom: fog ? fog.scrollBottom : scrollBottom,
         ...(fog ? fogMaskStyle(fog.mask, { top: fog.top, bottom: fog.bottom }) : {}),
         outline: 'none',
         ...mark,
@@ -298,6 +303,9 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
   // 끝 흐림(본문 위 20 이 이미 그 자리) · 위에 붙는 칸이 있으면 나누지 않는다
   const inset = fog || top ? 0 : look.body.insetTop;
   const head = inset ? { ...look.header, padBottom: look.header.padBottom - inset } : look.header;
+  // 바닥 위 12 — 바닥 바로 위가 끝 흐림 없는 본문이면 본문 아래 안쪽 4 + 바닥 8 로 나눈다(마지막 줄 초점 고리가 스크롤 칸에 들게).
+  // 끝 흐림(본문 아래 80 이 이미 그 자리)이면 나누지 않는다. 스크롤 여유 아래 4 는 바닥이 있든 없든
+  const footInset = fog || !footer ? 0 : look.body.insetBottom;
   return (
     <div
       ref={ref}
@@ -347,7 +355,9 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
         fog={fog ? look.fog : undefined}
         padX={bodyPad ? look.body.padX : 0}
         padTop={inset}
-        trail={footer ? 0 : look.body.padBottom}
+        trail={footer ? footInset : look.body.padBottom}
+        scrollTop={inset}
+        scrollBottom={look.body.scrollBottom}
         hasHead
         state={{ scrolled: false }}
         focusable={bodyTabStop && body.state.overflow}
@@ -365,7 +375,7 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
         {children}
       </Body>
       {footer && (
-        <div style={{ position: 'relative', display: 'flex', gap: look.footer.gap, flex: 'none', padding: `${look.footer.padTop}px ${look.footer.padX}px ${look.footer.padBottom}px`, ...marks?.footer }}>
+        <div style={{ position: 'relative', display: 'flex', gap: look.footer.gap, flex: 'none', padding: `${look.footer.padTop - footInset}px ${look.footer.padX}px ${look.footer.padBottom}px`, ...marks?.footer }}>
           {footer}
           {decor?.footer}
         </div>

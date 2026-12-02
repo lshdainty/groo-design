@@ -211,6 +211,16 @@ function sheetLook(brand: Brand, reduced: number): SheetLook {
   const insetTop = len(v['body.paddingTop'], `${w} body.paddingTop(본문 위 안쪽)`);
   const hd = { ...split, padBottom: len(fogged['header.paddingBottom'], `${w} scrollFog header.paddingBottom`) };
   same(split.padBottom + insetTop, hd.padBottom, `${w} 머리 아래 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
+  // 바닥 위 12 — 끝 흐림이면 나누지 않고(12), 끄면 본문 아래 안쪽 4 + 바닥 8 로 나눈다. 두 길의 합이 같아야 겉모습이 같다
+  const insetBottom = len(v['body.paddingBottomAboveFooter'], `${w} body.paddingBottomAboveFooter(바닥 바로 위)`);
+  const splitFoot = footer(v, w);
+  const ft = { ...splitFoot, padTop: len(fogged['footer.paddingTop'], `${w} scrollFog footer.paddingTop`) };
+  same(splitFoot.padTop + insetBottom, ft.padTop, `${w} 바닥 위 — 본문 아래 안쪽 + 바닥이 나누지 않은 값과 같다`);
+  // 스크롤 여유 — 위는 본문 위 안쪽(머리 바로 아래일 때), 아래는 바닥이 있든 없든. 둘 다 초점 고리 바깥 4
+  const scrollPad = String(unbox(v['body.scrollPadding']));
+  same(numIn(scrollPad, /위\s*(\d+)px/, `${w} body.scrollPadding`), insetTop, `${w} 위 스크롤 여유 — 본문 위 안쪽`);
+  const scrollBottom = numIn(scrollPad, /아래\s*(\d+)px/, `${w} body.scrollPadding`);
+  same(scrollBottom, insetBottom, `${w} 아래 스크롤 여유 — 본문 아래 안쪽(바닥 바로 위)`);
   const parts = /(\d+)\s*\+\s*원\s*(\d+)\s*\+\s*(\d+)/.exec(noteOf(v['header.paddingX']));
   if (!parts) throw new Error('bottom-sheet.yaml header.paddingX 비고에서 "N + 원 N + N" 을 찾지 못했다');
   same(Number(parts[1]), c.right, 'bottom-sheet 머리 오른쪽 — 닫기 버튼의 오른쪽 거리');
@@ -231,10 +241,10 @@ function sheetLook(brand: Brand, reduced: number): SheetLook {
     header: hd,
     title: text(v, 'title', brand, w),
     description: text(v, 'description', brand, w),
-    body: { padX: len(v['body.paddingX'], `${w} body.paddingX`), insetTop, padBottom: len(v['body.paddingBottom'], `${w} body.paddingBottom(바닥이 없을 때)`) },
+    body: { padX: len(v['body.paddingX'], `${w} body.paddingX`), insetTop, insetBottom, scrollBottom, padBottom: len(v['body.paddingBottom'], `${w} body.paddingBottom(바닥이 없을 때)`) },
     // 본문 끝 흐림(scrollFog=on) — Scroll Fog overlayBody 와 같은지 확인한 값
     fog: overlayFog('bottom-sheet'),
-    footer: footer(v, w),
+    footer: ft,
     handle: {
       width: len(h['handle.width'], `${w} handle.width`),
       height: len(h['handle.height'], `${w} handle.height`),

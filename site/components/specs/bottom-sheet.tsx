@@ -100,7 +100,7 @@ const Anatomy: Fig = ({ caption }) => {
                   ),
                   header: pinAt('ⓒ', 2, s.header.padTop + 5),
                   body: pinAt('ⓔ', 2, 13),
-                  footer: pinAt('ⓕ', 2, s.footer.padTop + 14),
+                  footer: pinAt('ⓕ', 2, s.footer.padTop - s.body.insetBottom + 14),
                 }}
               />
             </DimView>
@@ -124,7 +124,8 @@ const Anatomy: Fig = ({ caption }) => {
 
 // ── 머리 · 본문 · 바닥의 여백 ──────────────────────────────
 // 입력 폼(본문 좌우 24 · 바닥 버튼 하나) · 고르기(목록 줄이 여백을 가진다 · 바닥 버튼 둘) — 분홍 띠가 여백.
-// 머리 아래는 머리 바로 아래 본문(끝 흐림 없음)이라 머리 12 + 본문 위 안쪽 4 로 나눠 그린다
+// 머리 아래는 머리 바로 아래 본문(끝 흐림 없음)이라 머리 12 + 본문 위 안쪽 4 로, 바닥 위는 바닥 바로 위 본문이라 본문 아래 안쪽 4 + 바닥 8 로
+// 나눠 그린다
 function HeaderBands({ close = true, description = true }: { close?: boolean; description?: boolean }) {
   const s = sh();
   const h = s.header;
@@ -139,15 +140,20 @@ function HeaderBands({ close = true, description = true }: { close?: boolean; de
     </>
   );
 }
-function FooterBands({ two = false }: { two?: boolean }) {
-  const f = sh().footer;
+// 본문 아래 안쪽(바닥 바로 위 · 끝 흐림 없음)은 바닥 바로 위에 그린다 — 본문 칸이 숫자를 자르지 않게. 숫자는 바닥 위 띠의 숫자와 겹치지 않게 왼쪽에
+function FooterBands({ two = false, bodyX }: { two?: boolean; bodyX: number }) {
+  const s = sh();
+  const f = s.footer;
+  const inset = s.body.insetBottom;
+  const above = f.padTop - inset;
   return (
     <>
-      <Band style={{ left: 0, right: 0, top: 0, height: f.padTop }} label={String(f.padTop)} />
+      <Band style={{ left: bodyX, right: bodyX, top: -inset, height: inset, justifyContent: 'flex-start', paddingLeft: 48 }} label={String(inset)} />
+      <Band style={{ left: 0, right: 0, top: 0, height: above }} label={String(above)} />
       <Band style={{ left: 0, right: 0, bottom: 0, height: f.padBottom }} label={String(f.padBottom)} />
-      <Band style={{ left: 0, top: f.padTop, bottom: f.padBottom, width: f.padX }} label={String(f.padX)} />
-      <Band style={{ right: 0, top: f.padTop, bottom: f.padBottom, width: f.padX }} />
-      {two && <Band style={{ left: `calc(50% - ${f.gap / 2}px)`, top: f.padTop, bottom: f.padBottom, width: f.gap }} label={String(f.gap)} />}
+      <Band style={{ left: 0, top: above, bottom: f.padBottom, width: f.padX }} label={String(f.padX)} />
+      <Band style={{ right: 0, top: above, bottom: f.padBottom, width: f.padX }} />
+      {two && <Band style={{ left: `calc(50% - ${f.gap / 2}px)`, top: above, bottom: f.padBottom, width: f.gap }} label={String(f.gap)} />}
     </>
   );
 }
@@ -178,7 +184,7 @@ const Layout: Fig = ({ caption }) => {
               description="금액만 넣어도 저장할 수 있어요."
               safe={PHONE_SAFE}
               marks={{ closeTarget: markBox }}
-              decor={{ header: <HeaderBands />, footer: <FooterBands />, root: <SafeBand />, body: <><Band style={{ left: s.body.padX, right: s.body.padX, top: 0, height: s.body.insetTop }} label={String(s.body.insetTop)} /><Band style={{ left: 0, top: 0, bottom: 0, width: s.body.padX }} label={String(s.body.padX)} /><Band style={{ right: 0, top: 0, bottom: 0, width: s.body.padX }} /></> }}
+              decor={{ header: <HeaderBands />, footer: <FooterBands bodyX={s.body.padX} />, root: <SafeBand />, body: <><Band style={{ left: s.body.padX, right: s.body.padX, top: 0, height: s.body.insetTop }} label={String(s.body.insetTop)} /><Band style={{ left: 0, top: 0, bottom: 0, width: s.body.padX }} label={String(s.body.padX)} /><Band style={{ right: 0, top: 0, bottom: 0, width: s.body.padX }} /></> }}
               footer={<SheetButtons items={[{ label: '저장', look: sheetBtn('neutralSolid') }]} />}
             >
               <Form>
@@ -200,7 +206,7 @@ const Layout: Fig = ({ caption }) => {
               description="고른 기간의 거래만 보여요."
               safe={PHONE_SAFE}
               bodyPad={false}
-              decor={{ footer: <FooterBands two />, root: <SafeBand />, body: <Band style={{ left: 0, top: 0, bottom: 0, width: rowPad }} label={String(rowPad)} /> }}
+              decor={{ footer: <FooterBands two bodyX={rowPad} />, root: <SafeBand />, body: <Band style={{ left: 0, top: 0, bottom: 0, width: rowPad }} label={String(rowPad)} /> }}
               footer={
                 <SheetButtons
                   items={[
@@ -218,7 +224,7 @@ const Layout: Fig = ({ caption }) => {
       <p className="mx-auto mt-4 max-w-[600px] text-center text-[12px] leading-5 text-fd-muted-foreground">
         머리 위 {s.header.padTop} · 아래 {s.header.padBottom - s.body.insetTop} + 본문 위 안쪽 {s.body.insetTop}(끝 흐림을 켜면 머리 아래 {s.header.padBottom}) · 좌우 {s.header.padX}(닫기 버튼이 있으면 오른쪽 {s.header.padRightClose}) · 제목 {px(s.title.fontSize)} / {px(s.title.lineHeight)} · {s.title.fontWeight} ↔ 설명 {px(s.description.fontSize)} / {px(s.description.lineHeight)} 사이 {s.header.gap}
         <br />
-        닫기 {s.close.size} 원 · 누르는 영역 {s.close.target}(분홍) · 위 {s.close.top} · 오른쪽 {s.close.right} — 바닥 위 {s.footer.padTop} · 아래 {s.footer.padBottom} + 안전 영역(맨 아래 빗금, 기기마다) · 버튼 사이 {s.footer.gap} · Button {s.footer.button.size} {s.footer.button.height} · 바닥이 없으면 본문 아래 {s.body.padBottom} + 안전 영역
+        닫기 {s.close.size} 원 · 누르는 영역 {s.close.target}(분홍) · 위 {s.close.top} · 오른쪽 {s.close.right} — 본문 아래 안쪽 {s.body.insetBottom} + 바닥 위 {s.footer.padTop - s.body.insetBottom}(끝 흐림을 켜면 바닥 위 {s.footer.padTop}) · 아래 {s.footer.padBottom} + 안전 영역(맨 아래 빗금, 기기마다) · 버튼 사이 {s.footer.gap} · Button {s.footer.button.size} {s.footer.button.height} · 바닥이 없으면 본문 아래 {s.body.padBottom} + 안전 영역 · 끝 흐림 없는 본문의 스크롤 여유 아래 {s.body.scrollBottom}
       </p>
     </Panel>
   );
