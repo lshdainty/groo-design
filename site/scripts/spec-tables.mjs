@@ -351,6 +351,9 @@ export const PROP_LABEL_BY_COMPONENT = {
   // 본문 아래 여백은 둘 — 바닥이 없을 때(paddingBottom) · 바닥 바로 위일 때(paddingBottomAboveFooter)
   BottomSheet: { 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
   SidePanel: { 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
+  // 본문 위 여백도 둘 — 머리가 없을 때(paddingTop) · 머리 바로 아래일 때(paddingTopBelowHeader)
+  Dialog: { 'body.paddingTopBelowHeader': '위 여백(머리 바로 아래)', 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
+  Popover: { 'body.paddingTopBelowHeader': '위 여백(머리 바로 아래)', 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
   // 나무 줄을 누르면 하는 일(고른다 · 고르며 편다 · 고르며 접는다) — 다른 부품의 누름 피드백(누름)과 다르다
   TreeView: { 'row.press': '누르면' },
   // 틀 · 그림 · 윤곽 · 그림 위 자리 · 불러오는 동안 · 대체 그림 — 부위 이름까지 한국어로

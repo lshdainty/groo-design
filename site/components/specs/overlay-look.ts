@@ -7,7 +7,7 @@ import { axisValues, loadComponentSpec, num, resolveState, stateNames, tokenValu
 import { color, design, pressScale, proseValue, reducedMotion, type Brand } from '@/lib/design-tokens';
 import { buttonLook } from './button-look';
 import { overlayFog } from './loading-look';
-import { OV_TONES, type AlertLayout, type AlertLook, type DialogLook, type DialogSize, type OvClose, type OvColor, type OvFooter, type OvHeader, type OvMotion, type OvRing, type OvText, type OverlayLook, type PopoverLook, type SheetLook } from './overlay-shared';
+import { OV_TONES, type AlertLayout, type AlertLook, type DialogLook, type DialogSize, type OvBody, type OvClose, type OvColor, type OvFooter, type OvHeader, type OvMotion, type OvRing, type OvText, type OverlayLook, type PopoverLook, type SheetLook } from './overlay-shared';
 export * from './overlay-shared';
 
 type Spec = 'bottom-sheet' | 'dialog' | 'alert-dialog' | 'popover';
@@ -139,11 +139,26 @@ function footer(v: Vals, what: string): OvFooter {
   };
 }
 
-// 본문 여백 — 좌우, 머리가 없을 때 위, 바닥이 없을 때 아래(비고의 "머리가 없을 때만" · "바닥이 없을 때만" 이 바뀌면 멈춘다)
-function bodyOf(v: Vals, what: string) {
+// 본문 여백 — 좌우, 머리가 없을 때 위, 바닥이 없을 때 아래(비고의 "머리가 없을 때만" · "바닥이 없을 때만" 이 바뀌면 멈춘다),
+// 머리 바로 아래 · 바닥 바로 위의 안쪽(끝 흐림 없음)과 스크롤 여유. 스크롤 여유는 위가 위 안쪽(머리 바로 아래일 때), 아래가 아래 안쪽
+// (바닥이 있든 없든)과 같다 — 둘 다 초점 고리 바깥 4
+function bodyOf(v: Vals, what: string): OvBody {
   if (!noteOf(v['body.paddingTop']).includes('머리가 없을 때만')) throw new Error(`${what} body.paddingTop 비고가 "머리가 없을 때만" 이 아니다 — overlay-view 의 본문을 고친다`);
   if (!noteOf(v['body.paddingBottom']).includes('바닥이 없을 때만')) throw new Error(`${what} body.paddingBottom 비고가 "바닥이 없을 때만" 이 아니다 — overlay-view 의 본문을 고친다`);
-  return { padX: len(v['body.paddingX'], `${what} body.paddingX`), padTop: len(v['body.paddingTop'], `${what} body.paddingTop`), padBottom: len(v['body.paddingBottom'], `${what} body.paddingBottom`) };
+  const insetTop = len(v['body.paddingTopBelowHeader'], `${what} body.paddingTopBelowHeader(머리 바로 아래)`);
+  const insetBottom = len(v['body.paddingBottomAboveFooter'], `${what} body.paddingBottomAboveFooter(바닥 바로 위)`);
+  const scrollPad = String(unbox(v['body.scrollPadding']));
+  same(numIn(scrollPad, /위\s*(\d+)px/, `${what} body.scrollPadding`), insetTop, `${what} 위 스크롤 여유 — 본문 위 안쪽`);
+  const scrollBottom = numIn(scrollPad, /아래\s*(\d+)px/, `${what} body.scrollPadding`);
+  same(scrollBottom, insetBottom, `${what} 아래 스크롤 여유 — 본문 아래 안쪽(바닥 바로 위)`);
+  return {
+    padX: len(v['body.paddingX'], `${what} body.paddingX`),
+    padTop: len(v['body.paddingTop'], `${what} body.paddingTop`),
+    padBottom: len(v['body.paddingBottom'], `${what} body.paddingBottom`),
+    insetTop,
+    insetBottom,
+    scrollBottom,
+  };
 }
 
 // 누름 축소 — YAML 의 "2px 거리 축소" 가 Motion 의 눌림 피드백과 같고, 비고의 "기준 N" 이 그 버튼의 기준 길이와 같은지
@@ -274,9 +289,18 @@ function dialogLook(brand: Brand, sheetClose: OvClose, reduced: number): DialogL
   const pressed = resolveState(spec, {}, 'pressed');
   const focused = resolveState(spec, {}, 'focused');
   const scrolled = resolveState(spec, {}, 'scrolled');
+  const fogged = resolveState(spec, { scrollFog: 'on' }, 'enabled');
   // 닫기 버튼의 누름 전환은 YAML 에 없다 — 시트 닫기 버튼과 같은 토큰(색 전환 · 눌림 축소)으로 그린다
   const c = close('dialog', v, pressed, brand, sheetClose.motion);
-  const hd = header(v, w, { slot: 'header.gap', re: /오른쪽\s*(\d+)/ });
+  const body = bodyOf(v, w);
+  // 머리 아래 16 — 끝 흐림이면 나누지 않고(16), 끄면 머리 12 + 본문 위 안쪽 4 로 나눈다. 두 길의 합이 같아야 겉모습이 같다
+  const split = header(v, w, { slot: 'header.gap', re: /오른쪽\s*(\d+)/ });
+  const hd = { ...split, padBottom: len(fogged['header.paddingBottom'], `${w} scrollFog header.paddingBottom`) };
+  same(split.padBottom + body.insetTop, hd.padBottom, `${w} 머리 아래 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
+  // 바닥 위 16 — 끝 흐림이면 나누지 않고(16), 끄면 본문 아래 안쪽 4 + 바닥 12 로 나눈다. 두 길의 합이 같아야 겉모습이 같다
+  const splitFoot = footer(v, w);
+  const ft = { ...splitFoot, padTop: len(fogged['footer.paddingTop'], `${w} scrollFog footer.paddingTop`) };
+  same(splitFoot.padTop + body.insetBottom, ft.padTop, `${w} 바닥 위 — 본문 아래 안쪽 + 바닥이 나누지 않은 값과 같다`);
   const parts = /(\d+)\s*\+\s*아이콘\s*(\d+)\s*\+\s*(\d+)/.exec(noteOf(v['header.gap']));
   if (!parts) throw new Error('dialog.yaml header.gap 비고에서 "N + 아이콘 N + N" 을 찾지 못했다');
   same(Number(parts[1]), c.right, 'dialog 머리 오른쪽 — 닫기 아이콘의 오른쪽 거리');
@@ -303,7 +327,7 @@ function dialogLook(brand: Brand, sheetClose: OvClose, reduced: number): DialogL
     title: text(v, 'title', brand, w),
     description: text(v, 'description', brand, w),
     close: c,
-    body: bodyOf(v, w),
+    body,
     scroll: {
       fog,
       divider: {
@@ -312,7 +336,7 @@ function dialogLook(brand: Brand, sheetClose: OvClose, reduced: number): DialogL
         motion: motionPair(v['divider.transitionDuration'], v['divider.transitionEasing'], 'dialog divider.transition'),
       },
     },
-    footer: footer(v, w),
+    footer: ft,
     ring: ring(focused, brand, w),
     motion: {
       open: motionOf('dialog', '열림 — 대화상자'),
@@ -379,7 +403,18 @@ function popoverLook(brand: Brand, dialog: DialogLook, sheetClose: OvClose): Pop
   const pressed = resolveState(spec, {}, 'pressed');
   const focused = resolveState(spec, {}, 'focused');
   const c = close('popover', v, pressed, brand, sheetClose.motion);
-  const hd = header(v, w, { slot: 'header.gap', re: /오른쪽\s*(\d+)/ });
+  const body = bodyOf(v, w);
+  // 머리 아래 · 바닥 위 — 나누는 조건 · 값이 Dialog 와 같다. 끝 흐림 축이 없어 나누지 않은 값은 비고("… 아니면 16")에서 읽는다
+  const split = header(v, w, { slot: 'header.gap', re: /오른쪽\s*(\d+)/ });
+  const hd = { ...split, padBottom: numIn(noteOf(v['header.paddingBottom']), /아니면\s*(\d+)/, `${w} header.paddingBottom 비고`) };
+  same(split.padBottom + body.insetTop, hd.padBottom, `${w} 머리 아래 — 머리 + 본문 위 안쪽이 나누지 않은 값과 같다`);
+  same(hd.padBottom, dialog.header.padBottom, `${w} 머리 아래 — Dialog`);
+  same(body.insetTop, dialog.body.insetTop, `${w} 본문 위 안쪽 — Dialog`);
+  const splitFoot = footer(v, w);
+  const ft = { ...splitFoot, padTop: numIn(noteOf(v['footer.paddingTop']), /아니면\s*(\d+)/, `${w} footer.paddingTop 비고`) };
+  same(splitFoot.padTop + body.insetBottom, ft.padTop, `${w} 바닥 위 — 본문 아래 안쪽 + 바닥이 나누지 않은 값과 같다`);
+  same(ft.padTop, dialog.footer.padTop, `${w} 바닥 위 — Dialog`);
+  same(body.insetBottom, dialog.body.insetBottom, `${w} 본문 아래 안쪽 — Dialog`);
   // 본문 스크롤은 "Dialog 와 같다" — 비고의 끝 흐림(위 20 · 아래 80) · 1px · 선 색이 Dialog 값과 같은지
   const bodyNote = noteOf(v['body.overflowY']);
   if (!bodyNote.includes('Scroll Fog overlayBody')) throw new Error('popover body.overflowY 비고가 Scroll Fog overlayBody 를 가리키지 않는다 — overlay-view 의 팝오버 본문을 고친다');
@@ -402,9 +437,9 @@ function popoverLook(brand: Brand, dialog: DialogLook, sheetClose: OvClose): Pop
     title: text(v, 'title', brand, w),
     description: text(v, 'description', brand, w),
     close: c,
-    body: bodyOf(v, w),
+    body,
     scroll: dialog.scroll,
-    footer: footer(v, w),
+    footer: ft,
     ring: ring(focused, brand, w),
     motion: { open: motionOf('popover', '열림'), openFrom: scaleFrom('popover', '열림'), close: motionOf('popover', '닫힘') },
   };

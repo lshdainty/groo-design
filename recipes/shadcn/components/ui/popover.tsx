@@ -29,10 +29,12 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *
  * 모양: 폭은 내용만큼 320 ~ 480, 화면 가장자리와 16 을 남긴다(가용 폭이 더 좁으면 가용 폭). 높이는 600 과 남은 공간 중 작은 쪽까지 —
  * 넘치면 본문이 스크롤한다. 트리거와 8 떨어져 아래(모자라면 위)에 뜨고 옆으로 넘치면 화면 안으로 민다. 모서리 r5 20 · 그림자 s3 —
- * 딤 없이 그림자로 뜬다. 머리 위 24 · 좌우 24 · 아래 16 · 사이 6, 제목 t7 20 / 27 · 700 · 설명 t4 fg-neutral-muted.
+ * 딤 없이 그림자로 뜬다. 머리 위 24 · 좌우 24 · 아래 16 · 사이 6, 제목 t7 20 / 27 · 700 · 설명 t4 fg-neutral-muted. 머리 바로 아래가 끝 흐림
+ * 없는 본문이면 머리 아래 16 을 머리 12 + 본문 위 안쪽 4 로 나눈다 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게(Dialog 와 같다).
  * 닫기 버튼(머리가 있을 때)은 52 투명 상자 · 아이콘 22 fg-neutral-subtle — 아이콘이 위 27 · 오른쪽 24, 머리 오른쪽 52 를 비운다.
  * 누르면 bg-layer-floating-pressed + 2px 거리 축소(기준 52), 호버는 누름 색. 본문은 좌우 24 — 맨 끝(바닥이 없을 때)이면 아래 24,
- * 맨 앞(머리가 없을 때)이면 위 24. 바닥은 위 16 · 좌우 24 · 아래 24.
+ * 맨 앞(머리가 없을 때)이면 위 24. 바닥은 위 16 · 좌우 24 · 아래 24. 바닥 바로 위가 끝 흐림 없는 본문이면 바닥 위 16 을 본문 아래 안쪽 4 +
+ * 바닥 12 로 나눈다 — 마지막 줄 초점 고리가 스크롤 칸에 잘리지 않게. 끝 흐림 없는 본문은 바닥이 있든 없든 스크롤 여유 아래 4.
  * 모션: 150ms enter 로 트리거 쪽 변에서 0.95 → 1 커지며 나타나고, 100ms exit 로 0.95 로 줄며 사라진다(모션 줄이기면 투명도만).
  * 휠 스크롤은 표면 안에서 멈춘다 — 대화상자 안에서 열었을 때 대화상자의 스크롤 잠금(문서에 건다)이 팝오버의 휠을 막지 않게.
  */
@@ -192,9 +194,12 @@ const CONTENT = [
 ].join(" ");
 
 // 머리 — 위 24 · 좌우 24 · 아래 16 · 사이 6, 오른쪽 52(닫기). 본문이 위로 스크롤되면 안쪽 아래 1px stroke-neutral-subtle(150ms) —
-// 본문이 흐림 마스크를 걸어도 선이 흐려지지 않게 머리에 그린다(Dialog 와 같다)
+// 본문이 흐림 마스크를 걸어도 선이 흐려지지 않게 머리에 그린다(Dialog 와 같다).
+// 머리 바로 아래(닫기 버튼 건너)가 끝 흐림 없는 본문이면 아래 12 — 본문 위 안쪽 4 와 합쳐 16(popover.yaml header.paddingBottom · body.paddingTopBelowHeader)
 const HEADER = [
   "flex shrink-0 flex-col gap-x1_5 px-x6 pb-x4 pr-x13 pt-x6",
+  "[&:has(+[data-slot=popover-body]:not([data-scroll-fog]))]:pb-x3",
+  "[&:has(~[data-slot=popover-close]+[data-slot=popover-body]:not([data-scroll-fog]))]:pb-x3",
   "[transition:box-shadow_var(--motion-duration-color-transition)_var(--motion-ease-easing)]",
   "[&:has(~[data-slot=popover-body][data-scrolled])]:shadow-[inset_0_-1px_0_0_var(--color-stroke-neutral-subtle)]",
 ].join(" ");
@@ -328,7 +333,15 @@ const BODY = [
   "min-h-0 flex-1 overflow-y-auto overscroll-contain px-x6 first:pt-x6",
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus-ring",
 ].join(" ");
-const BODY_PLAIN = "last:pb-x6";
+// 머리 바로 아래(닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
+// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다. 머리가 없으면 위 24 가 이미 그 자리라 나누지 않는다.
+// 바닥 바로 위면 아래 안쪽 4 — 바닥 위 12 와 합쳐 16(popover.yaml body.paddingBottomAboveFooter · footer.paddingTop).
+// 스크롤 여유 아래 4 는 바닥이 있든 없든 — 키보드로 내려간 칸이 칸 아래 끝에서 4 띄우고 멈춘다
+const BODY_PLAIN = [
+  "last:pb-x6 [&:has(+[data-slot=popover-footer])]:pb-x1 scroll-pb-x1",
+  "[[data-slot=popover-header]+&]:pt-x1 [[data-slot=popover-header]+&]:scroll-pt-x1",
+  "[[data-slot=popover-close]+&]:pt-x1 [[data-slot=popover-close]+&]:scroll-pt-x1",
+].join(" ");
 // 끝 흐림(scrollFog) — 본문 안 여백 위 20(머리가 없으면 24 그대로) · 아래 80(바닥이 있어도), 스크롤 여유도 위 20 · 아래 80
 const BODY_FOG = "pt-[20px] pb-[80px] scroll-pt-[20px] scroll-pb-[80px]";
 
@@ -353,13 +366,15 @@ const PopoverBody = React.forwardRef<HTMLDivElement, PopoverBodyProps>(({ scroll
 });
 PopoverBody.displayName = "PopoverBody";
 
-// 바닥 — 위 16 · 좌우 24 · 아래 24, 오른쪽 정렬, 사이 8. Button small 36
+// 바닥 — 위 16 · 좌우 24 · 아래 24, 오른쪽 정렬, 사이 8. Button small 36.
+// 바로 위가 끝 흐림 없는 본문이면 위 12 — 본문 아래 안쪽 4 와 합쳐 16(popover.yaml footer.paddingTop)
+const FOOTER = "flex shrink-0 items-center justify-end gap-x2 px-x6 pb-x6 pt-x4 [[data-slot=popover-body]:not([data-scroll-fog])+&]:pt-x3";
 const PopoverFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
       data-slot="popover-footer"
-      className={cn("flex shrink-0 items-center justify-end gap-x2 px-x6 pb-x6 pt-x4", className)}
+      className={cn(FOOTER, className)}
       {...props}
     >
       {withButtonSize(children, "small")}

@@ -49,10 +49,13 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *
  * 모양: 화면 정중앙, 폭 480 · 800(좌우 20 은 남긴다), 높이는 내용만큼 화면의 80% 까지(dvh) — 넘치는 만큼 본문만 스크롤한다.
  * 모서리 r5 20, 그림자 없이 딤(overlay-dim 라이트 0.50 · 다크 0.65)과 표면 색으로 뜬다. 머리 위 24 · 좌우 24 · 아래 16 · 사이 6,
- * 제목 t8 22 / 30 · 700, 설명 t5 fg-neutral-muted. 닫기 버튼이 있으면 머리 오른쪽 52(24 + 아이콘 22 + 6).
+ * 제목 t8 22 / 30 · 700, 설명 t5 fg-neutral-muted. 머리 바로 아래가 끝 흐림 없는 본문이면 머리 아래 16 을 머리 12 + 본문 위 안쪽 4 로
+ * 나눈다 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게. 닫기 버튼이 있으면 머리 오른쪽 52(24 + 아이콘 22 + 6).
  * 닫기 버튼은 52 투명 상자 · 아이콘 22 fg-neutral-subtle — 제목 첫 줄 가운데(100% 에서 아이콘 위 28) · 오른쪽 24. 누르면 bg-layer-floating-pressed + 2px 거리
  * 축소(기준 52), 호버는 누름 색. 이름 "닫기". 본문은 좌우 24 — 맨 끝(바닥이 없을 때)이면 아래 24, 맨 앞(머리가 없을 때)이면 위 24.
- * 바닥은 위 16 · 좌우 24 · 아래 24. 넘쳐 스크롤할 수 있는 본문은 키보드로도 스크롤하도록 Tab 이 선다(안쪽 링).
+ * 바닥은 위 16 · 좌우 24 · 아래 24. 바닥 바로 위가 끝 흐림 없는 본문이면 바닥 위 16 을 본문 아래 안쪽 4 + 바닥 12 로 나눈다 — 마지막 줄
+ * 초점 고리가 스크롤 칸에 잘리지 않게. 끝 흐림 없는 본문은 바닥이 있든 없든 스크롤 여유 아래 4.
+ * 넘쳐 스크롤할 수 있는 본문은 키보드로도 스크롤하도록 Tab 이 선다(안쪽 링).
  * 끝 흐림(scrollFog, dialog.yaml · scroll-fog.yaml overlayBody) — 걸 본문인지는 내용의 종류로 정한다(칸 두셋처럼 늘 들어맞는 본문에는
  * 걸지 않는다). 걸면 넘쳤는지 · 스크롤 위치와 상관없이 늘 켜져 있고, 본문 안 여백이 위 20(머리가 없으면 24 그대로) · 아래 80
  * (바닥이 있어도)이 돼 끝까지 내리면 흐림이 빈 여백 위에 놓인다. 스크롤 여유도 위 20 · 아래 80. 머리 아래 선은 머리의 안쪽 아래
@@ -219,9 +222,11 @@ const CONTENT = [
 const SIZE = { medium: "w-[480px]", large: "w-[800px]" } as const;
 
 // 머리 — 위 24 · 좌우 24 · 아래 16 · 사이 6. 본문이 위로 스크롤되면 안쪽 아래 1px stroke-neutral-subtle(150ms) — 본문이 흐림 마스크를
-// 걸어도 선이 흐려지지 않게 머리에 그린다
+// 걸어도 선이 흐려지지 않게 머리에 그린다.
+// 머리 바로 아래가 끝 흐림 없는 본문이면 아래 12 — 본문 위 안쪽 4 와 합쳐 16(dialog.yaml header.paddingBottom · body.paddingTopBelowHeader)
 const HEADER = [
   "flex shrink-0 flex-col gap-x1_5 px-x6 pb-x4 pt-x6",
+  "[&:has(+[data-slot=dialog-body]:not([data-scroll-fog]))]:pb-x3",
   "[transition:box-shadow_var(--motion-duration-color-transition)_var(--motion-ease-easing)]",
   "[&:has(~[data-slot=dialog-body][data-scrolled])]:shadow-[inset_0_-1px_0_0_var(--color-stroke-neutral-subtle)]",
 ].join(" ");
@@ -379,7 +384,14 @@ const BODY = [
   "min-h-0 flex-1 overflow-y-auto overscroll-contain px-x6 first:pt-x6",
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus-ring",
 ].join(" ");
-const BODY_PLAIN = "last:pb-x6";
+// 머리 바로 아래면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
+// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다.
+// 바닥 바로 위면 아래 안쪽 4 — 바닥 위 12 와 합쳐 16(dialog.yaml body.paddingBottomAboveFooter · footer.paddingTop).
+// 스크롤 여유 아래 4 는 바닥이 있든 없든 — 키보드로 내려간 칸이 칸 아래 끝에서 4 띄우고 멈춘다
+const BODY_PLAIN = [
+  "last:pb-x6 [&:has(+[data-slot=dialog-footer])]:pb-x1 scroll-pb-x1",
+  "[[data-slot=dialog-header]+&]:pt-x1 [[data-slot=dialog-header]+&]:scroll-pt-x1",
+].join(" ");
 // 끝 흐림(scrollFog) — 본문 안 여백 위 20(머리가 없으면 24 그대로) · 아래 80(바닥이 있어도), 스크롤 여유도 위 20 · 아래 80
 const BODY_FOG = "pt-[20px] pb-[80px] scroll-pt-[20px] scroll-pb-[80px]";
 
@@ -406,13 +418,15 @@ DialogBody.displayName = "DialogBody";
 
 // 바닥 — 위 16 · 좌우 24 · 아래 24, 오른쪽 정렬 [취소] [저장], 사이 8. Button small 36.
 // 큰 글자로 나란한 버튼이 한 줄에 들지 않으면 세로로 쌓는다 — 줄바꿈 거꾸로라 뒤(주) 버튼이 위, 쌓인 줄 사이도 8. 한 버튼이 바닥 폭보다
-// 길면 라벨 끝을 "…" 로 줄인다(button.md "글자 크기 설정" — 시트 · 확인창 바닥의 ResponsivePair 와 같은 규칙)
+// 길면 라벨 끝을 "…" 로 줄인다(button.md "글자 크기 설정" — 시트 · 확인창 바닥의 ResponsivePair 와 같은 규칙).
+// 바로 위가 끝 흐림 없는 본문이면 위 12 — 본문 아래 안쪽 4 와 합쳐 16(dialog.yaml footer.paddingTop)
+const FOOTER = "flex shrink-0 flex-wrap-reverse items-center justify-end gap-x2 px-x6 pb-x6 pt-x4 [[data-slot=dialog-body]:not([data-scroll-fog])+&]:pt-x3";
 const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
       data-slot="dialog-footer"
-      className={cn("flex shrink-0 flex-wrap-reverse items-center justify-end gap-x2 px-x6 pb-x6 pt-x4", className)}
+      className={cn(FOOTER, className)}
       {...props}
     >
       {withButtonSize(children, "small")}

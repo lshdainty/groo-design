@@ -111,7 +111,7 @@ const Anatomy: Fig = ({ caption }) => {
       mode="auto"
       footer={popFooter('auto', [DONE])}
       marks={{ footer: dashed }}
-      decor={{ footer: pinStyle('ⓘ', { left: 10, top: ov().popover.footer.padTop + 8 }) }}
+      decor={{ footer: pinStyle('ⓘ', { left: 10, top: ov().popover.footer.padTop - ov().popover.body.insetBottom + 8 }) }}
     >
       <DatePickerView
         kit={dk()}
@@ -136,7 +136,7 @@ const Anatomy: Fig = ({ caption }) => {
   const range = (
     <Scaled w={popW} h={popoverH('desk', { presets: true })} s={0.6}>
       <div>
-        <PickerPopover mode="auto" width={popW} footer={popFooter('auto', [RESET, DONE])} marks={{ footer: dashed }} decor={{ footer: pinStyle('ⓘ', { left: 10, top: ov().popover.footer.padTop + 8 }) }}>
+        <PickerPopover mode="auto" width={popW} footer={popFooter('auto', [RESET, DONE])} marks={{ footer: dashed }} decor={{ footer: pinStyle('ⓘ', { left: 10, top: ov().popover.footer.padTop - ov().popover.body.insetBottom + 8 }) }}>
           <DatePickerView
             kit={dk()}
             mode="auto"

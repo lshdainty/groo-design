@@ -94,6 +94,10 @@ export type SheetLook = {
   drag: { velocity: number; distance: number; guard: number };
 };
 
+// 대화상자 · 팝오버의 본문 — 좌우 · 머리가 없을 때 위 · 바닥이 없을 때 아래 · 위 안쪽(머리 바로 아래 · 끝 흐림 없음) · 아래 안쪽(바닥 바로 위 ·
+// 끝 흐림 없음) · 아래 스크롤 여유(끝 흐림 없음 — 바닥이 있든 없든)
+export type OvBody = { padX: number; padTop: number; padBottom: number; insetTop: number; insetBottom: number; scrollBottom: number };
+
 export type DialogSize = 'medium' | 'large';
 export type DialogLook = {
   dim: OvColor;
@@ -105,13 +109,16 @@ export type DialogLook = {
   maxHeight: number;
   radius: number;
   bg: OvColor;
+  // 머리 — padBottom 은 머리 글 끝에서 본문 첫 내용까지(16). 머리 바로 아래가 끝 흐림 없는 본문이면 그 16 을
+  // 머리 padBottom − body.insetTop(12)과 본문 위 안쪽 body.insetTop(4)으로 나눈다
   header: OvHeader;
   title: OvText;
   description: OvText;
   close: OvClose;
-  // 본문 — 좌우 · 머리가 없을 때 위 · 바닥이 없을 때 아래
-  body: { padX: number; padTop: number; padBottom: number };
+  body: OvBody;
   scroll: OvScroll;
+  // 바닥 — padTop 은 본문 마지막 내용에서 바닥 내용까지(16). 바닥 바로 위가 끝 흐림 없는 본문이면 그 16 을
+  // 본문 아래 안쪽 body.insetBottom(4)과 바닥 padTop − body.insetBottom(12)으로 나눈다
   footer: OvFooter;
   ring: OvRing;
   motion: { open: OvMotion; openFrom: number; dimOpen: OvMotion; close: OvMotion; dimClose: OvMotion };
@@ -146,12 +153,12 @@ export type PopoverLook = {
   offset: number;
   edge: number;
   z: number;
+  // 머리 · 바닥 — Dialog 와 같이 나누지 않은 값(16 · 16). 나누는 조건과 값도 Dialog 와 같다
   header: OvHeader;
   title: OvText;
   description: OvText;
   close: OvClose;
-  // 본문 — 좌우 · 머리가 없을 때 위 · 바닥이 없을 때 아래
-  body: { padX: number; padTop: number; padBottom: number };
+  body: OvBody;
   scroll: OvScroll;
   footer: OvFooter;
   ring: OvRing;

@@ -193,7 +193,7 @@ import { Field } from "@/components/ui/field"
 | **WCAG 2.4.7** Focus visible | 키보드 포커스에 고리 바깥 링 2px(띄움 6) |
 | **WCAG 2.5.8** Target Size — Minimum(AA ≥ 24×24) | 칸 40 ✓ |
 | **WCAG 2.5.5** Target Size — Enhanced(AAA ≥ 44×44) | 누르는 영역 44 × 44 ✓ — 칸 사이 12 라 이웃과 겹치지 않습니다 |
-| **스크롤 칸 가장자리** | 키보드 포커스 링이 고른 고리 바깥이라 칸 바깥 8 까지 나갑니다. 화면이 짜는 스크롤 칸(시트 · 대화상자 본문)의 첫 · 끝 줄에 묶음을 두면 칸 안쪽에 8(`spacing-x2`)을 두고 바깥 간격에서 같은 만큼 뺍니다 — 링이 잘리지 않게(Layout › 터치 영역 "스크롤 칸 가장자리"). 위 안쪽 4 를 이미 가진 Side Panel · Bottom Sheet 본문은 4(`spacing-x1`)를 더 둡니다 |
+| **스크롤 칸 가장자리** | 키보드 포커스 링이 고른 고리 바깥이라 칸 바깥 8 까지 나갑니다. 화면이 짜는 스크롤 칸(시트 · 대화상자 본문)의 첫 · 끝 줄에 묶음을 두면 칸 안쪽에 8(`spacing-x2`)을 두고 바깥 간격에서 같은 만큼 뺍니다 — 링이 잘리지 않게(Layout › 터치 영역 "스크롤 칸 가장자리"). 위 안쪽 4 를 이미 가진 Side Panel · Bottom Sheet · Dialog · Popover 본문은 4(`spacing-x1`)를 더 둡니다 |
 | **ARIA** | 묶음 `role="radiogroup"` + 이름(Field 라벨 — `aria-labelledby`), 칸 `role="radio"` · `aria-checked` · 이름 = 색 이름("빨강") · 지금 색 칸 "지금 색" · "자동". 고른 칸만 `tabindex="0"` 입니다. 앱은 칸마다 `Semantics(inMutuallyExclusiveGroup: true, checked: …, label: "빨강")` + 키보드 포커스, 묶음 노드는 `Semantics(role: SemanticsRole.radioGroup, label: Field 라벨)` — 이름은 라벨("색상")만입니다. 칸의 툴팁(색 이름)은 칸의 의미 노드 안에 두거나 의미에서 뺍니다 — 칸 이름이 이미 색 이름이고, 툴팁이 칸 밖에 있으면 첫 칸의 "빨강" 이 묶음 이름에 붙어 고른 색과 상관없이 "색상, 빨강" 으로 읽히기 때문입니다 |
 
 ## Do / Don't
