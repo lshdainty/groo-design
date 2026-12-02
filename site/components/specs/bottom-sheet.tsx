@@ -224,7 +224,7 @@ const Layout: Fig = ({ caption }) => {
       <p className="mx-auto mt-4 max-w-[600px] text-center text-[12px] leading-5 text-fd-muted-foreground">
         머리 위 {s.header.padTop} · 아래 {s.header.padBottom - s.body.insetTop} + 본문 위 안쪽 {s.body.insetTop}(끝 흐림을 켜면 머리 아래 {s.header.padBottom}) · 좌우 {s.header.padX}(닫기 버튼이 있으면 오른쪽 {s.header.padRightClose}) · 제목 {px(s.title.fontSize)} / {px(s.title.lineHeight)} · {s.title.fontWeight} ↔ 설명 {px(s.description.fontSize)} / {px(s.description.lineHeight)} 사이 {s.header.gap}
         <br />
-        닫기 {s.close.size} 원 · 누르는 영역 {s.close.target}(분홍) · 위 {s.close.top} · 오른쪽 {s.close.right} — 본문 아래 안쪽 {s.body.insetBottom} + 바닥 위 {s.footer.padTop - s.body.insetBottom}(끝 흐림을 켜면 바닥 위 {s.footer.padTop}) · 아래 {s.footer.padBottom} + 안전 영역(맨 아래 빗금, 기기마다) · 버튼 사이 {s.footer.gap} · Button {s.footer.button.size} {s.footer.button.height} · 바닥이 없으면 본문 아래 {s.body.padBottom} + 안전 영역 · 끝 흐림 없는 본문의 스크롤 여유 아래 {s.body.scrollBottom}
+        닫기 {s.close.size} 원 · 누르는 영역 {s.close.target}(분홍) · 위 {s.close.top} · 오른쪽 {s.close.right} — 본문 아래 안쪽 {s.body.insetBottom} + 바닥 위 {s.footer.padTop - s.body.insetBottom}(끝 흐림을 켜면 바닥 위 {s.footer.padTop}) · 아래 {s.footer.padBottom} + 안전 영역(맨 아래 빗금, 기기마다) · 버튼 사이 {s.footer.gap} · Button {s.footer.button.size} {s.footer.button.height} · 바닥이 없으면 본문 아래 {s.body.padBottom} + 안전 영역 · 끝 흐림 없는 본문의 스크롤 여유 위 {s.body.scrollTop} · 아래 {s.body.scrollBottom}(머리 · 바닥이 있든 없든)
       </p>
     </Panel>
   );

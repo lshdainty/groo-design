@@ -79,9 +79,9 @@ export type SheetLook = {
   header: OvHeader;
   title: OvText;
   description: OvText;
-  // 본문 — 좌우 · 위 안쪽(머리 바로 아래 · 끝 흐림 없음) · 아래 안쪽(바닥 바로 위 · 끝 흐림 없음) · 아래 스크롤 여유(끝 흐림 없음 — 바닥이 있든 없든)
-  // · 바닥이 없을 때 아래(그 아래 안전 영역)
-  body: { padX: number; insetTop: number; insetBottom: number; scrollBottom: number; padBottom: number };
+  // 본문 — 좌우 · 위 안쪽(머리 바로 아래 · 끝 흐림 없음) · 아래 안쪽(바닥 바로 위 · 끝 흐림 없음) · 위 · 아래 스크롤 여유(끝 흐림 없음 —
+  // 머리 · 바닥이 있든 없든) · 바닥이 없을 때 아래(그 아래 안전 영역)
+  body: { padX: number; insetTop: number; insetBottom: number; scrollTop: number; scrollBottom: number; padBottom: number };
   // 본문 끝 흐림(축 scrollFog=on) — 걸면 늘 켜져 있다
   fog: OvFog;
   // 바닥 — padTop 은 본문 마지막 내용에서 바닥 내용까지(12). 바닥 바로 위가 끝 흐림 없는 본문이면 그 12 를
@@ -95,8 +95,8 @@ export type SheetLook = {
 };
 
 // 대화상자 · 팝오버의 본문 — 좌우 · 머리가 없을 때 위 · 바닥이 없을 때 아래 · 위 안쪽(머리 바로 아래 · 끝 흐림 없음) · 아래 안쪽(바닥 바로 위 ·
-// 끝 흐림 없음) · 아래 스크롤 여유(끝 흐림 없음 — 바닥이 있든 없든)
-export type OvBody = { padX: number; padTop: number; padBottom: number; insetTop: number; insetBottom: number; scrollBottom: number };
+// 끝 흐림 없음) · 위 · 아래 스크롤 여유(끝 흐림 없음 — 머리 · 바닥이 있든 없든)
+export type OvBody = { padX: number; padTop: number; padBottom: number; insetTop: number; insetBottom: number; scrollTop: number; scrollBottom: number };
 
 export type DialogSize = 'medium' | 'large';
 export type DialogLook = {

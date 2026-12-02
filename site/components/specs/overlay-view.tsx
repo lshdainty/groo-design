@@ -304,7 +304,7 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
   const inset = fog || top ? 0 : look.body.insetTop;
   const head = inset ? { ...look.header, padBottom: look.header.padBottom - inset } : look.header;
   // 바닥 위 12 — 바닥 바로 위가 끝 흐림 없는 본문이면 본문 아래 안쪽 4 + 바닥 8 로 나눈다(마지막 줄 초점 고리가 스크롤 칸에 들게).
-  // 끝 흐림(본문 아래 80 이 이미 그 자리)이면 나누지 않는다. 스크롤 여유 아래 4 는 바닥이 있든 없든
+  // 끝 흐림(본문 아래 80 이 이미 그 자리)이면 나누지 않는다. 스크롤 여유 위 · 아래 4 는 머리 바로 아래이든 아니든(사이 칸) · 바닥이 있든 없든
   const footInset = fog || !footer ? 0 : look.body.insetBottom;
   return (
     <div
@@ -356,7 +356,7 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
         padX={bodyPad ? look.body.padX : 0}
         padTop={inset}
         trail={footer ? footInset : look.body.padBottom}
-        scrollTop={inset}
+        scrollTop={look.body.scrollTop}
         scrollBottom={look.body.scrollBottom}
         hasHead
         state={{ scrolled: false }}
@@ -449,7 +449,7 @@ export const DialogSurface = forwardRef<HTMLDivElement, DialogSurfaceProps>(func
   const fogged = fog && !unclipped;
   // 머리 아래 16 — 머리 바로 아래가 끝 흐림 없는 본문이면 머리 12 + 본문 위 안쪽 4 로 나눈다(첫 줄 초점 고리가 스크롤 칸에 들게).
   // 바닥 위 16 — 바닥 바로 위가 끝 흐림 없는 본문이면 본문 아래 안쪽 4 + 바닥 12 로 나눈다(마지막 줄 초점 고리가 스크롤 칸에 들게).
-  // 끝 흐림(본문 위 20 · 아래 80 이 이미 그 자리)이면 나누지 않는다. 스크롤 여유 아래 4 는 바닥이 있든 없든
+  // 끝 흐림(본문 위 20 · 아래 80 이 이미 그 자리)이면 나누지 않는다. 스크롤 여유 위 · 아래 4 는 머리 · 바닥이 있든 없든
   const inset = fogged ? 0 : look.body.insetTop;
   const footInset = fogged || !footer ? 0 : look.body.insetBottom;
   const head = inset ? { ...look.header, padBottom: look.header.padBottom - inset } : look.header;
@@ -482,7 +482,7 @@ export const DialogSurface = forwardRef<HTMLDivElement, DialogSurfaceProps>(func
         padX={bodyPad ? look.body.padX : 0}
         padTop={inset}
         trail={footer ? footInset : look.body.padBottom}
-        scrollTop={inset}
+        scrollTop={look.body.scrollTop}
         scrollBottom={look.body.scrollBottom}
         hasHead
         state={state}
@@ -552,7 +552,8 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
   const showClose = close ?? hasHead;
   const cap = (n: number) => (avail !== undefined ? Math.min(n, avail) : n);
   // 머리 아래 · 바닥 위 — Dialog 와 같이 나눈다(머리 바로 아래 · 바닥 바로 위가 끝 흐림 없는 본문일 때). 머리가 없으면 본문 위 24 가 이미
-  // 초점 고리 자리라 나누지 않고, 위에 붙는 칸이 있으면 본문이 머리 바로 아래가 아니다
+  // 초점 고리 자리라 나누지 않고, 위에 붙는 칸이 있으면 본문이 머리 바로 아래가 아니다. 스크롤 여유 위 · 아래 4 는 머리 · 바닥이 있든 없든
+  // (머리 없는 고르는 패널도 위 24 를 지나 스크롤되면 칸 위 끝이 0 이다)
   const inset = fog || top || !hasHead ? 0 : look.body.insetTop;
   const footInset = fog || !footer ? 0 : look.body.insetBottom;
   const head = inset ? { ...look.header, padBottom: look.header.padBottom - inset } : look.header;
@@ -593,7 +594,7 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
         // 머리 바로 아래면 위 안쪽(body.paddingTopBelowHeader)
         padTop={!hasHead && !top ? look.body.padTop : inset}
         trail={footer ? footInset : look.body.padBottom}
-        scrollTop={inset}
+        scrollTop={look.body.scrollTop}
         scrollBottom={look.body.scrollBottom}
         hasHead={hasHead}
         state={state}

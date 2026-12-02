@@ -140,15 +140,17 @@ function footer(v: Vals, what: string): OvFooter {
 }
 
 // 본문 여백 — 좌우, 머리가 없을 때 위, 바닥이 없을 때 아래(비고의 "머리가 없을 때만" · "바닥이 없을 때만" 이 바뀌면 멈춘다),
-// 머리 바로 아래 · 바닥 바로 위의 안쪽(끝 흐림 없음)과 스크롤 여유. 스크롤 여유는 위가 위 안쪽(머리 바로 아래일 때), 아래가 아래 안쪽
-// (바닥이 있든 없든)과 같다 — 둘 다 초점 고리 바깥 4
+// 머리 바로 아래 · 바닥 바로 위의 안쪽(끝 흐림 없음)과 스크롤 여유. 스크롤 여유는 위가 위 안쪽, 아래가 아래 안쪽과 같은 값이고
+// 머리 · 바닥이 있든 없든 둔다 — 둘 다 초점 고리 바깥 4
 function bodyOf(v: Vals, what: string): OvBody {
   if (!noteOf(v['body.paddingTop']).includes('머리가 없을 때만')) throw new Error(`${what} body.paddingTop 비고가 "머리가 없을 때만" 이 아니다 — overlay-view 의 본문을 고친다`);
   if (!noteOf(v['body.paddingBottom']).includes('바닥이 없을 때만')) throw new Error(`${what} body.paddingBottom 비고가 "바닥이 없을 때만" 이 아니다 — overlay-view 의 본문을 고친다`);
   const insetTop = len(v['body.paddingTopBelowHeader'], `${what} body.paddingTopBelowHeader(머리 바로 아래)`);
   const insetBottom = len(v['body.paddingBottomAboveFooter'], `${what} body.paddingBottomAboveFooter(바닥 바로 위)`);
   const scrollPad = String(unbox(v['body.scrollPadding']));
-  same(numIn(scrollPad, /위\s*(\d+)px/, `${what} body.scrollPadding`), insetTop, `${what} 위 스크롤 여유 — 본문 위 안쪽`);
+  if (!noteOf(v['body.scrollPadding']).includes('머리가 있든 없든')) throw new Error(`${what} body.scrollPadding 비고가 "위는 머리가 있든 없든" 이 아니다 — overlay-view 의 본문을 고친다`);
+  const scrollTop = numIn(scrollPad, /위\s*(\d+)px/, `${what} body.scrollPadding`);
+  same(scrollTop, insetTop, `${what} 위 스크롤 여유 — 본문 위 안쪽(머리 바로 아래)`);
   const scrollBottom = numIn(scrollPad, /아래\s*(\d+)px/, `${what} body.scrollPadding`);
   same(scrollBottom, insetBottom, `${what} 아래 스크롤 여유 — 본문 아래 안쪽(바닥 바로 위)`);
   return {
@@ -157,6 +159,7 @@ function bodyOf(v: Vals, what: string): OvBody {
     padBottom: len(v['body.paddingBottom'], `${what} body.paddingBottom`),
     insetTop,
     insetBottom,
+    scrollTop,
     scrollBottom,
   };
 }
@@ -231,9 +234,11 @@ function sheetLook(brand: Brand, reduced: number): SheetLook {
   const splitFoot = footer(v, w);
   const ft = { ...splitFoot, padTop: len(fogged['footer.paddingTop'], `${w} scrollFog footer.paddingTop`) };
   same(splitFoot.padTop + insetBottom, ft.padTop, `${w} 바닥 위 — 본문 아래 안쪽 + 바닥이 나누지 않은 값과 같다`);
-  // 스크롤 여유 — 위는 본문 위 안쪽(머리 바로 아래일 때), 아래는 바닥이 있든 없든. 둘 다 초점 고리 바깥 4
+  // 스크롤 여유 — 위는 본문 위 안쪽, 아래는 본문 아래 안쪽과 같은 값이고 머리 · 바닥이 있든 없든(사이 칸이 끼어도) 둔다. 둘 다 초점 고리 바깥 4
   const scrollPad = String(unbox(v['body.scrollPadding']));
-  same(numIn(scrollPad, /위\s*(\d+)px/, `${w} body.scrollPadding`), insetTop, `${w} 위 스크롤 여유 — 본문 위 안쪽`);
+  if (!noteOf(v['body.scrollPadding']).includes('머리가 있든 없든')) throw new Error(`${w} body.scrollPadding 비고가 "위는 머리가 있든 없든" 이 아니다 — overlay-view 의 본문을 고친다`);
+  const scrollTop = numIn(scrollPad, /위\s*(\d+)px/, `${w} body.scrollPadding`);
+  same(scrollTop, insetTop, `${w} 위 스크롤 여유 — 본문 위 안쪽(머리 바로 아래)`);
   const scrollBottom = numIn(scrollPad, /아래\s*(\d+)px/, `${w} body.scrollPadding`);
   same(scrollBottom, insetBottom, `${w} 아래 스크롤 여유 — 본문 아래 안쪽(바닥 바로 위)`);
   const parts = /(\d+)\s*\+\s*원\s*(\d+)\s*\+\s*(\d+)/.exec(noteOf(v['header.paddingX']));
@@ -256,7 +261,7 @@ function sheetLook(brand: Brand, reduced: number): SheetLook {
     header: hd,
     title: text(v, 'title', brand, w),
     description: text(v, 'description', brand, w),
-    body: { padX: len(v['body.paddingX'], `${w} body.paddingX`), insetTop, insetBottom, scrollBottom, padBottom: len(v['body.paddingBottom'], `${w} body.paddingBottom(바닥이 없을 때)`) },
+    body: { padX: len(v['body.paddingX'], `${w} body.paddingX`), insetTop, insetBottom, scrollTop, scrollBottom, padBottom: len(v['body.paddingBottom'], `${w} body.paddingBottom(바닥이 없을 때)`) },
     // 본문 끝 흐림(scrollFog=on) — Scroll Fog overlayBody 와 같은지 확인한 값
     fog: overlayFog('bottom-sheet'),
     footer: ft,

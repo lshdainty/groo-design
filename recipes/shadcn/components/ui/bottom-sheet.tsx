@@ -45,8 +45,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  * 머리 12 + 본문 위 안쪽 4 로 나눈다 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게. 닫기 버튼이 있으면 제목 오른쪽 64(24 + 원 28 + 12).
  * 닫기 버튼은 28 원(bg-neutral-weak · 아이콘 14 fg-neutral) · 누르는 영역 44, 위 24 · 오른쪽 24. 누르면 bg-neutral-weak-pressed +
  * 2px 거리 축소(기준 28), 호버는 누름 색. 이름 "닫기". 본문이 맨 끝(바닥이 없을 때)이면 아래 16 을 둔다. 바닥 바로 위가 끝 흐림 없는
- * 본문이면 바닥 위 12 를 본문 아래 안쪽 4 + 바닥 8 로 나눈다 — 마지막 줄 초점 고리가 스크롤 칸에 잘리지 않게. 끝 흐림 없는 본문은 바닥이
- * 있든 없든 스크롤 여유 아래 4.
+ * 본문이면 바닥 위 12 를 본문 아래 안쪽 4 + 바닥 8 로 나눈다 — 마지막 줄 초점 고리가 스크롤 칸에 잘리지 않게. 끝 흐림 없는 본문은 머리 ·
+ * 바닥이 있든 없든 스크롤 여유 위 · 아래 4.
  * 끝 흐림(scrollFog, bottom-sheet.yaml · scroll-fog.yaml overlayBody) — 걸 본문인지는 내용의 종류로 정한다(칸 두셋처럼 늘 들어맞는
  * 본문에는 걸지 않는다). 걸면 늘 켜져 있고 본문 안 여백이 위 20(머리 아래 16 은 그대로) · 아래 80(바닥이 있어도 — 바닥이 없으면 그
  * 아래 안전 영역)이 돼 끝까지 내리면 흐림이 빈 여백 위에 놓인다. 스크롤 여유도 위 20 · 아래 80. 1280 이상의 Dialog 와 같다.
@@ -478,14 +478,14 @@ BottomSheetContent.displayName = "BottomSheetContent";
 // 끝에 닿아도 뒤 화면이 따라 스크롤되지 않는다(overscroll-behavior: contain — Scroll Area)
 const BODY = "min-h-0 flex-1 overflow-y-auto overscroll-contain px-global-gutter";
 // 머리 바로 아래(머리 동작 · 닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
-// 스크롤 여유도 위 4 — 키보드로 옮긴 칸이 칸 위 끝에 붙지 않아 초점 고리가 잘리지 않는다.
 // 바닥 바로 위면 아래 안쪽 4 — 바닥 위 8 과 합쳐 12(bottom-sheet.yaml body.paddingBottomAboveFooter · footer.paddingTop).
-// 스크롤 여유 아래 4 는 바닥이 있든 없든 — 키보드로 내려간 칸이 칸 아래 끝에서 4 띄우고 멈춘다
+// 스크롤 여유 위 · 아래 4 는 머리 바로 아래이든 아니든(사이 칸이 끼어도) · 바닥이 있든 없든 — 키보드로 옮긴 칸이 칸 위 · 아래 끝에서
+// 4 띄우고 멈춰 초점 고리가 잘리지 않는다
 const BODY_PLAIN = [
-  "last:pb-x4 [&:has(+[data-slot=bottom-sheet-footer])]:pb-x1 scroll-pb-x1",
-  "[[data-slot=bottom-sheet-header]+&]:pt-x1 [[data-slot=bottom-sheet-header]+&]:scroll-pt-x1",
-  "[[data-slot=bottom-sheet-header-action]+&]:pt-x1 [[data-slot=bottom-sheet-header-action]+&]:scroll-pt-x1",
-  "[[data-slot=bottom-sheet-close]+&]:pt-x1 [[data-slot=bottom-sheet-close]+&]:scroll-pt-x1",
+  "last:pb-x4 [&:has(+[data-slot=bottom-sheet-footer])]:pb-x1 scroll-pt-x1 scroll-pb-x1",
+  "[[data-slot=bottom-sheet-header]+&]:pt-x1",
+  "[[data-slot=bottom-sheet-header-action]+&]:pt-x1",
+  "[[data-slot=bottom-sheet-close]+&]:pt-x1",
 ].join(" ");
 // 끝 흐림(scrollFog) — 본문 안 여백 위 20 · 아래 80(바닥이 있어도), 스크롤 여유도 위 20 · 아래 80
 const BODY_FOG = "pt-[20px] pb-[80px] scroll-pt-[20px] scroll-pb-[80px]";

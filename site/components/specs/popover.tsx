@@ -181,7 +181,7 @@ const Anatomy: Fig = ({ caption }) => {
           ]}
         />
         <Note>
-          폭 {p.minWidth} ~ {p.maxWidth} · 높이 {p.maxHeight} 까지 · 모서리 {p.radius} · 그림자 s3 · 트리거와 {p.offset} · 화면 가장자리와 {p.edge} — 머리 위 {p.header.padTop} · 좌우 {p.header.padX} · 아래 {p.header.padBottom - p.body.insetTop} + 본문 위 안쪽 {p.body.insetTop}(끝 흐림을 켜면 머리 아래 {p.header.padBottom}), 제목 {px(p.title.fontSize)} / {px(p.title.lineHeight)} · 설명 {px(p.description.fontSize)} / {px(p.description.lineHeight)} · 닫기 아이콘 {p.close.icon}(누르는 영역 {p.close.target}) · 본문 아래 안쪽 {p.body.insetBottom} + 바닥 위 {p.footer.padTop - p.body.insetBottom}(끝 흐림을 켜면 바닥 위 {p.footer.padTop}) · 아래 {p.footer.padBottom} · 머리 · 바닥이 없으면 본문 위 · 아래 {p.body.padTop} · 끝 흐림 없는 본문의 스크롤 여유 아래 {p.body.scrollBottom}
+          폭 {p.minWidth} ~ {p.maxWidth} · 높이 {p.maxHeight} 까지 · 모서리 {p.radius} · 그림자 s3 · 트리거와 {p.offset} · 화면 가장자리와 {p.edge} — 머리 위 {p.header.padTop} · 좌우 {p.header.padX} · 아래 {p.header.padBottom - p.body.insetTop} + 본문 위 안쪽 {p.body.insetTop}(끝 흐림을 켜면 머리 아래 {p.header.padBottom}), 제목 {px(p.title.fontSize)} / {px(p.title.lineHeight)} · 설명 {px(p.description.fontSize)} / {px(p.description.lineHeight)} · 닫기 아이콘 {p.close.icon}(누르는 영역 {p.close.target}) · 본문 아래 안쪽 {p.body.insetBottom} + 바닥 위 {p.footer.padTop - p.body.insetBottom}(끝 흐림을 켜면 바닥 위 {p.footer.padTop}) · 아래 {p.footer.padBottom} · 머리 · 바닥이 없으면 본문 위 · 아래 {p.body.padTop} · 끝 흐림 없는 본문의 스크롤 여유 위 {p.body.scrollTop} · 아래 {p.body.scrollBottom}(머리 · 바닥이 있든 없든)
         </Note>
       </div>
     </Panel>

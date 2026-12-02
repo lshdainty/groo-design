@@ -886,7 +886,7 @@ export function SidePanelView({ look, mode = 'auto', side = 'right', width, titl
             paddingBottom: fog ? look.fog.padBottom : footer ? footInset : look.body.padBottom,
             paddingLeft: padX,
             paddingRight: padX,
-            scrollPaddingTop: fog ? look.fog.top : inset,
+            scrollPaddingTop: fog ? look.fog.top : look.body.scrollTop,
             scrollPaddingBottom: fog ? look.fog.bottom : look.body.scrollBottom,
             outline: 'none',
             ...fogStyle,
