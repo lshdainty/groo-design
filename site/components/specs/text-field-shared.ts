@@ -45,6 +45,8 @@ export type TfInputLook = {
     affix: TfColor;
     icon: TfColor;
     clear: TfColor;
+    // 부호 단추(음수를 받는 금액)의 + · − — 값과 같은 글자색
+    sign: TfColor;
     // 캐럿 — 글자색(고른 글은 기기 기본)
     caret: TfColor;
     disabled: TfColor;
