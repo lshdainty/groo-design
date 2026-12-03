@@ -191,9 +191,9 @@
 레시피 `recipes/shadcn/components/ui/skeleton.tsx` 를 씁니다. 조각은 `Skeleton`, 기다리는 영역은 `LoadingRegion`(시간표 · `aria-busy` · 오래 걸림 글 · 실패로 바꿈)이고, 앱 맨 위에 `LoadingAnnouncer` 를 한 번 둡니다(화면의 상태 글 하나). 아래 미리보기는 스펙 값으로 그린 모습입니다.
 
 - `Skeleton` — `radius`(`"0"` · `"4"` · `"6"` · `"8"` 기본 · `"12"` · `"16"` · `"full"` — 그림 자리는 Image Frame 의 `imageFrameRadius(폭)` 으로 고른다), `text`(`"t1"` ~ `"t14"` — 그 글자의 줄 높이를 높이로, 모서리 8. 글자 크기를 따르지 않는 자리는 `"t1-static"` ~ `"t14-static"`), 크기 · 폭은 `className` 으로 줍니다. 늘 `aria-hidden` 이고, 글 자리(`span` · `p`) 안에도 둘 수 있게 `span`(블록)으로 그립니다.
-- `LoadingRegion` — `pending`(처음 받는 중 · 내용 없음) · `failed`(내용 없이 실패) · `fallback`(스켈레톤, 또는 `"circle"` — 영역 가운데 Progress Circle 40) · `failure`(실패 때 — Result Section) · `children`(내용). 1초까지 `fallback` 을 보이지 않게 그려 높이를 지키고, 5초에 오래 걸림 글을 더하고, `pending` 동안 `aria-busy` 를 답니다. 내용이 이미 있으면(같은 내용을 다시 받는 중) `pending` 이 아닙니다 — 내용을 그대로 둡니다.
+- `LoadingRegion` — `pending`(처음 받는 중 · 내용 없음) · `failed`(내용 없이 실패) · `fallback`(스켈레톤, 또는 `"circle"` — 영역 가운데 Progress Circle 40) · `failure`(실패 때 — Result Section) · `children`(내용) · `phase`(선택 — 밖에서 센 기다린 시간, `useWaitPhase` 의 값). 1초까지 `fallback` 을 보이지 않게 그려 높이를 지키고, 5초에 오래 걸림 글을 더하고, `pending` 동안 `aria-busy` 를 답니다. 내용이 이미 있으면(같은 내용을 다시 받는 중) `pending` 이 아닙니다 — 내용을 그대로 둡니다. `phase` 를 주지 않으면 영역이 `pending` 이 된 때부터 스스로 셉니다. 이전 내용을 잠시 보이다 영역이 붙는 자리(서버 검색)는 기다림이 시작된 때부터 센 `phase` 를 넘깁니다 — 영역이 늦게 붙어도 시간을 0 부터 다시 세지 않아, 붙자마자 그 시각의 모습입니다.
 - `LoadingAnnouncer` — 화면의 상태 글 하나입니다. `LoadingRegion` 들이 여기에 알리고, 같은 글은 한 번만 읽습니다.
-- `useWaitPhase(pending)` — `"quiet"`(0 ~ 1초) · `"waiting"`(1초 ~) · `"slow"`(5초 ~). 영역을 직접 짤 때 씁니다.
+- `useWaitPhase(pending)` — `"quiet"`(0 ~ 1초) · `"waiting"`(1초 ~) · `"slow"`(5초 ~). 영역을 직접 짤 때, 늦게 붙는 영역에 `phase` 로 넘길 때 씁니다.
 - `LOADING_TIMING` — `{ showAfter: 1000, slowAfter: 5000, timeout: 10000, retryDelays: [1000, 2000] }`(`skeleton.yaml` 의 `region`).
 
 ### 목록 — 틀은 그리고 데이터 자리만

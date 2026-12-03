@@ -155,7 +155,7 @@
 
 ### 서버 검색은 300ms 기다립니다
 
-서버에서 찾는 목록(카드 상품 · 종목)은 마지막 입력 뒤 300ms 에 한 번 보냅니다 — 글자마다 보내지 않습니다. 들고 있는 목록(은행 · 증권사)은 치는 대로 바로 거릅니다. 받는 동안은 이전 결과를 남기고(강조만 지웁니다), 1초가 넘으면 줄 스켈레톤으로 바꿉니다.
+서버에서 찾는 목록(카드 상품 · 종목)은 마지막 입력 뒤 300ms 에 한 번 보냅니다 — 글자마다 보내지 않습니다. 들고 있는 목록(은행 · 증권사)은 치는 대로 바로 거릅니다. 받는 동안은 이전 결과를 남기고(강조만 지웁니다), 1초가 넘으면 줄 스켈레톤으로 바꿉니다. 1초는 요청을 보낸 때(마지막 입력 뒤 300ms)부터 잽니다 — 5초 오래 걸림 글 · 10초 실패도 같은 시계입니다. 줄 스켈레톤에는 그 시계(`phase`)를 넘깁니다 — 이전 결과를 1초 보인 뒤 붙은 스켈레톤이 0 부터 다시 세면 빈 자리가 1초 더 생기기 때문입니다. 치는 300ms(아직 보내지 않은 때)도 받는 중으로 보아 그동안은 0건 안내를 띄우지 않습니다 — 빈 자리(높이만) 또는 이전 결과입니다. 한글을 조합하는 중인 것은 받는 중으로 셈하지 않습니다 — 조합 중에 글자가 바뀌면 입력으로 세어 300ms 를 다시 셉니다.
 
 [그림: "신한체크카드" 여섯 글자 — 요청 한 번](../../site/components/specs/searchable-list.tsx#debounce-guide)
 
@@ -207,7 +207,7 @@ placeholder 는 "{무엇} 검색"("은행 이름 검색" · "카드 이름 검�
 - `SearchableListItem` — 결과 줄(`role="option"`). `value` · `title` · `detail` · `prefix`(LogoTile · 카드 그림 · Avatar). 라디오는 스스로 그립니다(묶음의 `selectionMark` 가 `false` 면 그리지 않습니다 — 줄 높이는 최소 48 그대로).
 - `SearchableListEmpty` — 0건(Result Section `medium` — 제목은 검색어로 만들고 알립니다). `description` · `title`(검색어 제목 대신).
 - `SearchableListError` — 실패(Result Section `failure` + "다시 시도"). `onRetry` · `retrying`(다시 시도 중 — 버튼 로딩) · `title` · `description`.
-- `SearchableListSkeleton` — 불러오는 줄. `rows`(기본 5) · `prefix`(`"logo"` · `"cardArt"` · `"avatar"` · `"none"`).
+- `SearchableListSkeleton` — 불러오는 줄. `rows`(기본 5) · `prefix`(`"logo"` · `"cardArt"` · `"avatar"` · `"none"`) · `phase`(선택 — 서버 검색이 요청을 보낸 때부터 센 `useWaitPhase` 의 값. 주면 [기다리는 영역](skeleton.md)으로 감싸 그 시계로 그립니다 — 0 ~ 1초 보이지 않게 · 1초 줄 · 5초 오래 걸림 글).
 
 ### 은행 고르기 — 검색 시트
 
@@ -268,11 +268,26 @@ import { CardArt } from "@/components/ui/image-frame"
 import {
   SearchableList, SearchableListEmpty, SearchableListError, SearchableListInput, SearchableListItem, SearchableListResults, SearchableListSkeleton,
 } from "@/components/ui/searchable-list"
+import { useWaitPhase } from "@/components/ui/skeleton"
+
+// 질의에 placeholderData: keepPreviousData — 받는 동안 이전 결과를 든다
+// 치는 중 — 마지막 입력 뒤 300ms 안, 아직 보내지 않았다(catalog.data 는 이전 검색어의 것)
+const typing = query.trim() !== search.trim()
+// 질의 중 — 처음이거나 검색어가 바뀌어 받는 중
+const fetching = catalog.isFetching && (catalog.isPlaceholderData || !catalog.data)
+// 시계는 보낸 때부터 하나다(1초 줄 · 5초 글 · 10초 실패) — 치는 동안은 늘 "quiet"
+const fetchPhase = useWaitPhase(fetching)
+const phase = fetching ? fetchPhase : "quiet"
+// 받는 중 = 치는 중 또는 질의 중 — 그동안 0건 · 실패를 띄우지 않는다
+const waiting = typing || fetching
+// 이전 결과는 1초까지 — 그 뒤는 줄 스켈레톤
+const showPrevious = waiting && phase === "quiet" && (catalog.data?.length ?? 0) > 0
 
 <SearchableList placement="inline" value={cardId} onValueChange={setCardId} query={query} onQueryChange={setQuery} onSearch={setSearch}>
   <SearchableListInput placeholder="카드 이름 검색" />
-  {catalog.isPending ? (
-    <SearchableListSkeleton prefix="cardArt" />
+  {waiting && !showPrevious ? (
+    // 같은 시계를 넘긴다 — 처음 치는 중이면 보이지 않게 높이만, 이전 결과를 1초 보인 뒤 붙어도 0 부터 다시 세지 않는다
+    <SearchableListSkeleton prefix="cardArt" phase={phase} />
   ) : catalog.isError ? (
     <SearchableListError onRetry={() => catalog.refetch()} />
   ) : catalog.data.length === 0 ? (
