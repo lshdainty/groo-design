@@ -120,7 +120,7 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   suffixIcon?: React.ReactNode;
   /** 지우기 버튼 — 값이 있고 막히지 않았을 때만 보인다. 검색칸 · 선택 사항인 칸에 */
   clearable?: boolean;
-  /** 부호 단추 — 음수가 정상인 금액 칸(잔액 · 예수금)에만. 앞 붙이개 자리에 +/− 를 두고 칸에는 숫자(절댓값)만 받는다 */
+  /** 부호 단추 — 음수가 정상인 금액 칸(투자 예수금처럼 — 종류가 부호를 정하는 계좌 잔액은 제외)에만. 앞 붙이개 자리에 +/− 를 두고 칸에는 숫자(절댓값)만 받는다 */
   signToggle?: boolean;
   /** 부호 단추가 켜졌는지(음수) — 제어형. 저장할 때 0 은 부호 없이 0 으로 */
   negative?: boolean;
@@ -214,6 +214,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {signToggle && (
           <button
             type="button"
+            // 제품에서는 이 이름을 로케일 문구(i18n)로 넣는다
             aria-label="음수"
             aria-pressed={negative}
             disabled={disabled || readOnly}
