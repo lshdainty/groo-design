@@ -113,6 +113,9 @@ rules:
       signToggle:
         foreground: $color-fg-disabled
         cursor: not-allowed
+    readonly:
+      signToggle:
+        cursor: { value: default, note: "누를 수 없고 지금 부호만 보인다 — 막힘의 not-allowed 와 달리 기본 커서" }
 
   # ── 모양 ──────────────────────────────────────────────
   - when: { variant: outline }
