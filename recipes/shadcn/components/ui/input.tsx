@@ -21,13 +21,17 @@ import { setNativeValue, useFieldControl, useTextControl } from "@/components/ui
  * 크기: large 52(밑줄 40) · medium 40(밑줄 34) · responsive(웹 기본 — 1280 미만 large · 이상 medium). 앱은 늘 large.
  * 지우기 버튼(clearable)은 값이 있고 막히지 않았을 때만 — 누르면 값을 비우고 입력에 포커스를 둔다. 누르는 영역은 보이는 원(22 · 18)
  * 둘레로 44(::before — 상자가 overflow-hidden 이라 상자 밖은 잘린다, medium 40 은 44 × 40).
+ * 밑줄형만 상자가 위아래만 자른다(overflow-x: visible · overflow-y: clip) — 좌우 여백이 0 이라 부호 단추의 포커스 링이 왼쪽 밖으로 4 나가야 하기 때문이다.
+ * 위아래 여백(8 · 6)이 링 4 보다 커 위아래로는 잘리지 않는다. 그래서 밑줄형 지우기의 누르는 영역은 좌우로 상자 밖까지 나갈 수 있다.
  * 캐럿은 글자색(caret-fg-neutral), 고른 글은 기기 기본 하이라이트 — ::selection 을 두지 않는다.
  * 붙이개 글(prefix · suffix)은 입력의 설명으로도 읽힌다(단위 "원" 이 화면 읽기 프로그램에도 들리게).
+ * 부호 단추(signToggle)는 음수가 정상인 금액 칸에만 앞 붙이개 자리에 둔다 — 제어형(negative · onNegativeChange), 이름 "음수" + aria-pressed.
+ * 누를 때 초점을 가져가지 않아 화면 키보드가 내려가지 않고, 칸에 친 · 붙여 넣은 '-' · '−' · '+' 는 부호만 바꾸고 칸에는 숫자만 남긴다.
  */
 
 const textInputVariants = cva(
   [
-    "relative flex w-full min-w-0 items-center overflow-hidden bg-transparent font-sans",
+    "relative flex w-full min-w-0 items-center bg-transparent font-sans",
     "cursor-text data-[disabled]:cursor-not-allowed",
     "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-solid after:border-transparent after:content-['']",
     "after:[transition:border-color_var(--motion-duration-d2)_var(--motion-ease-easing)]",
@@ -37,8 +41,8 @@ const textInputVariants = cva(
   {
     variants: {
       variant: {
-        outline: "shadow-[inset_0_0_0_1px_var(--color-stroke-neutral-weak)] after:border-2 data-[disabled]:bg-bg-disabled data-[readonly]:bg-bg-disabled",
-        underline: "rounded-none shadow-[inset_0_-1px_0_0_var(--color-stroke-neutral-weak)] after:border-b-2",
+        outline: "overflow-hidden shadow-[inset_0_0_0_1px_var(--color-stroke-neutral-weak)] after:border-2 data-[disabled]:bg-bg-disabled data-[readonly]:bg-bg-disabled",
+        underline: "overflow-x-visible overflow-y-clip rounded-none shadow-[inset_0_-1px_0_0_var(--color-stroke-neutral-weak)] after:border-b-2",
       },
       size: {
         large: "",
@@ -116,6 +120,12 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   suffixIcon?: React.ReactNode;
   /** 지우기 버튼 — 값이 있고 막히지 않았을 때만 보인다. 검색칸 · 선택 사항인 칸에 */
   clearable?: boolean;
+  /** 부호 단추 — 음수가 정상인 금액 칸(잔액 · 예수금)에만. 앞 붙이개 자리에 +/− 를 두고 칸에는 숫자(절댓값)만 받는다 */
+  signToggle?: boolean;
+  /** 부호 단추가 켜졌는지(음수) — 제어형. 저장할 때 0 은 부호 없이 0 으로 */
+  negative?: boolean;
+  /** 부호가 바뀔 때 — 단추를 누르거나 칸에 '-' · '−' · '+' 를 치거나 붙여 넣었을 때 */
+  onNegativeChange?: (next: boolean) => void;
   /** 상자(div)의 className — className 은 입력(<input>)에 간다 */
   rootClassName?: string;
 }
@@ -130,6 +140,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       suffix,
       suffixIcon,
       clearable = false,
+      signToggle = false,
+      negative = false,
+      onNegativeChange,
       rootClassName,
       className,
       type = "text",
@@ -149,6 +162,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const readOnly = !!control.readOnly;
     const invalid = control["aria-invalid"] === true || control["aria-invalid"] === "true";
     const showClear = clearable && text.hasValue && !disabled && !readOnly;
+    const signColor = disabled ? "text-fg-disabled" : "text-fg-neutral";
     const affixColor = disabled ? "text-fg-disabled" : "text-fg-neutral-subtle";
     const iconColor = disabled ? "text-fg-disabled" : "text-fg-neutral-muted";
     const valueColor = disabled
@@ -163,6 +177,20 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       if (disabled || target.closest("input, button, a")) return;
       e.preventDefault();
       inputRef.current?.focus();
+    };
+
+    // 칸에 친 · 붙여 넣은 부호는 단추로 옮기고 칸에는 숫자만 남긴다 — 캐럿은 지운 부호만큼 당긴다
+    const onValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const el = e.currentTarget;
+      if (signToggle && /[-−+]/.test(el.value)) {
+        const caret = el.selectionStart ?? el.value.length;
+        const before = el.value.slice(0, caret).replace(/[-−+]/g, "").length;
+        const next = /[-−]/.test(el.value);
+        el.value = el.value.replace(/[-−+]/g, "");
+        el.setSelectionRange(before, before);
+        if (next !== negative) onNegativeChange?.(next);
+      }
+      text.onChange(e);
     };
 
     const clear = () => {
@@ -183,6 +211,34 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         className={cn(textInputVariants({ variant, size }), rootClassName)}
         onMouseDown={onRootMouseDown}
       >
+        {signToggle && (
+          <button
+            type="button"
+            aria-label="음수"
+            aria-pressed={negative}
+            disabled={disabled || readOnly}
+            data-slot="text-input-sign"
+            // 누를 때 초점을 가져가지 않는다 — 초점은 칸에 남고 화면 키보드가 내려가지 않는다(키보드 Tab 으로는 온다)
+            onPointerDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onNegativeChange?.(!negative)}
+            className={cn(
+              // 두 글자를 grid 한 칸에 겹쳐 두고 지금 부호만 보인다 — 폭은 넓은 글자 폭으로 고정, 바꿔도 숫자가 밀리지 않는다
+              "relative grid shrink-0 cursor-pointer border-0 bg-transparent p-0 [font:inherit]",
+              "disabled:cursor-default data-[field-disabled]:cursor-not-allowed",
+              // 누르는 영역 44 — 보이는 글 둘레로(상자 밖은 상자가 자른다)
+              "before:absolute before:left-1/2 before:top-1/2 before:size-[44px] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']",
+              // 포커스 링 — 키보드로 옮길 때만, 보이는 글 상자 둘레에(Button 과 같다)
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus-ring",
+              AFFIX_EDGE,
+              signColor,
+            )}
+            data-field-disabled={disabled || undefined}
+          >
+            <span aria-hidden className={cn("col-start-1 row-start-1", negative && "invisible")}>+</span>
+            <span aria-hidden className={cn("col-start-1 row-start-1", !negative && "invisible")}>−</span>
+          </button>
+        )}
         {prefixIcon != null && (
           <span data-slot="text-input-prefix-icon" aria-hidden className={cn("flex shrink-0 [&>svg]:size-[var(--text-input-icon)]", AFFIX_EDGE, iconColor)}>
             {prefixIcon}
@@ -208,7 +264,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {...props}
           {...control}
           aria-describedby={[prefixId, suffixId, control["aria-describedby"]].filter(Boolean).join(" ") || undefined}
-          onChange={text.onChange}
+          onChange={onValueChange}
           onCompositionEnd={text.onCompositionEnd}
         />
         {suffix != null && (

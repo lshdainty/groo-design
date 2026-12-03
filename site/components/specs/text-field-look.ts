@@ -91,6 +91,7 @@ function inputLook(brand: Brand): TfInputLook {
       affix: tok(base['prefixText.foreground'], brand, 'input prefixText.foreground'),
       icon: tok(base['prefixIcon.color'], brand, 'input prefixIcon.color'),
       clear: tok(base['clearButton.color'], brand, 'input clearButton.color'),
+      sign: tok(base['signToggle.foreground'], brand, 'input signToggle.foreground'),
       caret: tok(base['value.caretColor'], brand, 'input value.caretColor'),
       disabled: tok(disabled['value.foreground'], brand, 'input disabled value.foreground'),
       underlineReadonly: tok(ulReadonly['value.foreground'], brand, 'input underline readonly value.foreground'),

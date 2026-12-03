@@ -334,6 +334,17 @@ const NumberGuide: Fig = ({ caption }) => (
   </Panel>
 );
 
+const SignGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <div className="flex w-full max-w-[360px] flex-col gap-2">
+      <Surface>
+        <F label="외화 예수금" sign="−" value="1,234.56" suffix="달러" />
+      </Surface>
+      <Cap strong="부호는 앞 단추가 말합니다">칸에는 숫자만 둡니다 — 누르면 + · − 가 바뀝니다</Cap>
+    </div>
+  </Panel>
+);
+
 const FormatGuide: Fig = ({ caption }) => {
   const lk = look();
   return (
@@ -434,6 +445,7 @@ export const inputFigures: Record<string, Fig> = {
   clear: Clear,
   'underline-guide': UnderlineGuide,
   'number-guide': NumberGuide,
+  'sign-guide': SignGuide,
   'format-guide': FormatGuide,
   'ex-basic': ExBasic,
   'ex-affix': ExAffix,

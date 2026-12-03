@@ -63,6 +63,8 @@ export type TfInputViewProps = {
   prefixIcon?: TfIcon;
   suffixIcon?: TfIcon;
   clearable?: boolean;
+  // 부호 단추(음수를 받는 금액)의 지금 부호 — 멈춘 그림 전용. 두 글자를 겹쳐 두고 하나만 보여 폭이 바뀌지 않는다
+  sign?: '+' | '−';
   // 실제 입력칸 — 금액이면 쓰는 동안 쉼표를 넣고 숫자 키보드
   format?: 'amount';
   inputMode?: 'text' | 'numeric' | 'decimal' | 'tel' | 'search' | 'email';
@@ -102,6 +104,7 @@ export function TfInputView({
   prefixIcon,
   suffixIcon,
   clearable = false,
+  sign,
   format,
   inputMode,
   maxGraphemes,
@@ -149,6 +152,7 @@ export function TfInputView({
     '--ptf-affix': disabled ? cv(c.disabled, mode) : cv(c.affix, mode),
     '--ptf-icon-c': disabled ? cv(c.disabled, mode) : cv(c.icon, mode),
     '--ptf-clear-c': cv(c.clear, mode),
+    '--ptf-sign-c': disabled ? cv(c.disabled, mode) : cv(c.sign, mode),
     '--ptf-caret-c': cv(c.caret, mode),
     '--ptf-hit': `${look.clearHit}px`,
     ...(hitMark ? { '--ptf-hit-fill': hitMark.fill, '--ptf-hit-line': `1px dashed ${hitMark.line}` } : {}),
@@ -186,6 +190,12 @@ export function TfInputView({
         inputRef.current?.focus();
       }}
     >
+      {sign && (
+        <span className="ptf-affix ptf-sign" aria-hidden>
+          <span data-off={sign !== '+' || undefined}>+</span>
+          <span data-off={sign !== '−' || undefined}>−</span>
+        </span>
+      )}
       {PI && (
         <span className="ptf-affix ptf-icon" aria-hidden>
           <PI strokeWidth={2} />

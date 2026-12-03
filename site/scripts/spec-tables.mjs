@@ -352,6 +352,18 @@ export const PROP_LABEL_BY_COMPONENT = {
   BottomSheet: { 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
   SidePanel: { 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
   // 본문 위 여백도 둘 — 머리가 없을 때(paddingTop) · 머리 바로 아래일 때(paddingTopBelowHeader)
+  // 부호 단추(음수를 받는 금액) — 부위 이름까지 한국어로
+  Input: {
+    'signToggle.typography': '부호 단추 글자',
+    'signToggle.foreground': '부호 단추 글자색',
+    'signToggle.fontWeight': '부호 단추 굵기',
+    'signToggle.width': '부호 단추 너비',
+    'signToggle.cursor': '부호 단추 커서',
+    'signToggle.touchTarget': '부호 단추 누르는 영역',
+    'signToggleFocusRing.width': '부호 단추 포커스 링 두께',
+    'signToggleFocusRing.offset': '부호 단추 포커스 링 간격',
+    'signToggleFocusRing.color': '부호 단추 포커스 링 색',
+  },
   Dialog: { 'body.paddingTopBelowHeader': '위 여백(머리 바로 아래)', 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
   Popover: { 'body.paddingTopBelowHeader': '위 여백(머리 바로 아래)', 'body.paddingBottomAboveFooter': '아래 여백(바닥 바로 위)' },
   // 나무 줄을 누르면 하는 일(고른다 · 고르며 편다 · 고르며 접는다) — 다른 부품의 누름 피드백(누름)과 다르다

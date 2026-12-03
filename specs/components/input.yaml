@@ -11,6 +11,7 @@
 #
 # 지우기 버튼은 보이는 원 22 · 18(lucide circle-x)에 누르는 영역 44 입니다(기초 Inclusive Design). Tab 순서에는 넣지 않습니다.
 # 상자를 누르면(붙이개 · 여백 포함) 입력으로 포커스가 갑니다.
+# 부호 단추(signToggle)는 음수가 정상인 금액 칸에만 앞 붙이개 자리에 둡니다 — 숫자 · 소수 키패드에 '-' 키가 없는 기기가 있습니다.
 
 name: Input
 
@@ -23,6 +24,8 @@ slots:
   suffixText: 뒤 글자 — 단위(원 · % · 일 · 회 · cm)
   suffixIcon: 뒤 아이콘
   clearButton: 지우기 버튼 — 값이 있고 막히지 않았을 때만. 검색칸 · 선택 사항인 칸에 둔다. 누르는 영역 44
+  signToggle: 부호 단추 — 음수가 정상인 금액 칸에만, 앞 붙이개 자리. 글은 지금 부호 + · −(U+2212), 기본 +. 이름 "음수" 로 고정하고 켜지면 음수(aria-pressed). 누르는 영역 44
+  signToggleFocusRing: 부호 단추의 키보드 포커스 링 — 보이는 글 상자 둘레(44 영역 둘레가 아니다). 키보드로 옮길 때만
 
 variants:
   variant:
@@ -76,6 +79,16 @@ rules:
         color: { value: $color-fg-neutral-subtle, note: "lucide circle-x. 이름 \"지우기\" — 누르면 값을 비우고 입력에 포커스를 둔다" }
         radius: $radius-full
         touchTarget: { value: 44 × 44, note: "보이는 원(22 · 18)과 따로 둘레로 넓힌다 — 상자 밖은 상자가 자른다(medium 40 은 44 × 40). 기초 Inclusive Design" }
+      signToggle:
+        foreground: { value: $color-fg-neutral, note: "값 글자색과 같다 — 부호도 값의 일부다. 호버 · 누름 바탕 상자를 그리지 않고, 켬 · 끔은 단추 글(+ · −)로만 보인다" }
+        fontWeight: 400
+        width: { value: + · − 중 넓은 글자 폭, note: "부호를 바꿔도 숫자가 밀리지 않게 고정한다 — px 값을 따로 두지 않는다. 웹은 두 글자를 grid 한 칸에 겹쳐 두고 지금 부호만 보이게(visibility), 앱은 두 글자 중 넓은 폭을 재어 둔다" }
+        cursor: pointer
+        touchTarget: { value: 44 × 44, note: "touch-min — 보이는 글 둘레로 넓힌다. 상자 밖은 상자가 자른다(medium 40 은 44 × 40). 누를 때 초점을 가져가지 않는다" }
+      signToggleFocusRing:
+        width: { value: 2px, note: "Button 의 포커스 링과 같다 — 키보드로 옮길 때만 그린다" }
+        offset: { value: 2px, note: "칸 상자의 좌우 여백 안에 들어 상자 가장자리에 잘리지 않는다. 좌우 여백이 0 인 밑줄형에서 칸 왼쪽 밖으로 나가는 4 는 그 칸을 둔 스크롤 칸의 가장자리 규칙(기초 Layout › 터치 영역)이 맡는다" }
+        color: $color-stroke-focus-ring
     focused:
       root:
         borderColor: { value: $color-stroke-neutral-contrast, note: "읽기 전용이면 바뀌지 않는다 — 읽기 전용은 포커스 표시가 없다(까닭 · 2.4.7 은 input.md)" }
@@ -97,6 +110,9 @@ rules:
         foreground: $color-fg-disabled
       suffixIcon:
         color: $color-fg-disabled
+      signToggle:
+        foreground: $color-fg-disabled
+        cursor: not-allowed
 
   # ── 모양 ──────────────────────────────────────────────
   - when: { variant: outline }
@@ -145,6 +161,7 @@ rules:
       suffixText: { typography: $text-t5 }
       suffixIcon: { size: 20px }
       clearButton: { size: 22px }
+      signToggle: { typography: $text-t5 }
   - when: { variant: outline, size: medium }
     enabled:
       root: { minHeight: 40px, radius: $radius-r2, paddingX: $spacing-x3_5, gap: $spacing-x2 }
@@ -155,6 +172,7 @@ rules:
       suffixText: { typography: $text-t4 }
       suffixIcon: { size: 16px }
       clearButton: { size: 18px }
+      signToggle: { typography: $text-t4 }
   - when: { variant: underline, size: large }
     enabled:
       root: { minHeight: 40px, paddingY: $spacing-x2, gap: $spacing-x2_5 }
@@ -165,6 +183,7 @@ rules:
       suffixText: { typography: $text-t6 }
       suffixIcon: { size: 24px }
       clearButton: { size: 22px }
+      signToggle: { typography: $text-t6 }
   - when: { variant: underline, size: medium }
     enabled:
       root: { minHeight: 34px, paddingY: $spacing-x1_5, gap: $spacing-x2 }
@@ -175,6 +194,7 @@ rules:
       suffixText: { typography: $text-t5 }
       suffixIcon: { size: 20px }
       clearButton: { size: 18px }
+      signToggle: { typography: $text-t5 }
 
   # ── 반응형 ────────────────────────────────────────────
   - when: { size: responsive }
