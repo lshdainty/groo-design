@@ -21,6 +21,7 @@ import { setNativeValue, useFieldControl, useTextControl } from "@/components/ui
  * 크기: large 52(밑줄 40) · medium 40(밑줄 34) · responsive(웹 기본 — 1280 미만 large · 이상 medium). 앱은 늘 large.
  * 지우기 버튼(clearable)은 값이 있고 막히지 않았을 때만 — 누르면 값을 비우고 입력에 포커스를 둔다. 누르는 영역은 보이는 원(22 · 18)
  * 둘레로 44(::before — 상자가 overflow-hidden 이라 상자 밖은 잘린다, medium 40 은 44 × 40).
+ * type="search" 의 브라우저 기본 지우기 · 꾸밈은 숨긴다 — 지우기는 지우기 버튼 하나뿐이다(type="search" 는 폰 키보드의 "검색" 키 때문에 둔다).
  * 밑줄형만 상자가 위아래만 자른다(overflow-x: visible · overflow-y: clip) — 좌우 여백이 0 이라 부호 단추의 포커스 링이 왼쪽 밖으로 4 나가야 하기 때문이다.
  * 위아래 여백(8 · 6)이 링 4 보다 커 위아래로는 잘리지 않는다. 그래서 밑줄형 지우기의 누르는 영역은 좌우로 상자 밖까지 나갈 수 있다.
  * 캐럿은 글자색(caret-fg-neutral), 고른 글은 기기 기본 하이라이트 — ::selection 을 두지 않는다.
@@ -259,6 +260,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             "first:pl-[var(--text-input-px)] last:pr-[var(--text-input-px)] disabled:cursor-not-allowed",
             // 브라우저 자동 완성의 바탕색을 지운다 — 글자색은 칸 그대로
             "[&:-webkit-autofill]:bg-clip-text [&:-webkit-autofill]:[-webkit-text-fill-color:var(--color-fg-neutral)] [&:-webkit-autofill]:[transition:background-color_9999s_9999s]",
+            // type="search" 의 브라우저 기본 지우기 · 꾸밈을 숨긴다 — 지우기는 지우기 버튼 하나뿐이다
+            "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none",
             valueColor,
             className,
           )}
