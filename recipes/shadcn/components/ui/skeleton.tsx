@@ -20,7 +20,8 @@ import { ProgressCircle } from "@/components/ui/progress-circle";
  *                     달력 칸 · 차트 그림 · 배지 등)는 "t1-static" ~ "t14-static" 으로 px 줄 높이를 쓴다
  *   LoadingRegion     기다리는 영역 — 데이터 자리 하나(쿼리 하나). 아래 "기다리는 영역"
  *   LoadingAnnouncer  화면의 상태 글 하나 — 앱 맨 위에 한 번 둔다. LoadingRegion 들이 여기에 알리고 같은 글은 한 번만 읽힌다
- *   useWaitPhase      pending 이 이어진 시간 → "quiet"(0 ~ 1초) · "waiting"(1초 ~) · "slow"(5초 ~). 영역을 직접 짤 때 쓴다
+ *   useWaitPhase      pending 이 이어진 시간 → "quiet"(0 ~ 1초) · "waiting"(1초 ~) · "slow"(5초 ~). 영역을 직접 짤 때 · 늦게 붙는
+ *                     영역에 밖에서 센 시간을 넘길 때(LoadingRegion 의 phase) 쓴다
  *   LOADING_TIMING    { showAfter 1000 · slowAfter 5000 · timeout 10000 · retryDelays [1000, 2000] } — 요청 설정에도 쓴다
  *
  * 면 — bg-neutral-weak. 흰 면(bg-layer-default · bg-layer-floating) 위에만 둔다 — 페이지 바탕(bg-layer-basement)과 같은 색이라
@@ -38,6 +39,8 @@ import { ProgressCircle } from "@/components/ui/progress-circle";
  *   fallback  기다리는 동안의 모습 — 스켈레톤(틀은 그리고 데이터 자리만), 또는 "circle"(영역 가운데 Progress Circle 40)
  *   failure   실패 때 — Result Section failure + "다시 시도"
  *   children  내용
+ *   phase     기다린 시간을 밖에서 센 값(useWaitPhase) — 주지 않으면 영역이 pending 이 된 때부터 스스로 센다. 기다림의 처음부터 붙어 있지
+ *             않은 영역에 준다(서버 검색 — 이전 결과를 1초 둔 뒤에 영역이 붙는다). 그래야 붙자마자 그 시각의 모습이다
  *   시간표 — 0 ~ 1초는 fallback 을 보이지 않게 그려(visibility) 높이만 지킨다 — 1초 안에 오면 아무것도 깜빡이지 않는다.
  *   1초부터 fallback, 5초부터 오래 걸림 글 "평소보다 오래 걸리고 있어요." 한 줄(t4 · 400 · fg-neutral-muted · 단어 단위 줄바꿈) —
  *   스켈레톤이면 첫 스켈레톤 위에 왼쪽 맞춤으로 16 띄워, 원이면 원 아래에 가운데 맞춤으로 16 띄워 둔다. 스켈레톤 · 원은 그대로다.
@@ -268,12 +271,19 @@ export interface LoadingRegionProps extends Omit<React.HTMLAttributes<HTMLDivEle
   failure?: React.ReactNode;
   /** 내용 */
   children?: React.ReactNode;
+  /**
+   * 기다린 시간을 밖에서 센 값(useWaitPhase) — 영역이 기다림의 처음부터 붙어 있지 않을 때(서버 검색은 이전 결과를 1초 둔 뒤에 영역을
+   * 그린다). 주지 않으면 영역이 pending 이 된 때부터 스스로 센다
+   */
+  phase?: WaitPhase;
 }
 
 const LoadingRegion = React.forwardRef<HTMLDivElement, LoadingRegionProps>(
-  ({ pending, failed = false, fallback, failure, className, children, ...props }, ref) => {
+  ({ pending, failed = false, fallback, failure, phase: phaseProp, className, children, ...props }, ref) => {
     const waiting = pending && !failed;
-    const phase = useWaitPhase(waiting);
+    // 밖에서 센 시간이 있으면 그것 — 영역이 늦게 붙어도 0 부터 다시 세지 않는다
+    const ownPhase = useWaitPhase(waiting);
+    const phase = waiting ? (phaseProp ?? ownPhase) : "quiet";
     const id = React.useId();
     const announcer = React.useContext(LoadingAnnouncerContext);
     const circle = fallback === "circle";

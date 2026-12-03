@@ -7,7 +7,7 @@ import { listHeaderVariants } from "@/components/ui/list";
 import { Popover, PopoverAnchor, PopoverContent, type PopoverContentProps } from "@/components/ui/popover";
 import { radiomarkDotVariants, radiomarkVariants } from "@/components/ui/radio-group";
 import { ResultSection } from "@/components/ui/result-section";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, Skeleton, type WaitPhase } from "@/components/ui/skeleton";
 import { imageFrameRadius } from "@/components/ui/image-frame";
 
 /*
@@ -38,7 +38,9 @@ import { imageFrameRadius } from "@/components/ui/image-frame";
  *                           오른쪽 라디오(24)는 스스로 그린다(보는 표시 — 보조 기술에 숨긴다). selectionMark false 면 그리지 않는다 — 줄은 최소 48 그대로
  *   SearchableListEmpty     0건 — Result Section medium "'{검색어}'에 대한 검색 결과가 없어요"(제목은 검색어로 만든다 · role="status" 로 알린다) · description
  *   SearchableListError     실패 — Result Section failure "검색 결과를 불러오지 못했어요" + "다시 시도"(onRetry) · 0건과 따로
- *   SearchableListSkeleton  불러오는 줄 — rows(기본 5) · prefix "logo" · "cardArt" · "avatar" · "none"(기본). 줄 높이 그대로
+ *   SearchableListSkeleton  불러오는 줄 — rows(기본 5) · prefix "logo" · "cardArt" · "avatar" · "none"(기본). 줄 높이 그대로.
+ *                           phase(서버 검색 — 요청을 보낸 때부터 센 useWaitPhase)를 주면 기다리는 영역(LoadingRegion)으로 감싸 그 시계로
+ *                           그린다 — 0 ~ 1초 보이지 않게 · 1초 줄 · 5초 오래 걸림 글(줄과 같은 좌우 24)
  *   focusSearchableList     시트 · 팝오버의 onOpenAutoFocus 에 건다 — 첫 초점을 표면 대신 검색칸에, 지금 값을 가운데로(열린 뒤 다시 옮기지 않는다)
  *   matchesSearch           거르는 규칙 — 검색어와 이름 · 별칭을 NFC 로 맞추고 대소문자 · 공백을 무시해, 하나에 들어 있으면 true. 들고 있는 목록 ·
  *                           서버 검색이 같은 규칙이다. 초성 검색은 아직 정하지 않았다
@@ -61,6 +63,10 @@ import { imageFrameRadius } from "@/components/ui/image-frame";
  *   이 자리만 강조가 비지 않는다 — 열면 첫 줄을 짚고 칠 때마다 첫 줄로 돌아가, Enter 는 늘 짚은 줄(기본 첫 줄)을 실행한다. 마우스로 짚었다가
  *   포인터가 목록을 떠나면 지우지 않고 키보드로 짚었던 줄(없으면 첫 줄)로 돌아간다. 줄은 라디오 없음(selectionMark false) · 분류 머리 없음.
  * 서버 검색은 마지막 입력 뒤 300ms 에 한 번 — 글자마다 보내지 않는다. 들고 있는 목록은 onQueryChange 로 바로 거른다.
+ *   받는 중 = 치는 300ms(아직 보내지 않았다) 또는 질의 중 — 그동안 0건 안내 · 실패를 띄우지 않는다(1초까지 빈 자리(높이만) 또는 이전 결과).
+ *   한글 조합 중은 받는 중으로 세지 않는다 — 조합 중에 글자가 바뀌면 입력으로 세어 300ms 를 다시 센다.
+ *   받는 동안은 이전 결과를 남기고(강조만 지운다) 1초가 넘으면 줄 스켈레톤으로 바꾼다. 시계는 요청을 보낸 때부터 하나다(치는 동안은 늘 "quiet") —
+ *   쓰는 쪽이 useWaitPhase(질의 중)로 세어 SearchableListSkeleton 의 phase 로 넘긴다(이전 결과를 1초 둔 뒤 붙어도 바로 줄 · 5초 글 · 10초 실패가 같은 시계).
  * 결과 개수는 알리지 않는다 — 0건 · 실패만 Result Section 의 role="status" 가 한 번 알린다.
  */
 
@@ -730,31 +736,41 @@ export interface SearchableListSkeletonProps extends React.HTMLAttributes<HTMLDi
   rows?: number;
   /** 앞 자리 — "logo"(Logo Tile 40 · 모서리 12) · "cardArt"(카드 그림 56 · 그 폭의 모서리) · "avatar"(42 원) · "none"(기본) */
   prefix?: SearchableListSkeletonPrefix;
+  /**
+   * 받는 중인 시간을 밖에서 센 값(서버 검색 — 요청을 보낸 때부터 센 useWaitPhase). 주면 기다리는 영역으로 감싸 그 시계로 그린다 — 이전 결과를
+   * 1초 둔 뒤 붙어도 바로 줄 · 5초 오래 걸림 글. 주지 않으면 줄만 그린다(감싸는 LoadingRegion 이 붙은 때부터 센다)
+   */
+  phase?: WaitPhase;
 }
 
 // 카드 그림 56 — 카드 비율 1.586, 모서리는 그 폭의 Image Frame 모서리
 const CARD_ART_RADIUS = imageFrameRadius(56);
 
 // 줄 높이 그대로 — 위아래 12 · 좌우 24, 제목 t5(22) 40% + 설명 t3(18) 60%. 보조 기술에는 숨긴다
-const SearchableListSkeleton = React.forwardRef<HTMLDivElement, SearchableListSkeletonProps>(({ rows = 5, prefix = "none", className, ...props }, ref) => (
-  <div ref={ref} aria-hidden="true" data-slot="searchable-list-skeleton" className={cn("flex flex-col", className)} {...props}>
-    {Array.from({ length: rows }, (_, i) => (
-      <div key={i} data-slot="searchable-list-skeleton-row" className="flex w-full items-center px-global-gutter py-x3">
-        {prefix !== "none" && (
-          <span className="flex shrink-0 items-center pr-x3">
-            {prefix === "logo" && <Skeleton radius="12" className="size-[40px]" />}
-            {prefix === "cardArt" && <Skeleton radius={CARD_ART_RADIUS} className="aspect-[1.586] w-[56px]" />}
-            {prefix === "avatar" && <Skeleton radius="full" className="size-[42px]" />}
+const SearchableListSkeleton = React.forwardRef<HTMLDivElement, SearchableListSkeletonProps>(({ rows = 5, prefix = "none", phase, className, ...props }, ref) => {
+  const lines = (
+    <div ref={ref} aria-hidden="true" data-slot="searchable-list-skeleton" className={cn("flex flex-col", className)} {...props}>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} data-slot="searchable-list-skeleton-row" className="flex w-full items-center px-global-gutter py-x3">
+          {prefix !== "none" && (
+            <span className="flex shrink-0 items-center pr-x3">
+              {prefix === "logo" && <Skeleton radius="12" className="size-[40px]" />}
+              {prefix === "cardArt" && <Skeleton radius={CARD_ART_RADIUS} className="aspect-[1.586] w-[56px]" />}
+              {prefix === "avatar" && <Skeleton radius="full" className="size-[42px]" />}
+            </span>
+          )}
+          <span className="flex min-w-0 flex-1 flex-col gap-x0_5">
+            <Skeleton text="t5" className="w-[40%]" />
+            <Skeleton text="t3" className="w-[60%]" />
           </span>
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-x0_5">
-          <Skeleton text="t5" className="w-[40%]" />
-          <Skeleton text="t3" className="w-[60%]" />
-        </span>
-      </div>
-    ))}
-  </div>
-));
+        </div>
+      ))}
+    </div>
+  );
+  if (phase === undefined) return lines;
+  // 밖에서 센 시계로 — 오래 걸림 글(영역의 바로 아래 p)은 첫 줄 위에 줄과 같은 좌우 24 로(skeleton.md — 첫 스켈레톤 위 왼쪽 맞춤)
+  return <LoadingRegion pending phase={phase} fallback={lines} className="[&>p]:px-global-gutter" />;
+});
 SearchableListSkeleton.displayName = "SearchableListSkeleton";
 
 export {
