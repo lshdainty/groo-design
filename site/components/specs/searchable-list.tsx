@@ -13,10 +13,11 @@ import { DimV, EDGE, GuideV, MODES, ModeLabel, PINK, SCREEN_W, SL, bankPrefix, p
 import { B } from './display-screens';
 import { Card } from './image-screens';
 import { institutions, logoFace, logoTileLook } from './image-look';
-import { PopoverPanel, SheetOverlay, SheetPanel } from './input-button-pickers';
+import { SheetOverlay, SheetPanel } from './input-button-pickers';
 import { PHONE_SAFE, Phone, Verdict, rc, type Mode } from './kit';
 import { Arrow, Cap, CodePreview, Legend, pinAt } from './nav-screens';
 import { overlayLook } from './overlay-look';
+import { PopoverSurface } from './overlay-view';
 import { overlayKit } from './overlay-screens';
 import { selectLook } from './select-look';
 import { InputButtonView } from './select-view';
@@ -109,10 +110,15 @@ function SheetBox({ title, children, mode = 'auto', w = SCREEN_W }: { title: str
 function WhiteBox({ children, mode = 'auto', w = SCREEN_W, pad = SL().option.padY }: { children: ReactNode; mode?: Mode; w?: number; pad?: number }) {
   return <div style={{ width: w, borderRadius: SL().highlight.radius + 6, background: rc('bg-layer-default', mode), paddingTop: pad, paddingBottom: pad }}>{children}</div>;
 }
-// 폰 위 검색 시트 — 계좌 추가 화면 위
+// 폰 위 검색 시트 — 계좌 추가 화면 위. 처음부터 화면 높이의 90% 로 고정(bottom-sheet.yaml 축 fixedHeight) — 결과가 적으면 아래가 빈다
 function SheetPhone({ mode = 'auto', scale = 0.62, h = 720, title = '은행 선택', children, under }: { mode?: Mode; scale?: number; h?: number; title?: string; children: ReactNode; under?: ReactNode }) {
+  const sheet = (
+    <SheetPanel ov={ov()} mode={mode} title={title} bodyPad={false} safe={PHONE_SAFE} fixedHeight>
+      {children}
+    </SheetPanel>
+  );
   return (
-    <Phone title="계좌 추가" mode={mode} scale={scale} h={h} screenW={SCREEN_W} overlay={<SheetOverlay ov={ov()} mode={mode}><SheetPanel ov={ov()} mode={mode} title={title} bodyPad={false} safe={PHONE_SAFE}>{children}</SheetPanel></SheetOverlay>}>
+    <Phone title="계좌 추가" mode={mode} scale={scale} h={h} screenW={SCREEN_W} overlay={<SheetOverlay ov={ov()} mode={mode}>{sheet}</SheetOverlay>}>
       {under ?? <span />}
     </Phone>
   );
@@ -139,10 +145,10 @@ const Hero: Fig = ({ caption }) => (
                   <InputButtonView look={selectLook('desk')} mode={mode} size="medium" state="pressed" placeholder="카드 선택" suffixIcon="chevron-down" />
                 </TfFieldView>
                 <div style={{ marginTop: 8 }}>
-                  {/* 줄 다섯까지 — 나머지는 목록 안에서 스크롤한다 */}
-                  <PopoverPanel ov={ov()} mode={mode} width={360} bodyPad={false}>
-                    <Cards mode={mode} size="medium" value="c1" groups={cardGroups(mode).map((g) => ({ ...g, items: g.items.slice(0, 5) }))} />
-                  </PopoverPanel>
+                  {/* 처음부터 Popover 최대 높이로 고정 — 넘친 줄은 목록 안에서 스크롤한다 */}
+                  <PopoverSurface look={ov().popover} mode={mode} width={360} bodyPad={false} scroll={{ scrolled: false }} style={{ height: ov().popover.maxHeight }}>
+                    <Cards mode={mode} size="medium" value="c1" groups={cardGroups(mode)} />
+                  </PopoverSurface>
                 </div>
               </div>
             </Col>

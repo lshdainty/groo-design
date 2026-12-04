@@ -84,7 +84,7 @@ rules:
         debounce: { value: 300ms, note: "서버 검색 — 마지막 입력 뒤 300ms 에 한 번 보냅니다(글자마다 보내지 않습니다). 들고 있는 목록을 거르면 바로" }
         filter: { value: "NFC · 대소문자 무시 · 공백 무시 · 포함", note: "검색어와 이름 · 별칭을 NFC 로 맞추고 소문자로 바꾸고 공백을 모두 지운 뒤, 이름이나 별칭 하나에 검색어가 들어 있으면 남깁니다(\"kx 은행\" → KX은행). 들고 있는 목록 · 서버 검색이 같은 규칙입니다" }
         pointerLeave: { value: 마우스 강조를 지운다, note: "마우스로 짚은 강조는 포인터가 목록을 떠나면 지웁니다 — 키보드(↓ · ↑)로 짚은 강조는 남습니다. Menu · Select · List 의 호버와 같습니다" }
-        maxHeight: { value: 놓인 자리, note: "시트는 시트 높이를 채우고, 팝오버는 Popover 최대 높이(600) 안에서 스크롤합니다. 강조한 줄은 늘 보이게 스크롤합니다" }
+        maxHeight: { value: 놓인 자리, note: "시트 · 팝오버는 표면을 가장 높은 높이로 고정하고(placement sheet) 결과가 남은 자리를 채워 스크롤합니다 — 결과가 적으면 아래가 빕니다. 화면 · 단계 안은 화면이 스크롤합니다. 강조한 줄은 늘 보이게 스크롤합니다" }
       groupHeader:
         variant: { value: mediumWeak, note: "List Header — 14 · 500 · fg-neutral-subtle · 좌우 24 · 위아래 8(list-header.yaml). 분류마다 하나, 걸러져 줄이 없는 분류는 머리도 숨깁니다" }
       option:
@@ -108,7 +108,8 @@ rules:
       radio:
         size: { value: 24px, note: "Radio 의 동그라미(Radiomark) large — 보는 표시라 보조 기술에 숨깁니다(고름은 aria-selected 가 알립니다)" }
       status:
-        size: { value: Result Section medium, note: "결과 자리 가운데 — 0건 \"'{검색어}'에 대한 검색 결과가 없어요\" · 실패 \"검색 결과를 불러오지 못했어요\" + 다시 시도. 바뀌면 role=\"status\" 로 한 번 알립니다" }
+        size: { value: Result Section medium, note: "결과 자리 위(검색칸 바로 아래)에 가로 가운데 — 0건 \"'{검색어}'에 대한 검색 결과가 없어요\" · 실패 \"검색 결과를 불러오지 못했어요\" + 다시 시도. 바뀌면 role=\"status\" 로 한 번 알립니다" }
+        align: { value: 위 · 가로 가운데, note: "Result Section 의 위아래 16 은 그대로 두고 결과 자리 위에 붙인다 — 높이를 고정한 시트 · 팝오버에서도 남은 자리의 세로 가운데로 내리지 않는다. 폰에서 키보드가 올라와도 보이고, 치는 손 바로 위에 뜬다" }
       skeleton:
         size: { value: 줄 다섯, note: "List 줄 높이 그대로 — 앞 자리(Logo Tile 12 · 카드 그림 Image Frame 의 모서리) + 제목 t5(22) 40% + 설명 t3(18) 60%. 1 · 5 · 10초 시간표(skeleton.md)" }
     highlighted:
@@ -133,6 +134,8 @@ rules:
   # ── 놓인 자리 ─────────────────────────────────────────
   - when: { placement: sheet }
     enabled:
+      root:
+        height: { value: 표면의 가장 높은 높이, note: "검색 시트는 화면 높이의 90%(bottom-sheet.yaml 축 fixedHeight), 팝오버는 Popover 최대 높이(600 과 남은 공간 중 작은 쪽 — popover.yaml)로 처음부터 고정합니다. 거르기 · 받는 중 · 0건 · 실패 동안 바꾸지 않습니다 — 결과 수가 바뀌어도 검색칸이 제자리입니다(위로 뜬 팝오버도). 결과가 적으면 아래가 빕니다. 앱은 PBottomSheet.show(fixedHeight: true)" }
       option:
         press: { value: 고르고 닫는다, note: "하나 고르기 — \"완료\" 를 두지 않습니다(Input Button 의 \"목록은 누르면 바로\"). 열면 검색칸에 초점 — 시트 · 팝오버의 첫 초점으로 받습니다(onOpenAutoFocus, 열린 뒤 다시 옮기지 않습니다). 지금 값이 보이게 스크롤합니다" }
   - when: { placement: inline }

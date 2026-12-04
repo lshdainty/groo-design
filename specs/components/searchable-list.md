@@ -86,13 +86,15 @@
 
 | 자리 | 고르면 | 근거 |
 |---|---|---|
-| 검색 시트 · 팝오버(`sheet` — 기본) | 고르고 닫힙니다 — "완료" 를 두지 않습니다. 열면 검색칸에 초점이 갑니다 — 시트 · 팝오버의 첫 초점으로 받습니다(`onOpenAutoFocus`, 열린 뒤 다시 옮기지 않습니다). 지금 값이 보이게 스크롤합니다 | [Input Button](input-button.md) 의 "긴 목록은 검색 시트" · "목록은 누르면 바로" |
+| 검색 시트 · 팝오버(`sheet` — 기본) | 고르고 닫힙니다 — "완료" 를 두지 않습니다. 열면 검색칸에 초점이 갑니다 — 시트 · 팝오버의 첫 초점으로 받습니다(`onOpenAutoFocus`, 열린 뒤 다시 옮기지 않습니다). 지금 값이 보이게 스크롤합니다. 높이는 처음부터 가장 높은 높이로 고정합니다(아래 "높이는 처음부터 가장 높게") | [Input Button](input-button.md) 의 "긴 목록은 검색 시트" · "목록은 누르면 바로" |
 | 화면 · 단계 안(`inline`) | 라디오만 바뀝니다 — 닫거나 넘기지 않고, 단계의 버튼("다음" · "저장")이 반영합니다 | [Select Box](select-box.md) 의 "반영은 버튼" |
 | 바깥 칸(`anchored`) | 그 줄의 동작을 하고 닫힙니다 — 값을 고르는 칸이 아니라 화면에 이미 있는 칸(머리 검색칸) 아래 동작 줄입니다. 초점은 칸에 그대로입니다 | 아래 "바깥 칸" |
 
 시트는 1280 미만, 팝오버는 1280 이상입니다(Input Button). 바깥 칸은 1280 이상 웹에만 씁니다 — 1280 미만 · 앱은 이 자리를 쓰지 않습니다. 여럿을 고르는 검색 목록은 이 컴포넌트가 아닙니다.
 
-**끝 흐림은 결과에만** — 시트 · 팝오버처럼 높이가 정해진 자리에서는 결과 목록만 스크롤하고 그 위 · 아래에 [Scroll Fog](scroll-fog.md) `overlayBody`(시트 본문과 같은 끝 흐림)를 겁니다. 검색칸과 검색칸 바로 아래 고정 줄(카드 상품의 "단종 카드 포함" 스위치)은 흐림 밖에 붙어 있습니다. 걸지 말지는 내용의 종류로 정합니다 — 긴 결과 목록이라 늘 겁니다(Bottom Sheet 의 "본문 끝 흐림"). 화면 · 단계 안(`inline`)처럼 높이가 정해지지 않은 자리는 화면이 스크롤하므로 걸지 않습니다. 웹 · 레시피는 결과를 `ScrollFog use="overlayBody"` 로 감싸고(담다 `PickResults`), 앱은 `PSearchableListResults(scrollFog: true)` 를 씁니다 — 거는 쪽은 부르는 자리입니다.
+**높이는 처음부터 가장 높게** — 검색 시트(종목 추가 · 카드 상품 고르기 · 은행 고르기 · 프리셋 모두 보기)는 처음부터 화면 높이의 90%([Bottom Sheet](bottom-sheet.md) 의 가장 높은 높이)로 열고, 팝오버는 [Popover](popover.md) 의 최대 높이(600 과 남은 공간 중 작은 쪽)로 엽니다. 거르기 · 받는 중 · 0건 · 실패 동안 높이를 바꾸지 않습니다. 내용만큼이면 한 글자 칠 때마다 결과 수가 바뀌어 표면이 줄고 늘며 검색칸이 오르내리기 때문입니다 — 아래가 붙은 시트도, 아래 공간이 모자라 위로 뜬 팝오버도 그렇고, 폰 웹에서는 짧게 열린 시트의 검색칸이 키보드에 가립니다. 열린 높이에서 줄지만 않게 두는 것으로는 모자랍니다 — 빈 검색어로 짧게 열린 시트(종목 추가)는 결과가 오면 늘어나 검색칸이 올라갑니다. 결과가 적으면 아래가 빕니다 — 스크롤만으로 찾기 어려운 긴 목록에 쓰는 묶음이라 그대로 둡니다. 0건 · 실패 안내도 남은 자리의 세로 가운데가 아니라 검색칸 바로 아래에 붙입니다(아래 "결과 없음 · 실패 · 불러오는 동안"). 웹 · 레시피는 `BottomSheetContent` · `PopoverContent` 에 `fixedHeight` 를 주고, 앱은 `PBottomSheet.show(fixedHeight: true)` 로 엽니다. 화면 · 단계 안(`inline`)과 바깥 칸(`anchored` — 머리 검색칸 아래 동작 줄)은 해당하지 않습니다.
+
+**끝 흐림은 결과에만** — 시트 · 팝오버처럼 높이가 고정된 자리에서는 결과 목록만 스크롤하고 그 위 · 아래에 [Scroll Fog](scroll-fog.md) `overlayBody`(시트 본문과 같은 끝 흐림)를 겁니다. 검색칸과 검색칸 바로 아래 고정 줄(카드 상품의 "단종 카드 포함" 스위치)은 흐림 밖에 붙어 있습니다. 걸지 말지는 내용의 종류로 정합니다 — 긴 결과 목록이라 늘 겁니다(Bottom Sheet 의 "본문 끝 흐림"). 화면 · 단계 안(`inline`)처럼 높이가 정해지지 않은 자리는 화면이 스크롤하므로 걸지 않습니다. 웹 · 레시피는 결과를 `ScrollFog use="overlayBody"` 로 감싸고(담다 `PickResults`), 앱은 `PSearchableListResults(scrollFog: true)` 를 씁니다 — 거는 쪽은 부르는 자리입니다.
 
 [그림: 시트 — 누르면 닫히고 칸에 들어감 · 단계 안 — 라디오가 바뀌고 "다음"](../../site/components/specs/searchable-list.tsx#placement)
 
@@ -161,7 +163,7 @@
 
 ### 결과 없음 · 실패 · 불러오는 동안
 
-결과가 없으면 목록 자리에 [Result Section](result-section.md) `medium` — "'{검색어}'에 대한 검색 결과가 없어요" — 을 두고 보조 기술에 한 번 알립니다(`role="status"`). 결과가 있을 때는 개수를 알리지 않습니다(`↓` 로 들어가면 알 수 있습니다). 못 불러왔으면 0건과 다르게 `failure` — "검색 결과를 불러오지 못했어요" + "다시 시도" 를 둡니다 — 실패를 "결과가 없어요" 로 보이지 않습니다. 처음 불러오는 동안은 줄 모양 [Skeleton](skeleton.md) 다섯을 둡니다(앞 자리 · 제목 · 설명, 줄 높이 그대로).
+결과가 없으면 목록 자리에 [Result Section](result-section.md) `medium` — "'{검색어}'에 대한 검색 결과가 없어요" — 을 두고 보조 기술에 한 번 알립니다(`role="status"`). 결과가 있을 때는 개수를 알리지 않습니다(`↓` 로 들어가면 알 수 있습니다). 못 불러왔으면 0건과 다르게 `failure` — "검색 결과를 불러오지 못했어요" + "다시 시도" 를 둡니다 — 실패를 "결과가 없어요" 로 보이지 않습니다. 처음 불러오는 동안은 줄 모양 [Skeleton](skeleton.md) 다섯을 둡니다(앞 자리 · 제목 · 설명, 줄 높이 그대로). 0건 · 실패 안내는 결과 자리 위, 검색칸 바로 아래에 붙입니다 — Result Section 의 위아래 16 은 그대로 두고, "놓인 자리의 가운데" 는 가로 가운데만 따릅니다. 높이를 고정한 시트 · 팝오버에서도 세로 가운데로 내리지 않습니다 — 폰에서 키보드가 올라와도 안내가 보이고, 치는 손 바로 위 눈이 있는 자리에 뜨기 때문입니다.
 
 [그림: 0건 · 실패 + 다시 시도 · 줄 스켈레톤](../../site/components/specs/searchable-list.tsx#status-guide)
 
@@ -193,7 +195,7 @@ placeholder 는 "{무엇} 검색"("은행 이름 검색" · "카드 이름 검�
 
 ## 코드
 
-레시피 `recipes/shadcn/components/ui/searchable-list.tsx` 를 씁니다. 아래 미리보기는 스펙 값으로 그린 모습입니다.
+레시피 `recipes/shadcn/components/ui/searchable-list.tsx` 를 씁니다. 검색 시트 · 팝오버의 표면(`BottomSheetContent` · `PopoverContent`)에는 `onOpenAutoFocus={focusSearchableList}` 와 `fixedHeight` 를 함께 줍니다(위 "높이는 처음부터 가장 높게"). 아래 미리보기는 스펙 값으로 그린 모습입니다.
 
 - `SearchableList` — 묶음입니다. `value` · `defaultValue` · `onValueChange(value)`(고르면 — 시트는 여기서 닫습니다) · `query` · `defaultQuery` · `onQueryChange(query)`(치는 대로) · `onSearch(query)`(서버 검색 — 마지막 입력 뒤 `searchDelay` 기본 300ms 에 한 번) · `placement`(`"sheet"` 기본 · `"inline"` · `"anchored"` — 바깥 칸, 열림은 묶음이 쥡니다) · `size`(`"responsive"` 기본 — 1280 미만 large · 이상 medium, 앱은 large) · `selectionMark`(기본 `true` — 줄 오른쪽 라디오. 누르면 바로 더하고 닫는 목록은 `false`, 그때는 `value` 를 주지 않습니다).
 - `SearchableListInput` — 검색칸(Input 밑줄형 · 앞 돋보기 · 지우기 — `variant="underline"` 을 스스로 겁니다). `placeholder` · `aria-label`(기본 "검색"). `role="combobox"` · `aria-controls` · `aria-activedescendant` · 화살표 · `Enter` · `Esc` 를 맡습니다(`useSearchableListField` 그대로). 스스로 초점을 옮기지 않습니다 — 시트 · 팝오버가 열릴 때 `focusSearchableList` 로 넘겨받습니다.
@@ -230,8 +232,8 @@ const groups = groupInstitutions(found) // 시중은행 · 인터넷은행 · �
 <Field label="은행">
   <BottomSheet open={open} onOpenChange={setOpen}>
     <InputButton placeholder="은행 선택" value={bank?.name} suffixIcon={<ChevronDown />} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} />
-    {/* 첫 초점은 시트 대신 검색칸 — 시트가 넘겨준다 */}
-    <BottomSheetContent title="은행 선택" onOpenAutoFocus={focusSearchableList}>
+    {/* 첫 초점은 시트 대신 검색칸 — 시트가 넘겨준다. 높이는 처음부터 90% 로 고정 — 거르는 동안 검색칸이 제자리 */}
+    <BottomSheetContent title="은행 선택" fixedHeight onOpenAutoFocus={focusSearchableList}>
       {/* 본문 좌우 여백을 뺀다 — 검색칸 · 줄이 제 24 를 가진다(bottom-sheet.md) */}
       <BottomSheetBody className="px-0">
         {/* 고르면 닫는다 — "완료" 없음 */}
@@ -319,7 +321,8 @@ import {
   SearchableList, SearchableListEmpty, SearchableListInput, SearchableListItem, SearchableListResults, focusSearchableList,
 } from "@/components/ui/searchable-list"
 
-<BottomSheetContent title="종목 추가" onOpenAutoFocus={focusSearchableList}>
+// 빈 검색어로 열어도 처음부터 90% — 결과가 와도 시트가 늘지 않는다
+<BottomSheetContent title="종목 추가" fixedHeight onOpenAutoFocus={focusSearchableList}>
   <BottomSheetBody className="px-0">
     {/* 지금 값이 없다 — value 를 주지 않고 라디오를 끈다. 누르면 더하고 닫는다 */}
     <SearchableList selectionMark={false} onValueChange={(code) => { addStock(byCode(code)); setOpen(false) }} query={query} onQueryChange={setQuery} onSearch={setSearch}>
@@ -370,7 +373,7 @@ import {
 
 | 인터랙션 | 동작 |
 |---|---|
-| 열기(시트 · 팝오버) | 검색칸에 초점이 갑니다(시트 · 팝오버의 `onOpenAutoFocus` 로 받습니다) · 지금 값이 보이게 스크롤합니다. 강조는 없습니다 |
+| 열기(시트 · 팝오버) | 가장 높은 높이로 엽니다(시트 화면 높이의 90% · 팝오버 최대 높이) — 거르기 · 받는 중 · 0건 · 실패 동안 그대로입니다. 검색칸에 초점이 갑니다(시트 · 팝오버의 `onOpenAutoFocus` 로 받습니다) · 지금 값이 보이게 스크롤합니다. 강조는 없습니다 |
 | 열기(바깥 칸) | 칸에 글자가 있으면 칸 아래 Popover 가 열립니다 — 초점은 칸에 그대로이고, 첫 줄이 짚여 있습니다. 칸이 비면 닫힙니다 |
 | 치기 | 들고 있는 목록은 바로 거르고, 서버 검색은 마지막 입력 뒤 300ms 에 한 번 보냅니다 — 강조를 지웁니다. 거르는 규칙은 둘이 같습니다(NFC · 대소문자 · 공백 무시) |
 | `↓` · `↑` | 강조를 옮깁니다(초점은 검색칸) |
@@ -404,8 +407,10 @@ import {
 - 결과는 List 줄로 둡니다 — 물건은 로고 타일 40, 카드는 카드 그림 56, 지금 값은 오른쪽 라디오.
 - 누르면 바로 더하고 닫는 목록(종목 추가)은 라디오를 끕니다(`selectionMark={false}`) — 줄 높이 48 · 좌우 24 는 그대로입니다.
 - 초점은 검색칸에 두고, 화살표는 강조만 옮기고, `Enter` 로 고릅니다.
+- 검색 시트 · 팝오버는 처음부터 가장 높은 높이로 열고(`fixedHeight`) 치는 동안 높이를 바꾸지 않습니다.
 - 서버 검색은 300ms 뒤 한 번 보냅니다.
 - 0건은 "'{검색어}'에 대한 검색 결과가 없어요" + 알림, 실패는 따로 + 다시 시도로 보입니다.
+- 0건 · 실패 안내는 검색칸 바로 아래(결과 자리 위)에 붙입니다.
 - 분류가 있으면 List Header 로 묶습니다.
 - 바깥 칸은 1280 이상 머리 검색칸 아래 동작 줄에만 두고, 첫 줄을 짚은 채 열어 `Enter` 가 늘 짚은 줄을 실행하게 합니다.
 
@@ -415,7 +420,9 @@ import {
 - 목록 위 검색칸을 상자형(52)으로.
 - 고른 줄을 브랜드 바탕으로 칠하기 · 단종을 흐리게.
 - 글자마다 서버 요청.
+- 검색 시트 · 팝오버를 내용만큼 두어 치는 대로 줄고 늘게 하기 — 검색칸이 오르내립니다.
 - 실패를 "검색 결과가 없어요" 로.
+- 높이를 고정한 시트 · 팝오버에서 0건 · 실패 안내를 남은 자리의 세로 가운데로 내리기 — 키보드에 가립니다.
 - 기관을 칩 묶음으로 고르기.
 - 시트에서 하나를 고르는데 "완료" 를 한 번 더 누르게 하기.
 - 누르면 바로 더하는 목록에 늘 빈 라디오를 두기 · 라디오를 빼며 줄 높이를 46 으로 줄이기 · 칸에 넣는 고르기(은행 · 카드 상품)에서 라디오를 빼기.

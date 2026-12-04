@@ -454,7 +454,8 @@ const SearchGuide: Fig = ({ caption }) => {
             title="휴가 신청"
             overlay={
               <SheetOverlay ov={ov()} mode="light">
-                <SheetPanel ov={ov()} mode="light" title="결재자" bodyPad={false} safe={PHONE_SAFE}>
+                {/* 검색 시트 — 처음부터 화면 높이의 90% 로 고정(searchable-list.md "높이는 처음부터 가장 높게") */}
+                <SheetPanel ov={ov()} mode="light" title="결재자" bodyPad={false} safe={PHONE_SAFE} fixedHeight>
                   <SearchableListView
                     look={sl}
                     mode="light"

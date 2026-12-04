@@ -438,7 +438,7 @@ const HeightGuide: Fig = ({ caption }) => (
   <Panel caption={caption}>
     <div className="flex w-full flex-col gap-4 lg:flex-row">
       <div className="flex min-w-0 flex-[2] flex-col">
-        <Verdict ok note={`시트는 내용만큼 — 화면 높이의 ${Math.round(sh().maxHeight * 100)}% 를 넘을 내용(카드 상세 · 종목 검색)은 페이지로 옮깁니다`}>
+        <Verdict ok note={`시트는 내용만큼 — 화면 높이의 ${Math.round(sh().maxHeight * 100)}% 를 넘을 내용(카드 상세)은 페이지로 옮깁니다`}>
           <div className="flex flex-wrap justify-center gap-4">
             <Shot strong="내용만큼">
               <LedgerPhone mode="auto" scale={0.42} overlay={<SheetOn mode="auto"><PeriodSheet mode="auto" /></SheetOn>} />

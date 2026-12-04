@@ -236,9 +236,10 @@ export function ExInstitutionDemo({ look, set, select, field, kit }: { look: Sea
           <InputButtonView look={select} id={ctl.id} describedBy={ctl.describedBy} ariaLabel={`은행, ${value ?? '은행 선택'}`} buttonRef={btnRef} value={value} placeholder="은행 선택" suffixIcon="chevron-down" haspopup="dialog" expanded={open} onClick={() => setOpen(true)} />
         )}
       </TfFieldView>
-      <IbSurface kit={kit} mode="auto" open={open} onClose={close} anchor={btnRef.current} title="은행 선택" popoverWidth={360} bodyPad={false} autoFocus="[data-search] input">
-        <span className="block" data-search>
-          <SearchableListView look={look} groups={set.groups} prefixes={set.prefixes} prefixKind="logo" value={value} onValueChange={(v) => (setValue(v), close())} placeholder={set.placeholder} ariaLabel={set.target} live onEscapeEmpty={close} maxHeight={360} />
+      {/* 검색 시트 · 팝오버 — 처음부터 가장 높은 높이(시트 90% · 팝오버 최대 높이)로 고정. 결과만 남은 높이를 채워 스크롤한다(searchable-list.md "높이는 처음부터 가장 높게") */}
+      <IbSurface kit={kit} mode="auto" open={open} onClose={close} anchor={btnRef.current} title="은행 선택" popoverWidth={360} bodyPad={false} autoFocus="[data-search] input" fixedHeight>
+        <span className="flex min-h-0 flex-1 flex-col" data-search>
+          <SearchableListView look={look} groups={set.groups} prefixes={set.prefixes} prefixKind="logo" value={value} onValueChange={(v) => (setValue(v), close())} placeholder={set.placeholder} ariaLabel={set.target} live onEscapeEmpty={close} fill />
         </span>
       </IbSurface>
     </div>
