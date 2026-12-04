@@ -19,6 +19,8 @@ import { setNativeValue, useFieldControl, useTextControl } from "@/components/ui
  * 읽기 전용을 글자 색(fg-neutral-muted)으로 가른다.
  *
  * 크기: large 52(밑줄 40) · medium 40(밑줄 34) · responsive(웹 기본 — 1280 미만 large · 이상 medium). 앱은 늘 large.
+ * 1280 미만 웹의 입력 글은 16 이상 — iOS Safari 가 16 미만 입력에 초점이 가면 화면을 확대하기 때문이다(막는 viewport 값은 쓰지 않는다).
+ * 그래서 outline medium(상단 바 검색칸)은 1280 미만에서 글만 t5 16, 1280(lg) 이상에서 t4 14 — 높이 40 · 여백 · 아이콘은 그대로다.
  * 지우기 버튼(clearable)은 값이 있고 막히지 않았을 때만 — 누르면 값을 비우고 입력에 포커스를 둔다. 누르는 영역은 보이는 원(22 · 18)
  * 둘레로 44(::before — 상자가 overflow-hidden 이라 상자 밖은 잘린다, medium 40 은 44 × 40).
  * type="search" 의 브라우저 기본 지우기 · 꾸밈은 숨긴다 — 지우기는 지우기 버튼 하나뿐이다(type="search" 는 폰 키보드의 "검색" 키 때문에 둔다).
@@ -61,7 +63,7 @@ const textInputVariants = cva(
       {
         variant: "outline",
         size: "medium",
-        className: "min-h-[40px] gap-x2 rounded-r2 text-t4 [--text-input-px:var(--spacing-x3_5)] [--text-input-icon:16px] [--text-input-clear:18px]",
+        className: "min-h-[40px] gap-x2 rounded-r2 text-t5 lg:text-t4 [--text-input-px:var(--spacing-x3_5)] [--text-input-icon:16px] [--text-input-clear:18px]",
       },
       {
         variant: "outline",
@@ -109,7 +111,7 @@ function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
 export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
   /** outline 상자(기본) · underline 밑줄 — 화면에 입력이 하나뿐일 때 */
   variant?: "outline" | "underline";
-  /** large 52 · medium 40(1280 이상 데스크톱 웹만) · responsive(웹 기본 — 1280 에서 바뀐다). 앱은 large */
+  /** large 52 · medium 40(1280 이상 데스크톱 웹만 — 상단 바 검색칸은 예외, 1280 미만에서 글 16) · responsive(웹 기본 — 1280 에서 바뀐다). 앱은 large */
   size?: "large" | "medium" | "responsive";
   /** 앞 글자 — https:// · 만 · − */
   prefix?: React.ReactNode;

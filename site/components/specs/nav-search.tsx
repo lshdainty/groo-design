@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import { chipLook } from './chip-look';
 import { ChipView } from './chip-view';
-import { textFieldLook } from './text-field-look';
+import { narrowMediumLook, textFieldLook } from './text-field-look';
 import { TfInputView } from './text-field-view';
 import { Bar, NPhone, SearchBox } from './nav-screens';
 import { Row, rc, type Mode } from './kit';
@@ -44,11 +44,11 @@ export function SearchFilterRow({ mode = 'auto' }: { mode?: Mode }) {
     </div>
   );
 }
-// 카드 혜택의 거르는 줄 140 — 카드 이름 검색칸(40) + 칩 두 줄(36)
+// 카드 혜택의 거르는 줄 140 — 카드 이름 검색칸(40 · 폰이라 글은 16) + 칩 두 줄(36)
 export function CardFilterRow({ mode = 'auto' }: { mode?: Mode }) {
   return (
     <div className="flex flex-col justify-between" style={{ height: CARD_ROW_H, boxSizing: 'border-box', padding: '8px 24px 4px', background: rc('bg-layer-default', mode) }}>
-      <TfInputView look={textFieldLook().input} mode={mode} size="medium" state="enabled" placeholder="카드 이름 검색" prefixIcon="search" ariaLabel="카드 이름 검색" width="100%" />
+      <TfInputView look={narrowMediumLook(textFieldLook().input)} mode={mode} size="medium" state="enabled" placeholder="카드 이름 검색" prefixIcon="search" ariaLabel="카드 이름 검색" width="100%" />
       <Chips mode={mode} items={['신용', '체크']} on="신용" size="medium" />
       <Chips mode={mode} items={['전체', '할인', '포인트', '캐시백']} on="전체" size="medium" />
     </div>
@@ -74,9 +74,9 @@ function CardRows({ mode = 'auto', n = 12 }: { mode?: Mode; n?: number }) {
     </div>
   );
 }
-// 거래 검색의 상단 바 — ← · 제목 자리 검색칸 · 고급 필터
+// 거래 검색의 상단 바 — ← · 제목 자리 검색칸(폰이라 글은 16) · 고급 필터
 export function SearchBar({ mode = 'auto', value = '지어낸마트' }: { mode?: Mode; value?: string }) {
-  return <Bar mode={mode} search={<SearchBox mode={mode} value={value} />} actions={[{ icon: 'sliders', label: '고급 필터' }]} />;
+  return <Bar mode={mode} search={<SearchBox mode={mode} value={value} narrow />} actions={[{ icon: 'sliders', label: '고급 필터' }]} />;
 }
 // 스크롤 상자 — 목록은 거르는 줄 아래에서 시작해 scroll 만큼 올라가고, 숨는 줄은 맨 위(sticky top 0)에서 hidden 만큼 위로 옮겨 숨는다
 export function FilterScroll({ mode = 'auto', row, rowH, scroll, hidden, children }: { mode?: Mode; row: ReactNode; rowH: number; scroll: number; hidden: number; children: ReactNode }) {

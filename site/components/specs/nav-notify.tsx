@@ -158,7 +158,7 @@ export function NotifyDesk({ mode = 'auto', w, h = 720, s = 0.45, empty = false,
   return (
     <Desktop mode={mode} w={w} h={h} s={s}>
       <div className="relative" style={{ width: w, height: h }}>
-        <Shell mode={mode} side={<Side mode={mode} current="ledger" collapsed={w < 1280} />} header={<DeskHeader mode={mode} />}>
+        <Shell mode={mode} side={<Side mode={mode} current="ledger" collapsed={w < 1280} />} header={<DeskHeader mode={mode} narrow={w < 1280} />}>
           <DeskMain mode={mode} />
         </Shell>
         {overlay}
