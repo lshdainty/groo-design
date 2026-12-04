@@ -16,7 +16,7 @@
 # 본문 끝 흐림은 축 scrollFog 입니다 — 넘칠 수 있는 본문(목록 · 긴 폼)에 걸고, 걸면 늘 켜져 있습니다(Scroll Fog — scroll-fog.yaml 의
 # overlayBody). 1280 이상의 Dialog 와도 같습니다.
 #
-# 높이 고정은 축 fixedHeight 입니다 — 검색 시트(Searchable List 를 담은 시트)는 내용만큼 두지 않고 처음부터 화면 높이의 90% 로
+# 높이 고정은 축 fixedHeight 입니다 — 검색 시트(Searchable List 를 담은 시트 · Icon Picker 의 아이콘 시트)는 내용만큼 두지 않고 처음부터 화면 높이의 90% 로
 # 엽니다. 거르기 · 받는 중 · 0건 · 실패 동안 높이가 그대로라 검색칸이 움직이지 않습니다. 손잡이는 달지 않습니다(손잡이는 스냅 높이에만).
 
 name: BottomSheet
@@ -51,7 +51,7 @@ variants:
     "on": 넘칠 수 있는 본문(목록 · 긴 폼 · 데이터에 따라 길어지는 내용) — 위 20 · 아래 80 이 늘 흐리다
   fixedHeight:
     "off": 기본 — 내용만큼, 화면 높이의 90% 를 넘지 않는다
-    "on": 검색 시트(Searchable List — 종목 추가 · 카드 상품 · 은행 고르기 · 프리셋 모두 보기) — 처음부터 화면 높이의 90% 로 고정한다
+    "on": 검색 시트(Searchable List — 종목 추가 · 카드 상품 · 은행 고르기 · 프리셋 모두 보기, Icon Picker — 아이콘 고르기) — 처음부터 화면 높이의 90% 로 고정한다
 
 defaults:
   handle: hidden

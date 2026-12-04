@@ -1,9 +1,10 @@
 # Icon Picker 의 수치 원본입니다. 형식은 button.yaml 머리 주석, 규칙은 specs/CLAUDE.md 를 따릅니다.
 #
 # 카테고리 · 저축 목표의 아이콘을 고릅니다. Input Button 트리거(라벨 "아이콘" · 지금 아이콘 · 그 이름)가 고른 세트(category-icons.yaml — 148개 · 13 묶음)의 격자를
-# 1280 미만은 Bottom Sheet, 이상은 Popover 로 엽니다. 위에 찾기 칸(Input 밑줄형 — 한국어 이름 · 찾는 말), 아래 묶음 머리 + 칸 48 · 아이콘 24 격자를 둡니다.
+# 1280 미만은 Bottom Sheet, 이상은 Popover 로 엽니다 — 처음부터 가장 높은 높이(시트 화면 높이의 90% · 팝오버 최대 높이)로 고정해 찾는 동안
+# 찾기 칸이 움직이지 않습니다(searchable-list.md "높이는 처음부터 가장 높게"). 위에 찾기 칸(Input 밑줄형 — 한국어 이름 · 찾는 말), 아래 묶음 머리 + 칸 48 · 아이콘 24 격자를 둡니다.
 # 고른 칸은 안쪽 2px 짙은 테두리(Select Box 와 같습니다). 누르면 고르고 닫힙니다(Input Button 의 "목록은 누르면 바로").
-# 격자는 2차원 화살표(roving tabindex)로 옮기고, 찾으면 결과 수를 화면 밖으로 알리며, 0건이면 Result Section 을 둡니다.
+# 격자는 2차원 화살표(roving tabindex)로 옮기고, 찾으면 결과 수를 화면 밖으로 알리며, 0건이면 찾기 칸 바로 아래에 Result Section 을 둡니다.
 # 트리거 · 시트 · 팝오버 · 찾기 칸 · 묶음 머리의 나머지 값은 input-button.yaml · bottom-sheet.yaml · popover.yaml · input.yaml · list-header.yaml 이 원본입니다.
 #
 # 축 — selected(고름) · surface(시트 · 팝오버). 상태는 칸의 상태입니다.
@@ -12,7 +13,7 @@ name: Icon Picker
 
 slots:
   trigger: 트리거 — Input Button. 라벨 "아이콘"(Field) · 앞 지금 아이콘 · 값 = 아이콘 이름 · 뒤 chevron-down
-  surface: 여는 자리 — 1280 미만 Bottom Sheet("아이콘") · 이상 Popover(머리 없이 · 이름 "아이콘")
+  surface: 여는 자리 — 1280 미만 Bottom Sheet("아이콘") · 이상 Popover(머리 없이 · 이름 "아이콘"). 처음부터 가장 높은 높이로 고정한다
   search: 찾기 칸 — Input 밑줄형 · 앞 돋보기 · 지우기. 위에 붙는다
   scroll: 스크롤 상자 — 묶음 머리 · 격자가 넘치면 이 안에서 스크롤한다(끝 흐림 — 격자가 있을 때만, 찾기 0건이면 흐림만 끈다). 찾기 칸은 그 밖이라 늘 위에 있다
   groupHeader: 묶음 머리 — "식비" · "카페" … 찾는 동안은 없다
@@ -78,7 +79,7 @@ rules:
       count:
         display: { value: 화면 밖, note: "aria-live=\"polite\" — 치기를 멈추고 500ms 뒤 \"검색 결과 2개\" 를 한 번 읽는다. 0건은 Result Section 이 알린다" }
       empty:
-        size: { value: Result Section medium, note: "격자 자리 가운데 — 제목 \"'{검색어}'에 대한 아이콘이 없어요\" · 설명 \"다른 말로 찾거나 묶음에서 골라주세요.\" · role=\"status\"" }
+        size: { value: Result Section medium, note: "격자 자리 위(찾기 칸 바로 아래)에 가로 가운데 — 높이를 고정한 시트 · 팝오버에서도 세로 가운데로 내리지 않는다(searchable-list.md 결과 없음). 제목 \"'{검색어}'에 대한 아이콘이 없어요\" · 설명 \"다른 말로 찾거나 묶음에서 골라주세요.\" · role=\"status\"" }
     hovered:
       cell:
         background: { value: $color-bg-layer-floating-pressed, note: "시트 · 팝오버(bg-layer-floating) 위의 누름 색 — Menu 와 같다" }
@@ -108,6 +109,7 @@ rules:
     enabled:
       surface:
         component: { value: Bottom Sheet, note: "bottom-sheet.yaml — 제목 \"아이콘\" · 닫기. 고르면 닫힌다(\"완료\" 없음)" }
+        height: { value: 화면 높이의 90%, note: "처음부터 고정한다(bottom-sheet.yaml 축 fixedHeight — 손잡이 없음, 앱 PBottomSheet.show(fixedHeight: true)). 찾는 동안 결과 수가 바뀌어도 시트 높이 · 찾기 칸 자리가 그대로다(searchable-list.md 높이는 처음부터 가장 높게). 찾지 않으면 격자가 넘쳐 원래 이 높이이고, 찾는 결과가 적으면 아래가 빈다" }
         paddingX: { value: $spacing-x6, note: "본문 좌우 24(Bottom Sheet)" }
       grid:
         columns: { value: 6, note: "폰 본문 312 ~ 342 — 48 × 6 + 4 × 5 = 308 이 들어간다. 본문이 308 보다 좁으면(320 폰) 들어가는 만큼(5열), 태블릿 시트(432)도 6열" }
@@ -119,6 +121,7 @@ rules:
     enabled:
       surface:
         component: { value: Popover, note: "popover.yaml — 머리 없이(고르는 패널) · 이름 aria-label \"아이콘\" · 트리거 아래 8 · 최대 높이 600" }
+        height: { value: 최대 높이, note: "600 과 남은 공간 중 작은 쪽으로 처음부터 고정한다(popover.yaml maxHeight — fixedHeight). 위로 뜬 팝오버도 찾는 동안 찾기 칸 자리가 그대로다. 찾는 결과가 적으면 아래가 빈다" }
         width: { value: 408px, note: "칸 48 × 7 + 사이 4 × 6 = 360 + 좌우 24 × 2 — Popover 폭 320 ~ 480 안" }
         paddingX: { value: $spacing-x6, note: "본문 좌우 24" }
       grid:

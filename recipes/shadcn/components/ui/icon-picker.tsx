@@ -33,14 +33,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
  *   아이콘이 없는 항목(null · "")은 태그 + "태그", 세트 밖에 저장된 아이콘은 그 아이콘(lucide-react/dynamic) + "지금 아이콘" — 지우지도
  *   바꾸지도 않는다(격자에 고른 칸이 없고, 고르지 않고 닫으면 그대로). 서버 시드의 home 은 세트의 house(집)로 본다(lucideAliases).
  * 여는 자리: 1280 미만 Bottom Sheet(제목 "아이콘" · 닫기), 이상 Popover(머리 없이 · 이름 "아이콘" · 폭 408 = 칸 48 × 7 + 사이 4 × 6 +
- *   좌우 24 × 2). 고르면 바로 닫힌다("완료" 없음) — 초점은 트리거로. 묶음 머리 · 격자가 든 스크롤 상자는 끝 흐림(Scroll Fog overlayBody —
+ *   좌우 24 × 2). 높이는 처음부터 가장 높게 고정한다(fixedHeight — 시트 화면 높이의 90% · 손잡이 없음, 팝오버 최대 높이 600 과 남은 공간 중
+ *   작은 쪽) — 찾는 동안 결과 수가 바뀌어도 표면이 줄고 늘지 않아 찾기 칸이 제자리다(searchable-list.md "높이는 처음부터 가장 높게").
+ *   표면은 세로 flex 라 찾기 칸(shrink-0) 아래 남은 높이를 스크롤 상자(GridScroll — flex-1 · min-h-0)가 채운다.
+ *   고르면 바로 닫힌다("완료" 없음) — 초점은 트리거로. 묶음 머리 · 격자가 든 스크롤 상자는 끝 흐림(Scroll Fog overlayBody —
  *   위 20 · 아래 80 늘 켜짐 + 본문 안 여백 그만큼)을 건다 — 맨 위에서 첫 묶음 머리, 끝까지 내리면 마지막 줄이 흐림
  *   밖에 선다. 찾기 칸은 스크롤 상자 밖이라 흐리지 않는다. 흐림은 격자가 있을 때만 — 찾기 0건(Result Section)이면 같은 상자에서
  *   fog={false} 로 흐림만 끈다(여백 · 스크롤 여유 그대로 — searchable-list.md "끝 흐림은 결과에만").
  * 찾기: 위에 붙은 Input 밑줄형(시트 large 40 · 팝오버 medium 34 · 앞 돋보기 · 지우기 · "아이콘 이름 검색" · 이름 "아이콘 검색") — 목록과
  *   따로 두어 스크롤해도 그 자리다. 치는 대로 세트를 거른다(이름 · 찾는 말 · id — 소문자 · 공백 없이 부분 일치). 결과는 세트 차례 그대로
- *   묶음 머리 없이, 개수는 화면 밖(aria-live polite)에서 치기를 멈추면 한 번 "검색 결과 2개". 0건이면 격자 자리에 Result Section medium
- *   "'{검색어}'에 대한 아이콘이 없어요"(role=status 가 알린다).
+ *   묶음 머리 없이, 개수는 화면 밖(aria-live polite)에서 치기를 멈추면 한 번 "검색 결과 2개". 0건이면 격자 자리 위(찾기 칸 바로 아래 —
+ *   스크롤 상자 위 여백 20 아래, 세로 가운데로 내리지 않는다)에 Result Section medium "'{검색어}'에 대한 아이콘이 없어요"(role=status 가 알린다).
  * 격자: role="listbox"(이름 "아이콘") — 묶음은 role="group" + 머리(14 · 500 · fg-neutral-subtle, 위 12 · 아래 8)가 이름. 칸 48 · 모서리 12 ·
  *   아이콘 24(fg-neutral · 선 2)을 시트 6열 · 팝오버 7열로 두고(사이 최소 4 — 남는 폭은 칸 사이에 고르게, 시트 본문이 308 보다 좁은 폰은
  *   들어가는 만큼) 줄 사이 4. 스크롤 상자 맨 위(흐림 여백 20 아래)가 첫 묶음 머리(위 12)이고, 찾는 동안은 머리 대신 격자 위
@@ -335,7 +338,7 @@ const IconPicker = React.forwardRef<HTMLButtonElement, IconPickerProps>(({ value
     />
   );
 
-  // 찾기 0건 — 격자 자리에 Result Section, 끝 흐림은 걸지 않는다
+  // 찾기 0건 — 격자 자리 위(찾기 칸 바로 아래)에 Result Section, 끝 흐림은 걸지 않는다. 스크롤 상자 안이 블록이라 위에 붙는다(세로 가운데 아님)
   const noResults = searching && results.length === 0;
   const grid = (
     <>
@@ -393,7 +396,8 @@ const IconPicker = React.forwardRef<HTMLButtonElement, IconPickerProps>(({ value
     return (
       <BottomSheet open={open} onOpenChange={changeOpen}>
         <BottomSheetTrigger asChild>{trigger}</BottomSheetTrigger>
-        <BottomSheetContent title="아이콘" data-icon-picker="sheet" onOpenAutoFocus={onOpenAutoFocus} onEscapeKeyDown={onEscapeKeyDown}>
+        {/* 높이는 처음부터 90% 로 고정 — 찾는 동안 찾기 칸이 제자리 */}
+        <BottomSheetContent title="아이콘" data-icon-picker="sheet" fixedHeight onOpenAutoFocus={onOpenAutoFocus} onEscapeKeyDown={onEscapeKeyDown}>
           <div data-slot="icon-picker-search" className="shrink-0 px-global-gutter">
             {search}
           </div>
@@ -413,6 +417,8 @@ const IconPicker = React.forwardRef<HTMLButtonElement, IconPickerProps>(({ value
         align="start"
         data-icon-picker="popover"
         className="w-[408px]"
+        // 높이는 처음부터 최대 높이로 고정 — 위로 뜬 팝오버도 찾는 동안 찾기 칸이 제자리
+        fixedHeight
         onOpenAutoFocus={onOpenAutoFocus}
         onEscapeKeyDown={onEscapeKeyDown}
       >
