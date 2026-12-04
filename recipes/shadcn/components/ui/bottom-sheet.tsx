@@ -17,6 +17,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *                        onBack 이면 머리 왼쪽 ←(이름 "뒤로") — 한 시트 안 두 단계 흐름의 2단계에서 1단계로 한 단계 되돌린다
  *                        (bottom-sheet.yaml 축 back). 쓴 값을 묻고 버리는 일은 부르는 쪽(폼)이 한다
  *                        headerAction 이면 닫기 왼쪽 사이 4 에 머리 동작 하나(⋮ — 동작이 여럿인 상세, bottom-sheet.yaml 축 headerAction)
+ *                        fixedHeight 면 처음부터 화면 높이의 90% 로 고정한다 — 검색 시트(Searchable List, bottom-sheet.yaml 축 fixedHeight).
+ *                        손잡이는 달지 않는다
  *   BottomSheetBody      본문 — 좌우 화면 여백 24, 넘치면 이 안에서 스크롤. scrollFog 면 끝 흐림(Scroll Fog — 늘 켜진
  *                        위 20 · 아래 80 + 본문 안 여백 위 20 · 아래 80) — 넘칠 수 있는 본문(목록 · 긴 폼)에만 준다
  *   BottomSheetFooter    바닥 — 버튼 하나면 폭 전체, 둘이면 반씩(사이 8). Button large 48 을 크기를 주지 않은 바로 아래 자식에 넣는다.
@@ -40,7 +42,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  * 뒤 화면은 보조 기술에서 숨기고 스크롤을 잠근다(Radix Dialog). role="dialog" + aria-modal, 제목 aria-labelledby · 설명 aria-describedby.
  *
  * 모양: 최대 480 으로 가운데, 위 두 모서리 r6 24, 그림자 없이 딤(overlay-dim 라이트 0.50 · 다크 0.65)과 표면 색으로 뜬다.
- * 높이는 내용만큼이고 화면 높이의 90% 를 넘지 않는다(넘을 내용은 페이지로). 바닥 버튼 아래에 안전 영역을 더한다.
+ * 높이는 내용만큼이고 화면 높이의 90% 를 넘지 않는다(넘을 내용은 페이지로). 검색 시트(fixedHeight)는 처음부터 90% 로 고정한다 —
+ * 거르기 · 받는 중 · 0건 · 실패 동안 높이가 그대로라 검색칸이 움직이지 않는다. 바닥 버튼 아래에 안전 영역을 더한다.
  * 머리 위 24 · 아래 16 · 사이 8, 제목 t8 22 / 30 · 700 · 설명 t5 fg-neutral-muted. 머리 바로 아래가 끝 흐림 없는 본문이면 머리 아래 16 을
  * 머리 12 + 본문 위 안쪽 4 로 나눈다 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게. 닫기 버튼이 있으면 제목 오른쪽 64(24 + 원 28 + 12).
  * 닫기 버튼은 28 원(bg-neutral-weak · 아이콘 14 fg-neutral) · 누르는 영역 44, 위 24 · 오른쪽 24. 누르면 bg-neutral-weak-pressed +
@@ -333,11 +336,13 @@ function SheetHandle({ always = false }: { always?: boolean }) {
 export interface BottomSheetSurfaceProps extends React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> {
   /** 손잡이 — snap(스냅 높이가 있을 때만, 기본) · always(늘 — Menu Sheet. 스냅 높이가 없으면 누를 때 닫는다) */
   handle?: "snap" | "always";
+  /** 처음부터 화면 높이의 90% 로 고정한다(내용만큼 줄지 않는다) — 검색 시트(Searchable List). 손잡이는 달지 않는다 */
+  fixedHeight?: boolean;
 }
 
 // 바탕 — 딤 · 시트(최대 480 · 위 모서리 · 모션 · 안전 영역) · 손잡이와 닫는 길. 머리 · 본문은 쓰는 쪽이 children 으로 넣는다
 const BottomSheetSurface = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Content>, BottomSheetSurfaceProps>(
-  ({ handle = "snap", className, children, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, ...props }, ref) => {
+  ({ handle = "snap", fixedHeight = false, className, children, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, ...props }, ref) => {
     const ctx = useSheetContext("BottomSheetContent");
     const openerRef = React.useRef<Element | null>(null);
     return (
@@ -347,7 +352,8 @@ const BottomSheetSurface = React.forwardRef<React.ElementRef<typeof DrawerPrimit
           ref={mergeRefs(ref, ctx.contentRef)}
           data-slot="bottom-sheet-content"
           aria-modal="true"
-          className={cn(CONTENT, ctx.snapPoints?.length && "h-[90dvh]", className)}
+          // 스냅 높이가 있거나 높이를 고정한 시트(검색 시트)는 90% 로 — 그 밖은 내용만큼(최대 90%)
+          className={cn(CONTENT, (ctx.snapPoints?.length || fixedHeight) && "h-[90dvh]", className)}
           // 처음 초점은 시트(본문 위) — vaul 은 기본으로 아무 데도 두지 않는다. 내용이 첫 자리를 정하면(onOpenAutoFocus 에서 막으면) 그쪽이 옮긴다
           onOpenAutoFocus={(e) => {
             openerRef.current = document.activeElement;
@@ -409,6 +415,11 @@ export interface BottomSheetContentProps
    * (bottom-sheet.md "머리 오른쪽 동작"). 닫기 왼쪽 사이 4, 제목은 남은 폭에서 줄을 바꾼다. 초점 차례: 제목 → 동작 → 닫기
    */
   headerAction?: React.ReactNode;
+  /**
+   * 처음부터 화면 높이의 90% 로 고정한다 — 검색 시트(Searchable List)에 준다(bottom-sheet.md "검색 시트는 90% 로 고정합니다").
+   * 거르기 · 받는 중 · 0건 · 실패 동안 높이가 그대로라 검색칸이 움직이지 않는다. 결과가 적으면 아래가 빈다. 손잡이는 달지 않는다
+   */
+  fixedHeight?: boolean;
 }
 
 const BottomSheetContent = React.forwardRef<React.ElementRef<typeof DrawerPrimitive.Content>, BottomSheetContentProps>(

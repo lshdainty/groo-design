@@ -11,7 +11,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *   Popover           트리거에 붙어 떠 있는 비모달 표면(Radix Popover) — open · defaultOpen · onOpenChange
  *   PopoverTrigger    여는 버튼 — aria-haspopup="dialog" · aria-expanded, 열린 동안 aria-controls
  *   PopoverAnchor     트리거와 다른 요소에 붙일 때의 기준(Radix 그대로)
- *   PopoverContent    표면 — title(있으면 머리 + 오른쪽 위 닫기) · description. 머리 없는 고르는 패널은 aria-label 로 이름을 단다
+ *   PopoverContent    표면 — title(있으면 머리 + 오른쪽 위 닫기) · description. 머리 없는 고르는 패널은 aria-label 로 이름을 단다.
+ *                     fixedHeight 면 처음부터 최대 높이(600 과 남은 공간 중 작은 쪽)로 고정한다 — Searchable List 를 담은 검색 팝오버
  *   PopoverBody       본문 — 이 안에서만 스크롤, 위로 스크롤되면 머리 아래 1px 선. scrollFog 면 끝 흐림(Scroll Fog — 늘 켜진
  *                     위 20 · 아래 80 + 본문 안 여백 위 20 · 아래 80) — 넘칠 수 있는 본문에만 준다(Dialog 와 같다)
  *   PopoverFooter     바닥 — 오른쪽 정렬, 사이 8. Button small 36 을 크기를 주지 않은 바로 아래 자식에 넣는다
@@ -28,7 +29,7 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *   - 대화상자 · 시트 안에서 열면 그 위에 뜨고(z-floating 200), 그 표면이 닫히면 함께 닫힌다.
  *
  * 모양: 폭은 내용만큼 320 ~ 480, 화면 가장자리와 16 을 남긴다(가용 폭이 더 좁으면 가용 폭). 높이는 600 과 남은 공간 중 작은 쪽까지 —
- * 넘치면 본문이 스크롤한다. 트리거와 8 떨어져 아래(모자라면 위)에 뜨고 옆으로 넘치면 화면 안으로 민다. 모서리 r5 20 · 그림자 s3 —
+ * 넘치면 본문이 스크롤한다(fixedHeight 면 그 높이로 고정 — 위로 뜬 팝오버도 거르는 동안 검색칸이 움직이지 않는다). 트리거와 8 떨어져 아래(모자라면 위)에 뜨고 옆으로 넘치면 화면 안으로 민다. 모서리 r5 20 · 그림자 s3 —
  * 딤 없이 그림자로 뜬다. 머리 위 24 · 좌우 24 · 아래 16 · 사이 6, 제목 t7 20 / 27 · 700 · 설명 t4 fg-neutral-muted. 머리 바로 아래가 끝 흐림
  * 없는 본문이면 머리 아래 16 을 머리 12 + 본문 위 안쪽 4 로 나눈다 — 첫 줄 초점 고리가 스크롤 칸에 잘리지 않게(Dialog 와 같다).
  * 닫기 버튼(머리가 있을 때)은 52 투명 상자 · 아이콘 22 fg-neutral-subtle — 아이콘이 위 27 · 오른쪽 24, 머리 오른쪽 52 를 비운다.
@@ -193,6 +194,9 @@ const CONTENT = [
   "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[var(--motion-duration-d2)] data-[state=closed]:ease-[var(--motion-ease-exit)] motion-safe:data-[state=closed]:zoom-out-95",
 ].join(" ");
 
+// 높이 고정(fixedHeight) — 최대 높이 그대로(가용 높이는 Radix 가 잰 뒤에 들어온다)
+const FIXED_HEIGHT = "h-[min(600px,var(--radix-popover-content-available-height,600px))]";
+
 // 머리 — 위 24 · 좌우 24 · 아래 16 · 사이 6, 오른쪽 52(닫기). 본문이 위로 스크롤되면 안쪽 아래 1px stroke-neutral-subtle(150ms) —
 // 본문이 흐림 마스크를 걸어도 선이 흐려지지 않게 머리에 그린다(Dialog 와 같다).
 // 머리 바로 아래(닫기 버튼 건너)가 끝 흐림 없는 본문이면 아래 12 — 본문 위 안쪽 4 와 합쳐 16(popover.yaml header.paddingBottom · body.paddingTopBelowHeader)
@@ -218,6 +222,8 @@ export interface PopoverContentProps extends Omit<React.ComponentPropsWithoutRef
   title?: React.ReactNode;
   /** 설명 — 머리의 제목 아래 */
   description?: React.ReactNode;
+  /** 처음부터 최대 높이(600 과 남은 공간 중 작은 쪽)로 고정한다 — Searchable List 를 담은 검색 팝오버(searchable-list.md "높이는 처음부터 가장 높게") */
+  fixedHeight?: boolean;
 }
 
 const PopoverContent = React.forwardRef<React.ElementRef<typeof PopoverPrimitive.Content>, PopoverContentProps>(
@@ -225,6 +231,7 @@ const PopoverContent = React.forwardRef<React.ElementRef<typeof PopoverPrimitive
     {
       title,
       description,
+      fixedHeight = false,
       className,
       children,
       side = "bottom",
@@ -258,7 +265,7 @@ const PopoverContent = React.forwardRef<React.ElementRef<typeof PopoverPrimitive
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy ?? (hasHeader ? titleId : undefined)}
           aria-describedby={description != null && hasHeader ? descriptionId : undefined}
-          className={cn(CONTENT, className)}
+          className={cn(CONTENT, fixedHeight && FIXED_HEIGHT, className)}
           // 열면 초점은 내용의 첫 칸(머리 닫기 버튼이 아니라), 칸이 없으면 표면
           onOpenAutoFocus={(e) => {
             // 이름이 없으면 개발 중에 알린다(열릴 때)

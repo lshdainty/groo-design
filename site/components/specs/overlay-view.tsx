@@ -539,10 +539,12 @@ export type PopoverSurfaceProps = {
   decor?: OvDecor;
   rootProps?: HTMLAttributes<HTMLDivElement>;
   style?: CSSProperties;
+  // 본문 상자 스타일 — 높이를 고정한 검색 팝오버가 본문을 flex 로 둬 결과가 남은 높이를 채우게 한다
+  bodyStyle?: CSSProperties;
 };
 
 export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(function PopoverSurface(
-  { look, mode = 'auto', width, avail, title, description, close, closeState, onClose, footer, children, maxHeight, scroll, fog = false, bodyPad = true, top, bodyTabStop = true, titleId, descId, marks, decor, rootProps, style },
+  { look, mode = 'auto', width, avail, title, description, close, closeState, onClose, footer, children, maxHeight, scroll, fog = false, bodyPad = true, top, bodyTabStop = true, titleId, descId, marks, decor, rootProps, style, bodyStyle },
   ref,
 ) {
   const live = !scroll;
@@ -605,6 +607,7 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
         bodyRef={live ? (el) => void (body.ref.current = el) : undefined}
         mark={marks?.body}
         decor={decor?.body}
+        style={bodyStyle}
       >
         {children}
       </Body>

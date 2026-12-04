@@ -15,6 +15,9 @@
 #
 # 본문 끝 흐림은 축 scrollFog 입니다 — 넘칠 수 있는 본문(목록 · 긴 폼)에 걸고, 걸면 늘 켜져 있습니다(Scroll Fog — scroll-fog.yaml 의
 # overlayBody). 1280 이상의 Dialog 와도 같습니다.
+#
+# 높이 고정은 축 fixedHeight 입니다 — 검색 시트(Searchable List 를 담은 시트)는 내용만큼 두지 않고 처음부터 화면 높이의 90% 로
+# 엽니다. 거르기 · 받는 중 · 0건 · 실패 동안 높이가 그대로라 검색칸이 움직이지 않습니다. 손잡이는 달지 않습니다(손잡이는 스냅 높이에만).
 
 name: BottomSheet
 
@@ -46,12 +49,16 @@ variants:
   scrollFog:
     "off": 기본 — 늘 들어맞는 본문(칸 두셋 · 짧은 고르기)
     "on": 넘칠 수 있는 본문(목록 · 긴 폼 · 데이터에 따라 길어지는 내용) — 위 20 · 아래 80 이 늘 흐리다
+  fixedHeight:
+    "off": 기본 — 내용만큼, 화면 높이의 90% 를 넘지 않는다
+    "on": 검색 시트(Searchable List — 종목 추가 · 카드 상품 · 은행 고르기 · 프리셋 모두 보기) — 처음부터 화면 높이의 90% 로 고정한다
 
 defaults:
   handle: hidden
   back: hidden
   headerAction: hidden
   scrollFog: "off"
+  fixedHeight: "off"
 
 states:
   enabled: 열림
@@ -66,7 +73,7 @@ rules:
         zIndex: { value: 100, note: "z-modal — specs/z-index.md L2. 시트는 z-modal-content 101" }
       root:
         maxWidth: { value: 480px, note: "그보다 좁은 화면은 화면 폭 전체, 넓으면 가운데" }
-        maxHeight: { value: 화면 높이의 90%, note: "처음부터 넘게 짠 내용은 시트가 아니라 페이지로 둔다 — 90% 로 늘려 버티지 않는다. 작은 화면 · 큰 글자 · 키보드로 넘친 것은 본문만 스크롤 + 끝 흐림" }
+        maxHeight: { value: 화면 높이의 90%, note: "처음부터 넘게 짠 내용은 시트가 아니라 페이지로 둔다 — 90% 로 늘려 버티지 않는다. 작은 화면 · 큰 글자 · 키보드로 넘친 것은 본문만 스크롤 + 끝 흐림. 검색 시트는 이 높이로 고정한다(축 fixedHeight)" }
         radius: { value: $radius-r6, note: "위 두 모서리만" }
         background: $color-bg-layer-floating
         shadow: { value: none, note: "그림자 없이 딤과 표면 색으로 뜬다(Elevation)" }
@@ -178,6 +185,12 @@ rules:
         paddingTop: { value: 20px, note: "머리 아래 16 은 그대로 두고 본문 안에 더한다" }
         paddingBottom: { value: 80px, note: "바닥이 있어도 — 끝까지 내려도 마지막 줄이 흐림 아래 남지 않는다. 바닥이 없으면 그 아래 안전 영역" }
         scrollPadding: { value: 위 20px · 아래 80px, note: "키보드로 옮긴 칸이 흐림 아래 멈추지 않게" }
+
+  # ── 높이 고정(검색 시트) ──────────────────────────────
+  - when: { fixedHeight: "on" }
+    enabled:
+      root:
+        height: { value: 화면 높이의 90%, note: "처음부터 가장 높은 높이로 열고 거르기 · 받는 중 · 0건 · 실패 동안 바꾸지 않는다 — 결과 수가 바뀌어도 검색칸이 제자리에 있고, 폰 웹에서 키보드에 가리지 않는다. 결과가 적으면 아래가 빈다. 손잡이는 달지 않는다" }
 
 motion:
   "열림 — 시트":

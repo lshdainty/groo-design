@@ -27,9 +27,10 @@ const FONT = "'Pretendard Variable', Pretendard, sans-serif";
 
 // ── 시트 · 팝오버의 판(멈춘 그림) ──────────────────────────
 // 시트 — 제목(고를 값의 종류) · 위 닫기, 아래에 확정 버튼(있을 때만). 사람 목록처럼 줄이 화면 여백을 가지면 본문 여백을 뺀다(bodyPad)
-export function SheetPanel({ ov, mode = 'auto', title, children, footer, bodyPad = true, safe }: { ov: OverlayLook; mode?: ViewMode; title: string; children: ReactNode; footer?: ReactNode; bodyPad?: boolean; safe?: number }) {
+// fixedHeight — 검색 시트(Searchable List): 내용만큼이 아니라 화면 높이의 90% 로 고정(bottom-sheet.yaml 축 fixedHeight). 기본은 내용만큼
+export function SheetPanel({ ov, mode = 'auto', title, children, footer, bodyPad = true, safe, fixedHeight = false }: { ov: OverlayLook; mode?: ViewMode; title: string; children: ReactNode; footer?: ReactNode; bodyPad?: boolean; safe?: number; fixedHeight?: boolean }) {
   return (
-    <SheetSurface look={ov.sheet} mode={mode} title={title} footer={footer} bodyPad={bodyPad} safe={safe}>
+    <SheetSurface look={ov.sheet} mode={mode} title={title} footer={footer} bodyPad={bodyPad} safe={safe} style={fixedHeight ? { height: `${ov.sheet.maxHeight * 100}%` } : undefined}>
       {children}
     </SheetSurface>
   );
@@ -155,6 +156,9 @@ export function PeopleList({ look, avatar, mode = 'auto', people, query = '', se
 // ── 실제로 여는 자리 ─────────────────────────────────────
 // 1280 미만은 아래 시트(Bottom Sheet — 고르기: 위 닫기 · 바깥 누르기 · 끌어내리기 · Esc 로 닫힌다), 이상은 칸 아래 8 의 팝오버
 // (Popover — 칸 왼쪽에 맞추고 아래가 모자라면 위로 · 바깥 · Esc · Tab 으로 빠져나가면 닫힌다). 열면 고른 날 · 고른 칸 · 검색칸으로 초점이 간다
+// 높이를 고정한 표면의 본문 — 세로 flex 로 둬 안의 묶음(SearchableListView fill)이 남은 높이를 채운다
+const FILL_BODY: CSSProperties = { display: 'flex', flexDirection: 'column' };
+
 export function IbSurface({
   kit,
   mode,
@@ -167,6 +171,7 @@ export function IbSurface({
   popoverWidth,
   bodyPad = true,
   autoFocus = '[data-autofocus]',
+  fixedHeight = false,
 }: {
   kit: OvKit;
   mode: ViewMode;
@@ -180,6 +185,9 @@ export function IbSurface({
   bodyPad?: boolean;
   // 열린 뒤 포커스를 받을 것 — 검색칸 · 고른 날 · 고른 칸
   autoFocus?: string;
+  // 검색 시트 · 팝오버(Searchable List) — 처음부터 가장 높은 높이(시트 90% · 팝오버 최대 높이)로 고정하고, 본문을 flex 로 둬
+  // 내용(fill 한 목록)이 남은 높이를 채우게 한다. 기본은 내용만큼
+  fixedHeight?: boolean;
 }) {
   const wide = useMinWidth(kit.ov.breakpoint);
   const titleId = useId();
@@ -188,7 +196,7 @@ export function IbSurface({
     return (
       <PopoverLayer open={open} anchor={box} look={kit.ov.popover} mode={mode} align="start" ariaLabel={title} focusSelector={autoFocus} onRequestClose={onClose}>
         {({ ref, rootProps, style, maxHeight, avail }) => (
-          <PopoverSurface ref={ref} rootProps={rootProps} style={style} maxHeight={maxHeight} avail={avail} width={popoverWidth} look={kit.ov.popover} mode={mode} footer={footer} bodyPad={bodyPad}>
+          <PopoverSurface ref={ref} rootProps={rootProps} style={fixedHeight ? { ...style, height: maxHeight } : style} bodyStyle={fixedHeight ? FILL_BODY : undefined} maxHeight={maxHeight} avail={avail} width={popoverWidth} look={kit.ov.popover} mode={mode} footer={footer} bodyPad={bodyPad}>
             {children}
           </PopoverSurface>
         )}
@@ -197,7 +205,7 @@ export function IbSurface({
   return (
     <ModalLayer open={open} kind="sheet" look={kit.ov} mode={mode} outside="close" drag onRequestClose={onClose} labelledBy={titleId} returnFocus={() => anchor} focusSelector={autoFocus}>
       {({ ref, rootProps, style, maxHeight }) => (
-        <SheetSurface ref={ref} rootProps={rootProps} style={style} maxHeight={maxHeight} look={kit.ov.sheet} mode={mode} title={title} titleId={titleId} onClose={onClose} footer={footer} bodyPad={bodyPad} safe="env(safe-area-inset-bottom, 0px)">
+        <SheetSurface ref={ref} rootProps={rootProps} style={fixedHeight ? { ...style, height: maxHeight } : style} bodyStyle={fixedHeight ? FILL_BODY : undefined} maxHeight={maxHeight} look={kit.ov.sheet} mode={mode} title={title} titleId={titleId} onClose={onClose} footer={footer} bodyPad={bodyPad} safe="env(safe-area-inset-bottom, 0px)">
           {children}
         </SheetSurface>
       )}
@@ -363,10 +371,11 @@ export function InputButtonDemo({
     popoverWidth = 360;
   } else {
     popoverWidth = 360;
-    // 긴 목록은 검색 시트 — Searchable List(밑줄형 검색칸 · 콤보박스). 고르면 닫힌다("완료" 없음)
+    // 긴 목록은 검색 시트 — Searchable List(밑줄형 검색칸 · 콤보박스). 고르면 닫힌다("완료" 없음).
+    // 표면은 처음부터 가장 높은 높이로 고정하고(fixedHeight) 결과만 남은 높이를 채워 스크롤한다(searchable-list.md "높이는 처음부터 가장 높게")
     content =
       search && avatar ? (
-        <span className="block" data-search>
+        <span className="flex min-h-0 flex-1 flex-col" data-search>
           <SearchableListView
             look={search}
             mode={mode}
@@ -379,7 +388,7 @@ export function InputButtonDemo({
             ariaLabel={label}
             live
             onEscapeEmpty={close}
-            maxHeight={320}
+            fill
           />
         </span>
       ) : (
@@ -430,7 +439,7 @@ export function InputButtonDemo({
           />
         )}
       </TfFieldView>
-      <IbSurface kit={kit} mode={mode} open={open} onClose={close} anchor={btnRef.current} title={kind === 'date' ? placeholder : label} footer={footer} popoverWidth={popoverWidth} bodyPad={kind !== 'people'} autoFocus={kind === 'people' ? '[data-search] input' : undefined}>
+      <IbSurface kit={kit} mode={mode} open={open} onClose={close} anchor={btnRef.current} title={kind === 'date' ? placeholder : label} footer={footer} popoverWidth={popoverWidth} bodyPad={kind !== 'people'} autoFocus={kind === 'people' ? '[data-search] input' : undefined} fixedHeight={kind === 'people' && !!search && !!avatar}>
         {content}
       </IbSurface>
     </div>

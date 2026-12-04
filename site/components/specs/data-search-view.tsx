@@ -62,6 +62,9 @@ export type SearchableListProps = {
   onEscapeEmpty?: () => void;
   // 결과 자리 높이(스크롤) — 시트는 시트를 채운다
   maxHeight?: number | string;
+  // 높이를 고정한 검색 시트 · 팝오버(IbSurface fixedHeight) 안 — 묶음이 남은 높이를 채우고 결과만 그 안에서 스크롤한다.
+  // 부모가 세로 flex 여야 한다. 기본은 내용만큼(maxHeight 까지)
+  fill?: boolean;
   autoFocus?: boolean;
   marks?: Partial<Record<SearchPart, CSSProperties>>;
   pins?: Partial<Record<SearchPart, ReactNode>>;
@@ -98,6 +101,7 @@ export function SearchableListView({
   emptyDescription,
   onEscapeEmpty,
   maxHeight,
+  fill = false,
   autoFocus = false,
   marks,
   pins,
@@ -368,9 +372,10 @@ export function SearchableListView({
           ))}
         </div>
       );
+    // 0건 · 실패는 결과 자리 위(검색칸 바로 아래)에 — 남는 높이를 채워 세로 가운데로 내리지 않는다(searchable-list.md)
     if (status === 'failure')
-      return <ResultSectionView look={look.result} mode={mode} kind="failure" size="medium" title="검색 결과를 불러오지 못했어요" description="잠시 뒤 다시 시도해주세요." primary={{ label: '다시 시도', onClick: () => (setFailed(false), setRetryN((n) => n + 1)) }} live={live} />;
-    if (status === 'empty') return <ResultSectionView look={look.result} mode={mode} kind="empty" size="medium" title={`'${fq}'에 대한 검색 결과가 없어요`} description={emptyDescription} live={live} />;
+      return <ResultSectionView look={look.result} mode={mode} kind="failure" size="medium" grow={false} title="검색 결과를 불러오지 못했어요" description="잠시 뒤 다시 시도해주세요." primary={{ label: '다시 시도', onClick: () => (setFailed(false), setRetryN((n) => n + 1)) }} live={live} />;
+    if (status === 'empty') return <ResultSectionView look={look.result} mode={mode} kind="empty" size="medium" grow={false} title={`'${fq}'에 대한 검색 결과가 없어요`} description={emptyDescription} live={live} />;
     return shownGroups.map((g, gi) => (
       <Fragment key={g.label ?? gi}>
         {g.label ? (
@@ -469,7 +474,7 @@ export function SearchableListView({
     );
   }
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: look.gap, width: '100%', minHeight: 0, fontFamily: f.title.fontFamily }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: look.gap, width: '100%', minHeight: 0, flex: fill ? '1 1 auto' : undefined, fontFamily: f.title.fontFamily }}>
       <div style={{ position: 'relative', marginLeft: look.field.marginX, marginRight: look.field.marginX, ...marks?.field }}>
         {pins?.field}
         <TfInputView
@@ -512,7 +517,7 @@ export function SearchableListView({
         aria-label={ariaLabel}
         // 마우스가 목록을 떠나면 마우스로 짚은 강조를 지운다 — 키보드로 짚은 강조는 남는다(Q-007-2 B)
         onPointerLeave={live ? (e) => e.pointerType === 'mouse' && !hlByKey && setHl(null) : undefined}
-        style={{ position: 'relative', overflowY: maxHeight ? 'auto' : undefined, maxHeight, minHeight: 0, display: status === 'results' ? 'flex' : 'none', flexDirection: 'column' }}>
+        style={{ position: 'relative', overflowY: maxHeight || fill ? 'auto' : undefined, maxHeight, minHeight: 0, flex: fill ? '1 1 auto' : undefined, display: status === 'results' ? 'flex' : 'none', flexDirection: 'column' }}>
         {status === 'results' && results()}
       </div>
       {status !== 'results' && results()}
