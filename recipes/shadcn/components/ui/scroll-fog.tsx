@@ -13,8 +13,13 @@ import { cn } from "@/lib/utils";
  *                 row(칩 필터 바 · 제안 칩 줄 · 가로 카드 줄. 좌우 20, 안쪽 여백 · 스크롤 여유는 화면 여백 24, 스크롤바는 숨긴다) ·
  *                 overlayBody(시트 · 대화상자 · 팝오버의 넘칠 수 있는 본문. 위 20 · 아래 80, 안쪽 여백 · 스크롤 여유도 위 20 · 아래 80) ·
  *                 page(바닥 고정 버튼이 있는 화면 전체 스크롤. overlayBody 와 같은 위 20 · 아래 80 — 바닥 버튼 위에서 끝난다)
+ *     fog         흐림을 걸지(기본 true). false 면 마스크만 걷고 상자 · 안쪽 여백 · 스크롤 여유 · 축(data-fog-axis)은 그대로 둔다 —
+ *                 같은 상자에서 스크롤만 한다. 걸지 말지는 넘침이 아니라 내용으로 정한다 — 검색 결과 자리는 결과(이전 결과 · 줄 스켈레톤
+ *                 포함)가 있을 때만 걸고 0건 · 실패 안내에는 끈다(searchable-list.md "끝 흐림은 결과에만"). 결과 ↔ 0건이 바뀌어도
+ *                 상자를 갈아 끼우지 않으므로 안의 줄 · 초점 · 스크롤 위치가 그대로이고 여백 클래스를 따로 옮겨 적지 않는다
  *   useScrollFog  다른 부품의 스크롤 상자에 같은 흐림을 건다 — Dialog · Bottom Sheet · Popover 본문(scrollFog), Chip 의 가로 줄,
- *                 Chip Tabs 목록. 여백 · 스크롤 여유는 그 부품이 둔다
+ *                 Chip Tabs 목록. 여백 · 스크롤 여유는 그 부품이 둔다. use 가 null 이면 흐림 자리가 아닌 상자다(본문의 scrollFog 끔) —
+ *                 마스크도 축도 두지 않는다. fog false 는 흐림 자리이되 지금 내용에 걸지 않는 것이다 — 축은 남기고 마스크만 걷는다
  *
  * box 는 세로가 기본이다. 가로로 넘기는 상자는 overflow-x-auto overflow-y-hidden 을 주면 흐림 · 여백 · 스크롤 여유가 좌우로 간다
  * (상자의 overflow 로 정한다 — 넘쳤는지는 재지 않는다).
@@ -86,12 +91,24 @@ function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
 const useIsoLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 let warnedNoToken = false;
 
-// 스크롤 상자에 흐림을 건다(use 가 null 이면 걸지 않는다). 축은 상자에 data-fog-axis 로 남긴다 — 여백 · 스크롤 여유가 따른다.
-// rerunKey 가 바뀌면(상자의 overflow 를 바꾸는 className 등) 축을 다시 정한다
-function useScrollFog(ref: React.RefObject<HTMLElement | null>, use: ScrollFogUse | null, rerunKey?: unknown) {
+export interface UseScrollFogOptions {
+  /** 흐림을 걸지(기본 true) — false 면 마스크만 걷고 축(data-fog-axis)은 남긴다(여백 · 스크롤 여유 그대로) */
+  fog?: boolean;
+  /** 바뀌면(상자의 overflow 를 바꾸는 className 등) 축을 다시 정한다 */
+  rerunKey?: unknown;
+}
+
+// 스크롤 상자에 흐림을 건다. use 가 null 이면 흐림 자리가 아니다 — 마스크도 축도 두지 않는다.
+// 축은 상자에 data-fog-axis 로 남긴다 — box 의 여백 · 스크롤 여유(ROOT · CONTENT 의 data-[fog-axis=x])가 이것을 따르므로 fog 가 false 여도
+// (토큰을 못 읽어도) 남긴다. 가로 box 가 흐림을 끄는 순간 세로 여백으로 바뀌지 않게 — 상자 · 여백은 그대로, 마스크만 걷는다
+function useScrollFog(ref: React.RefObject<HTMLElement | null>, use: ScrollFogUse | null, { fog = true, rerunKey }: UseScrollFogOptions = {}) {
   useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el || !use) return;
+    const axis = axisOf(el, use);
+    el.setAttribute("data-fog-axis", axis);
+    const dropAxis = () => el.removeAttribute("data-fog-axis");
+    if (!fog) return dropAxis;
     const token = getComputedStyle(el).getPropertyValue("--gradient-fade-mask").trim();
     // 방향 없이 색부터 시작하는 linear-gradient 여야 방향을 붙일 수 있다
     if (!/^linear-gradient\(\s*(#|rgb|hsl|transparent)/i.test(token)) {
@@ -99,26 +116,24 @@ function useScrollFog(ref: React.RefObject<HTMLElement | null>, use: ScrollFogUs
         warnedNoToken = true;
         console.warn("[ScrollFog] 토큰 --gradient-fade-mask 를 읽지 못해 흐리지 않는다 — tokens.css 를 불러왔는지 본다.", el);
       }
-      return;
+      return dropAxis;
     }
-    const axis = axisOf(el, use);
     const { start, end } = DEPTH[use];
     const mask = { ...fogMask(token, axis, start, end), repeat: "no-repeat" };
-    el.setAttribute("data-fog-axis", axis);
     for (const p of MASK_PROPERTIES) {
       el.style.setProperty(`mask-${p}`, mask[p]);
       el.style.setProperty(`-webkit-mask-${p}`, mask[p]);
     }
     for (const [p, v] of Object.entries(COMPOSITE)) el.style.setProperty(p, v);
     return () => {
-      el.removeAttribute("data-fog-axis");
+      dropAxis();
       for (const p of MASK_PROPERTIES) {
         el.style.removeProperty(`mask-${p}`);
         el.style.removeProperty(`-webkit-mask-${p}`);
       }
       for (const p of Object.keys(COMPOSITE)) el.style.removeProperty(p);
     };
-  }, [ref, use, rerunKey]);
+  }, [ref, use, fog, rerunKey]);
 }
 
 // 스크롤 상자 — 자리마다 넘침 · 스크롤 여유. box 는 축(data-fog-axis)을 따른다
@@ -140,16 +155,19 @@ const CONTENT: Record<ScrollFogUse, string> = {
 export interface ScrollFogProps extends React.HTMLAttributes<HTMLDivElement> {
   /** box(기본) · row(가로 줄) · overlayBody(시트 · 대화상자 · 팝오버 본문) · page(바닥 고정 버튼이 있는 화면) */
   use?: ScrollFogUse;
+  /** 흐림을 걸지(기본 true) — false 면 같은 상자 · 여백 · 스크롤 여유에서 스크롤만(검색 결과 자리의 0건 · 실패 안내) */
+  fog?: boolean;
 }
 
-const ScrollFog = React.forwardRef<HTMLDivElement, ScrollFogProps>(({ use = "box", className, children, ...props }, ref) => {
+const ScrollFog = React.forwardRef<HTMLDivElement, ScrollFogProps>(({ use = "box", fog = true, className, children, ...props }, ref) => {
   const own = React.useRef<HTMLDivElement>(null);
-  useScrollFog(own, use, className);
+  useScrollFog(own, use, { fog, rerunKey: className });
   return (
     <div
       ref={mergeRefs(ref, own)}
       data-slot="scroll-fog"
       data-use={use}
+      data-fog={fog ? undefined : "off"}
       className={cn("group/scroll-fog relative", ROOT[use], className)}
       {...props}
     >

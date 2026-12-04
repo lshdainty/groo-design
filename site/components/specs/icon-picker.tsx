@@ -55,10 +55,12 @@ function Search({ surface, mode = 'auto', query = '', focused = false, pin }: { 
 function List({ surface, mode = 'auto', value = 'coffee', query = '', groups, rows, states }: { surface: Where; mode?: Mode; value?: string | null; query?: string; groups?: string[]; rows?: number; states?: Record<string, IpState> }) {
   return <IpListView look={IP()} set={SET()} result={resultSectionLook('desk')} mode={mode} surface={surface} value={value} query={query} width={surface === 'sheet' ? SHEET_BODY : POP_BODY()} groups={groups} maxRowsPerGroup={rows} states={states} />;
 }
+// 찾기 0건이면 끝 흐림 자리에서 마스크만 끈다(여백 · 스크롤 여유 그대로 — searchable-list.md "끝 흐림은 결과에만")
+const emptySearch = (query?: string) => !!query?.trim() && searchIcons(SET(), query).length === 0;
 type FrameProps = { mode?: Mode; children: ReactNode; h?: number; query?: string; focused?: boolean; searchPin?: ReactNode; offset?: number; decor?: OvDecor };
 function Sheet_({ mode = 'auto', children, h, query, focused, searchPin, offset, decor }: FrameProps) {
   return (
-    <SheetSurface look={ov().sheet} mode={mode} title={IP().title} top={<Search surface="sheet" mode={mode} query={query} focused={focused} pin={searchPin} />} fog={IP().surfaces.sheet.fog} offset={offset} decor={decor} style={h ? { height: h } : undefined}>
+    <SheetSurface look={ov().sheet} mode={mode} title={IP().title} top={<Search surface="sheet" mode={mode} query={query} focused={focused} pin={searchPin} />} fog={IP().surfaces.sheet.fog} fogMask={!emptySearch(query)} offset={offset} decor={decor} style={h ? { height: h } : undefined}>
       {children}
     </SheetSurface>
   );
@@ -66,7 +68,7 @@ function Sheet_({ mode = 'auto', children, h, query, focused, searchPin, offset,
 function Pop({ mode = 'auto', children, h, query, focused, searchPin, offset, decor }: FrameProps) {
   // 멈춘 그림 — 높이를 정하면 그 안에서 자른다(실제로는 본문이 스크롤된다)
   return (
-    <PopoverSurface look={ov().popover} mode={mode} width={IP().popoverWidth} scroll={{ scrolled: false, offset }} maxHeight={h} top={<Search surface="popover" mode={mode} query={query} focused={focused} pin={searchPin} />} fog={IP().surfaces.popover.fog} decor={decor} style={h ? { height: h, overflow: 'hidden' } : undefined}>
+    <PopoverSurface look={ov().popover} mode={mode} width={IP().popoverWidth} scroll={{ scrolled: false, offset }} maxHeight={h} top={<Search surface="popover" mode={mode} query={query} focused={focused} pin={searchPin} />} fog={IP().surfaces.popover.fog} fogMask={!emptySearch(query)} decor={decor} style={h ? { height: h, overflow: 'hidden' } : undefined}>
       {children}
     </PopoverSurface>
   );

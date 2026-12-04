@@ -71,8 +71,10 @@ import { imageFrameRadius } from "@/components/ui/image-frame";
  *   받는 동안은 이전 결과를 남기고(강조만 지운다) 1초가 넘으면 줄 스켈레톤으로 바꾼다. 시계는 요청을 보낸 때부터 하나다(치는 동안은 늘 "quiet") —
  *   쓰는 쪽이 useWaitPhase(질의 중)로 세어 SearchableListSkeleton 의 phase 로 넘긴다(이전 결과를 1초 둔 뒤 붙어도 바로 줄 · 5초 글 · 10초 실패가 같은 시계).
  * 결과 개수는 알리지 않는다 — 0건 · 실패만 Result Section 의 role="status" 가 한 번 알린다.
- * 끝 흐림(Scroll Fog overlayBody)은 이 레시피가 걸지 않는다 — 시트 · 팝오버에서 부르는 쪽이 결과 자리에 건다. 결과가 있을 때만
- *   (받는 동안 남긴 이전 결과 · 줄 스켈레톤도) 걸고, 0건 · 실패(안내와 그 아래 "직접 추가" 줄)에는 걸지 않는다 — 흐림 없이 스크롤만 한다.
+ * 끝 흐림(Scroll Fog overlayBody)은 이 레시피가 걸지 않는다 — 시트 · 팝오버에서 부르는 쪽이 결과 자리를 ScrollFog use="overlayBody" 로
+ *   감싼다. 결과가 있을 때만(받는 동안 남긴 이전 결과 · 줄 스켈레톤도) 흐리고, 0건 · 실패(안내와 그 아래 "직접 추가" 줄)에는 같은 상자에서
+ *   fog={false} 로 흐림만 끈다(fog={results.length > 0} 식) — 상자 · 여백(위 20 · 아래 80) · 스크롤 여유는 그대로라 결과 ↔ 0건에 상자를
+ *   갈아 끼우지 않는다.
  */
 
 export type SearchableListPlacement = "sheet" | "inline" | "anchored";
