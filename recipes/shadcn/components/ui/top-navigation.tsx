@@ -22,7 +22,7 @@ import { useLeaveConfirm } from "@/components/ui/alert-dialog";
  *   TopNavigationCloseButton    ✕ "닫기" — onClick 필수(흐름의 처음 자리로). dirty 면 닫기 전에 "작성한 내용이 사라져요" 를 묻는다
  *   TopNavigationMenuButton     ☰ "주 메뉴" — aria-haspopup="dialog", aria-expanded · aria-controls 는 부르는 쪽이 준다(HR 폰의 주 메뉴 Side Panel)
  *   TopNavigationTitle          제목 <h1 tabIndex={-1} data-screen-title> — 한 줄 말줄임. desktop 에서는 그리지 않는다(본문 ScreenTitle)
- *   TopNavigationSearch         검색칸 자리 — 자식은 Input 하나(size="medium" · prefixIcon 돋보기 · clearable — 바 56 안이라 폰에서도 medium 40).
+ *   TopNavigationSearch         검색칸 자리 — 자식은 Input 하나(size="medium" · prefixIcon 돋보기 · clearable — 바 56 안이라 폰에서도 medium 40, 1280 미만은 글 16).
  *                               standard 는 제목 자리(← 다음 6 부터 오른쪽 자리 앞 8 까지)이고 보이지 않는 h1(title, 기본 "검색")을 스스로 둔다 —
  *                               거래 검색 화면. desktop 은 머리 왼쪽 폭 360(본문 여백 32 에서) — 거래 검색 화면의 입구
  *   TopNavigationActions        오른쪽 자리 — TopNavigationIconButton 3개까지(2개 권장) 또는 TopNavigationTextButton 하나,
@@ -52,7 +52,8 @@ import { useLeaveConfirm } from "@/components/ui/alert-dialog";
  *   상단 바에서 쓰지 않는다(아이콘 줄에서 하나만 흐리면 막힌 단추처럼 보인다). 바탕도 켬 · 끔에 따라 바뀌지 않는다.
  *   알림 점은 Notification Badge small — 24 아이콘 상자의 x 17 ~ 23 · y 1 ~ 7, 점만(숫자는 맨 오른쪽 버튼에서 화면 밖으로 나간다).
  * 글 버튼: 높이 44 · 좌우 10 · 모서리 8 · t5 16 / 22 · 500(1.2배까지), 누름 · 호버 같은 바탕 + 2px 거리 축소(기준 max(44, 폭 ÷ 4, 24)).
- * 검색칸: Input medium — 칸 높이 40 은 px 그대로, 칸 글자 t4 는 제목 · 글 버튼과 같이 1.2배까지만 따른다.
+ * 검색칸: Input medium — 칸 높이 40 은 px 그대로. 칸 글자는 1280 미만 t5 16 · 이상(lg) t4 14 이고(iOS Safari 는 16 미만 입력에 초점이 가면
+ *   화면을 확대한다), 제목 · 글 버튼과 같이 1.2배까지만 따른다 — 16 은 19 / 26 까지라 칸 40 · 바 56 안에 든다.
  * 막힘: 아이콘 · 글 fg-disabled — 흐리게 하지 않는다. 키보드 포커스에만 버튼 상자 안쪽 2px 링(붙은 이웃 · 화면 끝에 걸리지 않게).
  * 모션: 바탕 색 150ms easing · 축소 150ms pressed-scale(모션 줄이기면 축소하지 않는다).
  */
@@ -104,7 +105,7 @@ TopNavigation.displayName = "TopNavigation";
 
 // ── 제목 ─────────────────────────────────────────────────────
 // 글자 크기 설정은 1.2배까지 — 크기 · 줄 높이 모두 clamp(고정 값(-static), 설정을 따르는 값(rem), 고정 값 × 1.2).
-// Tailwind 는 소스의 글자 그대로를 읽으므로 쓰는 넷(t8 · t6 · t5 · 검색칸의 t4)을 풀어 적는다
+// Tailwind 는 소스의 글자 그대로를 읽으므로 쓰는 것(t8 · t6 · t5 · 검색칸의 t5 · t4)을 풀어 적는다
 const TEXT_T8 =
   "text-[length:clamp(var(--text-t8-static),var(--text-t8),calc(var(--text-t8-static)*1.2))] leading-[clamp(var(--text-t8-static--line-height),var(--text-t8--line-height),calc(var(--text-t8-static--line-height)*1.2))]";
 const TEXT_T6 =
@@ -140,9 +141,13 @@ TopNavigationTitle.displayName = "TopNavigationTitle";
 // ── 검색칸 자리 ──────────────────────────────────────────────
 // standard — 제목 자리(← 다음 6, 왼쪽 버튼이 없으면 화면 끝에서 56), 오른쪽 자리 앞 8 은 TopNavigationActions 가 비운다.
 // desktop — 머리 왼쪽 폭 360(바의 왼쪽 여백이 본문 여백 32). 자식은 Input(size="medium") 하나 — 높이 40 이 바 56 의 가운데.
-// 칸 글자(t4)는 제목 · 글 버튼과 같이 1.2배까지만 따르고, 칸 높이는 px 40 그대로 둔다(바 56 을 넘지 않게)
-const SEARCH_FIELD =
-  "[&_[data-slot=text-input]]:min-h-[40px] [&_[data-slot=text-input]]:text-[length:clamp(var(--text-t4-static),var(--text-t4),calc(var(--text-t4-static)*1.2))] [&_[data-slot=text-input]]:leading-[clamp(var(--text-t4-static--line-height),var(--text-t4--line-height),calc(var(--text-t4-static--line-height)*1.2))]";
+// 칸 글자는 1280 미만 t5 16 · 이상(lg) t4 14 — iOS Safari 가 16 미만 입력에 초점이 가면 화면을 확대하기 때문이다(Input medium 과 같다).
+// 제목 · 글 버튼과 같이 1.2배까지만 따르고(16 → 19 / 26), 칸 높이는 px 40 그대로 둔다(바 56 을 넘지 않게)
+const SEARCH_FIELD = [
+  "[&_[data-slot=text-input]]:min-h-[40px]",
+  "[&_[data-slot=text-input]]:text-[length:clamp(var(--text-t5-static),var(--text-t5),calc(var(--text-t5-static)*1.2))] [&_[data-slot=text-input]]:leading-[clamp(var(--text-t5-static--line-height),var(--text-t5--line-height),calc(var(--text-t5-static--line-height)*1.2))]",
+  "lg:[&_[data-slot=text-input]]:text-[length:clamp(var(--text-t4-static),var(--text-t4),calc(var(--text-t4-static)*1.2))] lg:[&_[data-slot=text-input]]:leading-[clamp(var(--text-t4-static--line-height),var(--text-t4--line-height),calc(var(--text-t4-static--line-height)*1.2))]",
+].join(" ");
 const SEARCH: Record<Exclude<TopNavigationType, "root">, string> = {
   standard: cn("ml-x1_5 first:ml-[50px] flex min-w-0 flex-1 items-center", SEARCH_FIELD),
   desktop: cn("flex w-[360px] min-w-0 shrink items-center", SEARCH_FIELD),

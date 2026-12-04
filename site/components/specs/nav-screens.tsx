@@ -17,7 +17,7 @@ import { SideNav, SidePanelView, type SideNavProps, type SidePanelViewProps } fr
 import { FabView, NavGlyph, TabBar, TopNavBar, type TabBarProps, type TopNavBarProps } from './nav-view';
 import { buttonLook } from './button-look';
 import { ButtonView, type IconName } from './button-view';
-import { textFieldLook } from './text-field-look';
+import { narrowMediumLook, textFieldLook } from './text-field-look';
 import { TfInputView } from './text-field-view';
 
 export type Fig = (p: { caption?: string }) => ReactNode;
@@ -320,16 +320,19 @@ export const DESK_HEADER_ACTIONS: TopAction[] = [
   { icon: 'bell', label: '알림, 새 알림 있음', notification: true },
   { icon: 'settings', label: '설정' },
 ];
-// 검색칸 — Text Field outline medium 40 · 앞 돋보기 · 지우기(값이 있을 때). 상단 바 안이라 폰에서도 medium(top-navigation.yaml searchField)
-export function SearchBox({ mode = 'auto', value, placeholder = '거래 검색', focused = false }: { mode?: Mode; value?: string; placeholder?: string; focused?: boolean }) {
-  return <TfInputView look={textFieldLook().input} mode={mode} size="medium" state={focused ? 'focused' : 'enabled'} value={value} placeholder={placeholder} prefixIcon="search" clearable ariaLabel="거래 검색" width="100%" />;
+// 검색칸 — Text Field outline medium 40 · 앞 돋보기 · 지우기(값이 있을 때). 상단 바 안이라 폰에서도 medium(top-navigation.yaml searchField).
+// narrow — 1280 미만 웹(폰)의 칸이라 글만 t5 16(input.yaml outline medium 의 note). 1280 이상 데스크톱 머리는 t4 14 그대로
+export function SearchBox({ mode = 'auto', value, placeholder = '거래 검색', focused = false, narrow = false }: { mode?: Mode; value?: string; placeholder?: string; focused?: boolean; narrow?: boolean }) {
+  const look = textFieldLook().input;
+  return <TfInputView look={narrow ? narrowMediumLook(look) : look} mode={mode} size="medium" state={focused ? 'focused' : 'enabled'} value={value} placeholder={placeholder} prefixIcon="search" clearable ariaLabel="거래 검색" width="100%" />;
 }
-export function DeskHeader({ mode = 'auto', live = false, state, search = true, value }: { mode?: Mode; live?: boolean; state?: 'hovered' | 'pressed'; search?: boolean; value?: string }) {
+// narrow — 768 ~ 1279 의 머리(1280 미만 웹)라 검색칸 글이 t5 16. 1280 이상은 t4 14
+export function DeskHeader({ mode = 'auto', live = false, state, search = true, value, narrow = false }: { mode?: Mode; live?: boolean; state?: 'hovered' | 'pressed'; search?: boolean; value?: string; narrow?: boolean }) {
   return (
     <Bar
       mode={mode}
       type="desktop"
-      search={search ? <SearchBox mode={mode} value={value} /> : undefined}
+      search={search ? <SearchBox mode={mode} value={value} narrow={narrow} /> : undefined}
       actions={DESK_HEADER_ACTIONS.map((a, i) => (i === 0 && state ? { ...a, state } : a))}
       primary={{ label: '내역 추가', icon: 'plus' }}
       live={live}
@@ -461,7 +464,7 @@ export function PagingSlot({ children, brand = 'hr', above = false }: { children
 export function DeskDesktop({ mode = 'auto', w = 1280, h = 760, s = 0.45, collapsed = false, current = 'ledger', title = '가계부', side, header, children }: { mode?: Mode; w?: number; h?: number; s?: number; collapsed?: boolean; current?: string; title?: string; side?: ReactNode; header?: ReactNode; children?: ReactNode }) {
   return (
     <Desktop mode={mode} w={w} h={h} s={s}>
-      <Shell mode={mode} side={side ?? <Side mode={mode} current={current} collapsed={collapsed} />} header={header ?? <DeskHeader mode={mode} />}>
+      <Shell mode={mode} side={side ?? <Side mode={mode} current={current} collapsed={collapsed} />} header={header ?? <DeskHeader mode={mode} narrow={w < 1280} />}>
         {children ?? <DeskMain mode={mode} title={title} />}
       </Shell>
     </Desktop>

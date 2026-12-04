@@ -178,6 +178,13 @@ function fieldLook(brand: Brand): TfFieldLook {
 
 const cache = new Map<Brand, TfLook>();
 
+// 1280 미만 웹의 outline medium — 높이 · 여백 · 아이콘은 medium 그대로, 글만 large 와 같은 t5 16(input.yaml outline medium 의 note).
+// iOS Safari 가 16 미만 입력에 초점이 가면 화면을 확대하기 때문이다. 상단 바 검색칸을 폰 화면에 그릴 때 쓴다
+export function narrowMediumLook(look: TfInputLook): TfInputLook {
+  const o = look.sizes.outline;
+  return { ...look, sizes: { ...look.sizes, outline: { ...o, medium: { ...o.medium, text: o.large.text } } } };
+}
+
 export function textFieldLook(brand: Brand = 'desk'): TfLook {
   const hit = cache.get(brand);
   if (hit) return hit;

@@ -67,7 +67,7 @@
 
 ### 검색칸
 
-거래 검색 화면의 제목 자리와 데스크톱 머리의 왼쪽 자리에는 검색칸을 둡니다 — [Text Field](input.md) 상자형(`outline`) `medium` 40 · 앞 돋보기 · 지우기 버튼입니다. 바 56 안이라 폰에서도 `medium` 을 씁니다(`large` 52 를 두지 않습니다). 검색 화면에서는 ← 다음 6 에서 시작해 오른쪽 자리 앞 8 까지 늘어납니다 — 화면 이름 대신 칸이 서므로 보이지 않는 `h1` "검색" 을 둡니다. 데스크톱 머리에서는 본문 여백 32 에서 시작하는 폭 360 입니다. 칸 글자는 제목과 같이 글자 크기 설정을 1.2배까지만 따르고, 1.0 아래로는 줄이지 않습니다 — 더 커지면 칸이 바 56 을 넘기 때문입니다.
+거래 검색 화면의 제목 자리와 데스크톱 머리의 왼쪽 자리에는 검색칸을 둡니다 — [Text Field](input.md) 상자형(`outline`) `medium` 40 · 앞 돋보기 · 지우기 버튼입니다. 바 56 안이라 폰에서도 `medium` 을 씁니다(`large` 52 를 두지 않습니다). 1280 미만 웹에서는 칸 높이 40 은 그대로 두고 글만 16(`t5`)입니다 — iOS Safari 가 글이 16 보다 작은 입력칸에 초점이 가면 화면을 확대하기 때문입니다(Text Field 의 Size). 1280 이상 데스크톱 머리는 14(`t4`) 그대로이고, 앱도 14 입니다. 검색 화면에서는 ← 다음 6 에서 시작해 오른쪽 자리 앞 8 까지 늘어납니다 — 화면 이름 대신 칸이 서므로 보이지 않는 `h1` "검색" 을 둡니다. 데스크톱 머리에서는 본문 여백 32 에서 시작하는 폭 360 입니다. 칸 글자는 제목과 같이 글자 크기 설정을 1.2배까지만 따르고, 1.0 아래로는 줄이지 않습니다 — 더 커지면 칸이 바 56 을 넘기 때문입니다. 1.2배의 16 글은 19 · 줄 높이 26 이라 칸 40 · 바 56 안에 듭니다.
 
 [그림: 검색칸 — 검색 화면의 제목 자리 · 데스크톱 머리 왼쪽 360](../../site/components/specs/top-navigation.tsx#search-field)
 
@@ -309,7 +309,7 @@ import { TopNavigation, TopNavigationActions, TopNavigationBackButton, TopNaviga
 
 const scrollRef = useRef<HTMLDivElement>(null)
 
-{/* 제목 자리에 검색칸 — 보이지 않는 h1 "검색" 은 TopNavigationSearch 가 둔다. 상단 바 안이라 폰에서도 medium 40 */}
+{/* 제목 자리에 검색칸 — 보이지 않는 h1 "검색" 은 TopNavigationSearch 가 둔다. 상단 바 안이라 폰에서도 medium 40(1280 미만은 글 16) */}
 <TopNavigation>
   <TopNavigationBackButton fallbackHref="/desk" />
   <TopNavigationSearch>

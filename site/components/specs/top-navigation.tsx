@@ -49,6 +49,7 @@ import type { TopAction } from './nav-shared';
 import { TopIconButton, TopTextButton } from './nav-view';
 import { NotifyDesk } from './nav-notify';
 import { CardBenefitPhone, SEARCH_ROW_H, SearchBar, SearchPhone } from './nav-search';
+import { narrowMediumLook, textFieldLook } from './text-field-look';
 
 const T = () => NK().top;
 const MODES = ['light', 'dark'] as const;
@@ -745,10 +746,14 @@ const SearchField: Fig = ({ caption }) => {
   const k = NK();
   const H = t.height;
   const trailStart = PHONE - t.padX - t.icon.size;
+  // 칸 글 — 폰(1280 미만 웹)은 t5 16, 1280 이상 데스크톱 머리는 t4 14(input.yaml outline medium)
+  const tf = textFieldLook().input;
+  const phoneText = parseFloat(narrowMediumLook(tf).sizes.outline.medium.text.fontSize);
+  const deskText = parseFloat(tf.sizes.outline.medium.text.fontSize);
   return (
     <Figure caption={caption}>
       <div className="flex flex-col items-center gap-8 pt-4">
-        <BarBoard label={`거래 검색 — 제목 자리 · 화면 끝에서 ${t.types.standard.left} · 높이 ${t.search.height} · 오른쪽 자리 앞 ${t.title.gap}`}>
+        <BarBoard label={`거래 검색 — 제목 자리 · 화면 끝에서 ${t.types.standard.left} · 높이 ${t.search.height} · 글 ${phoneText} · 오른쪽 자리 앞 ${t.title.gap}`}>
           <SearchBar />
           <Band style={{ left: 0, top: H - 6, width: t.types.standard.left, height: 4 }} label={`${t.types.standard.left}`} tag="below" />
           <Band style={{ left: trailStart - t.title.gap, top: 8, width: t.title.gap, height: H - 16 }} label={`${t.title.gap}`} tag="above" />
@@ -763,7 +768,7 @@ const SearchField: Fig = ({ caption }) => {
               <Band style={{ left: 0, top: H + 8, width: k.margin, height: 4 }} label={`${k.margin}`} tag="below" />
               <Band style={{ left: k.margin, top: H + 8, width: t.search.desktopWidth, height: 4 }} label={`${t.search.desktopWidth}`} tag="below" />
             </div>
-            <Cap>데스크톱 머리 왼쪽(실제 크기) — 본문 여백 {k.margin} 에서 검색칸 {t.search.desktopWidth} · 높이 {t.search.height}</Cap>
+            <Cap>데스크톱 머리 왼쪽(1280 · 실제 크기) — 본문 여백 {k.margin} 에서 검색칸 {t.search.desktopWidth} · 높이 {t.search.height} · 글 {deskText}</Cap>
           </div>
         </Wide>
       </div>
