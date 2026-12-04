@@ -179,10 +179,12 @@ export function useBodyScroll() {
 
 // 본문 — 위로 스크롤되면 머리 아래 1px 선(안쪽 그림자). 머리가 없으면 선을 그리지 않는다.
 // 끝 흐림(fog — 축 scrollFog=on)을 걸면 위 · 아래가 늘 흐리고(gradient-fade-mask 마스크) 본문 안에 그만큼 여백 · 스크롤 여유를 둔다 — 넘쳤는지 재지 않는다.
+// fogMask 가 false 면 마스크만 걷고 여백 · 스크롤 여유는 그대로 둔다(Scroll Fog fog={false} — 검색 0건 · 실패 안내).
 // 멈춘 그림은 state 와 offset(위로 올린 만큼)을 준다. 여백은 낱낱 속성으로만 쓴다(줄임 속성과 섞지 않는다 — 링크로 들어올 때 지워진다)
 function Body({
   scroll,
   fog,
+  fogMask = true,
   padX,
   padTop = 0,
   trail = 0,
@@ -202,6 +204,7 @@ function Body({
 }: {
   scroll?: OvScroll;
   fog?: OvFog;
+  fogMask?: boolean;
   padX: number;
   padTop?: number;
   // 바닥이 없을 때 본문 아래 여백(YAML body.paddingBottom — 바닥이 없을 때만)
@@ -226,7 +229,7 @@ function Body({
     <div
       ref={bodyRef}
       data-ov-body=""
-      data-fog={fog ? '' : undefined}
+      data-fog={fog ? (fogMask ? '' : 'off') : undefined}
       tabIndex={live && focusable ? 0 : undefined}
       style={{
         position: 'relative',
@@ -241,7 +244,7 @@ function Body({
         paddingLeft: padX,
         scrollPaddingTop: fog ? fog.scrollTop : scrollTop,
         scrollPaddingBottom: fog ? fog.scrollBottom : scrollBottom,
-        ...(fog ? fogMaskStyle(fog.mask, { top: fog.top, bottom: fog.bottom }) : {}),
+        ...(fog && fogMask ? fogMaskStyle(fog.mask, { top: fog.top, bottom: fog.bottom }) : {}),
         outline: 'none',
         ...mark,
         ...style,
@@ -272,6 +275,8 @@ export type SheetSurfaceProps = {
   bodyPad?: boolean;
   // 본문 끝 흐림(축 scrollFog) — 넘칠 수 있는 본문(목록 · 긴 폼)에 건다. 걸면 늘 켜져 있다
   fog?: boolean;
+  // 끝 흐림 자리에서 마스크만 끈다(false) — 여백 · 스크롤 여유는 그대로(Scroll Fog fog={false} — 검색 0건 · 실패 안내)
+  fogMask?: boolean;
   // 본문 위에 붙는 칸 — 스크롤 상자(본문) 밖이라 흐리지 않고 스크롤해도 그 자리다(목록 위 찾기 칸). 좌우 여백은 본문과 같다
   top?: ReactNode;
   // 넘친 본문이 Tab 을 받을지 — 칸이 초점을 받아 스스로 보이게 스크롤되는 격자(roving)는 끈다(Tab 하나)
@@ -292,7 +297,7 @@ export type SheetSurfaceProps = {
 };
 
 export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(function SheetSurface(
-  { look, mode = 'auto', title, description, close = true, closeState, onClose, handle = false, onHandle, footer, children, bodyPad = true, fog = false, top, bodyTabStop = true, offset, safe = 0, maxHeight, titleId, descId, marks, decor, rootProps, style, bodyRef, bodyStyle },
+  { look, mode = 'auto', title, description, close = true, closeState, onClose, handle = false, onHandle, footer, children, bodyPad = true, fog = false, fogMask = true, top, bodyTabStop = true, offset, safe = 0, maxHeight, titleId, descId, marks, decor, rootProps, style, bodyRef, bodyStyle },
   ref,
 ) {
   const r = look.radius;
@@ -353,6 +358,7 @@ export const SheetSurface = forwardRef<HTMLDivElement, SheetSurfaceProps>(functi
       ) : null}
       <Body
         fog={fog ? look.fog : undefined}
+        fogMask={fogMask}
         padX={bodyPad ? look.body.padX : 0}
         padTop={inset}
         trail={footer ? footInset : look.body.padBottom}
@@ -526,6 +532,8 @@ export type PopoverSurfaceProps = {
   scroll?: ScrollState & { offset?: number };
   // 본문 끝 흐림(Scroll Fog overlayBody — Dialog 와 같다). 넘칠 수 있는 본문에 건다. 걸면 늘 켜져 있다
   fog?: boolean;
+  // 끝 흐림 자리에서 마스크만 끈다(false) — 여백 · 스크롤 여유는 그대로(Scroll Fog fog={false} — 검색 0건 · 실패 안내)
+  fogMask?: boolean;
   // 본문 좌우 여백 — 줄이 화면 여백을 가지는 목록(사람)은 뺀다
   bodyPad?: boolean;
   // 본문 위에 붙는 칸 — 스크롤 상자 밖(흐리지 않는다). 머리가 없으면 본문 위 여백이 이 칸 위로 간다
@@ -544,7 +552,7 @@ export type PopoverSurfaceProps = {
 };
 
 export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(function PopoverSurface(
-  { look, mode = 'auto', width, avail, title, description, close, closeState, onClose, footer, children, maxHeight, scroll, fog = false, bodyPad = true, top, bodyTabStop = true, titleId, descId, marks, decor, rootProps, style, bodyStyle },
+  { look, mode = 'auto', width, avail, title, description, close, closeState, onClose, footer, children, maxHeight, scroll, fog = false, fogMask = true, bodyPad = true, top, bodyTabStop = true, titleId, descId, marks, decor, rootProps, style, bodyStyle },
   ref,
 ) {
   const live = !scroll;
@@ -591,6 +599,7 @@ export const PopoverSurface = forwardRef<HTMLDivElement, PopoverSurfaceProps>(fu
       <Body
         scroll={look.scroll}
         fog={fog ? look.scroll.fog : undefined}
+        fogMask={fogMask}
         padX={bodyPad ? look.body.padX : 0}
         // 머리가 없는 고르는 패널 — 본문 위 여백(YAML body.paddingTop — 머리가 없을 때만). 위에 붙는 칸이 있으면 그 칸 위로 간다.
         // 머리 바로 아래면 위 안쪽(body.paddingTopBelowHeader)

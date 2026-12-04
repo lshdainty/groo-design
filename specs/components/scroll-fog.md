@@ -63,7 +63,7 @@
 
 스크롤을 시작하고 멈출 때마다 흐림이 나타났다 사라지면 화면이 깜빡입니다. 그래서 흐림은 스크롤 위치 · 넘침을 재지 않고 늘 켜 둡니다 — 처음 · 끝에 닿아도 그대로입니다. 넘친 쪽만 흐리는 방식은 두지 않습니다.
 
-걸지 말지는 넘침이 아니라 내용으로 정합니다 — 검색 결과 자리는 결과가 있을 때만 걸고 0건 · 실패 안내에는 걸지 않습니다([Searchable List](searchable-list.md) 의 "끝 흐림은 결과에만").
+걸지 말지는 넘침이 아니라 내용으로 정합니다 — 검색 결과 자리는 결과가 있을 때만 걸고 0건 · 실패 안내에는 걸지 않습니다([Searchable List](searchable-list.md) 의 "끝 흐림은 결과에만"). 끌 때는 같은 상자에서 `fog={false}` 로 흐림만 걷습니다 — 상자 · 안쪽 여백 · 스크롤 여유는 그대로라, 결과 ↔ 0건이 바뀌어도 상자를 갈아 끼우지 않고 안의 줄 · 초점 · 스크롤 위치가 그대로입니다.
 
 [그림: 처음 · 가운데 · 끝 — 흐림은 그대로, 끝에서는 빈 여백 위](../../site/components/specs/scroll-fog.tsx#always-guide)
 
@@ -89,6 +89,7 @@
 레시피 `recipes/shadcn/components/ui/scroll-fog.tsx` 를 씁니다. 아래 미리보기는 스펙 값으로 그린 모습입니다.
 
 - `ScrollFog` — `use`(`"box"` 기본 · `"row"` · `"overlayBody"` · `"page"`)가 방향 · 깊이 · 안쪽 여백 · 스크롤 여유를 정합니다. 이 상자가 곧 스크롤 상자입니다 — 높이 · 폭은 부르는 쪽이 정하고, 그 밖은 `div` 속성입니다. 안쪽 여백은 안쪽 감싸개에 둡니다(흐림 아래에 여백이 깔리게).
+- `fog`(기본 `true`) — `false` 면 흐림(마스크)만 걷고 상자 · 안쪽 여백 · 스크롤 여유는 그대로 둡니다(가로 `box` 의 좌우 여백도). 내용에 따라 걸고 끄는 자리 — 검색 결과 ↔ 0건 · 실패 안내 — 에 씁니다(`fog={results.length > 0}` 식).
 - 시트 · 대화상자 · 팝오버의 본문은 `scrollFog` 를 주어 켭니다 — `DialogBody` · `BottomSheetBody` · `ResponsiveDialogBody` · `PopoverBody` 이며, `use="overlayBody"` 와 같습니다.
 - 칩 줄(`ChipGroup layout="scroll"`)과 `ChipTabsList` 는 늘 `row` 흐림입니다 — 따로 켜지 않습니다.
 
@@ -160,6 +161,7 @@ import { ScrollFog } from "@/components/ui/scroll-fog"
 - 여백 없이 흐려 마지막 줄을 흐림 아래 남기기.
 - 칸 두셋뿐인 본문 · 탭 바 위 목록 화면에.
 - 부품이 제 안개를 가진 자리(Wheel Picker · Date Picker 이어지는 달)에 겹쳐 걸기.
+- 흐림을 끄려고 상자를 갈아 끼우거나 여백까지 걷기 — 같은 상자에서 `fog={false}` 로 흐림만 끕니다.
 
 ## Specification
 

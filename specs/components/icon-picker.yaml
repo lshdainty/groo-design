@@ -14,7 +14,7 @@ slots:
   trigger: 트리거 — Input Button. 라벨 "아이콘"(Field) · 앞 지금 아이콘 · 값 = 아이콘 이름 · 뒤 chevron-down
   surface: 여는 자리 — 1280 미만 Bottom Sheet("아이콘") · 이상 Popover(머리 없이 · 이름 "아이콘")
   search: 찾기 칸 — Input 밑줄형 · 앞 돋보기 · 지우기. 위에 붙는다
-  scroll: 스크롤 상자 — 묶음 머리 · 격자가 넘치면 이 안에서 스크롤한다(끝 흐림). 찾기 칸은 그 밖이라 늘 위에 있다
+  scroll: 스크롤 상자 — 묶음 머리 · 격자가 넘치면 이 안에서 스크롤한다(끝 흐림 — 격자가 있을 때만, 찾기 0건이면 흐림만 끈다). 찾기 칸은 그 밖이라 늘 위에 있다
   groupHeader: 묶음 머리 — "식비" · "카페" … 찾는 동안은 없다
   grid: 격자 — listbox. 칸 48 을 들어가는 만큼(폰 시트 6열 · 팝오버 7열)
   cell: 칸 — 48 · 모서리 12. 이름은 한국어 이름
@@ -112,7 +112,7 @@ rules:
       grid:
         columns: { value: 6, note: "폰 본문 312 ~ 342 — 48 × 6 + 4 × 5 = 308 이 들어간다. 본문이 308 보다 좁으면(320 폰) 들어가는 만큼(5열), 태블릿 시트(432)도 6열" }
       scroll:
-        scrollFog: { value: 켬, note: "격자가 넘친다 — Bottom Sheet 본문의 끝 흐림(Scroll Fog overlayBody, 위 20 · 아래 80 늘 켜짐). 찾기 칸은 스크롤 상자 밖이라 흐리지 않는다" }
+        scrollFog: { value: 켬, note: "격자가 넘친다 — Bottom Sheet 본문의 끝 흐림(Scroll Fog overlayBody, 위 20 · 아래 80 늘 켜짐). 찾기 칸은 스크롤 상자 밖이라 흐리지 않는다. 찾기 0건(Result Section)이면 같은 상자에서 흐림만 끈다 — 여백 · 스크롤 여유는 그대로(searchable-list.md 끝 흐림은 결과에만)" }
       search:
         height: { value: 40px, note: "최소 — 밑줄형 large(input.yaml minHeight) · 글 18 / 24 · 돋보기 24. 글이 커지면 칸이 따라 늘어난다" }
   - when: { surface: popover }
@@ -124,7 +124,7 @@ rules:
       grid:
         columns: { value: 7, note: "본문 360 = 48 × 7 + 4 × 6" }
       scroll:
-        scrollFog: { value: 켬, note: "격자가 넘친다 — Popover 본문의 끝 흐림(Scroll Fog overlayBody, 위 20 · 아래 80 늘 켜짐). 찾기 칸은 스크롤 상자 밖" }
+        scrollFog: { value: 켬, note: "격자가 넘친다 — Popover 본문의 끝 흐림(Scroll Fog overlayBody, 위 20 · 아래 80 늘 켜짐). 찾기 칸은 스크롤 상자 밖. 찾기 0건(Result Section)이면 같은 상자에서 흐림만 끈다 — 여백 · 스크롤 여유는 그대로" }
       search:
         height: { value: 34px, note: "최소 — 밑줄형 medium(input.yaml minHeight) · 글 16 / 22 · 돋보기 20. 글이 커지면 칸이 따라 늘어난다" }
 
