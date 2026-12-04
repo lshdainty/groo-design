@@ -3,6 +3,8 @@
 // 찾는 말("커피" · "월세" · "고양이")을 치면 세트(category-icons.yaml)를 거르고 치기를 멈추면 결과 수를 알린다. 격자에 초점을 두고 ← → ↑ ↓ 로 묶음을 넘어
 // 옮기고 Enter 로 고른다 — 고르면 바로 닫히고 초점은 트리거로. Esc 는 찾는 말이 있으면 먼저 지운다(초점은 찾기 칸).
 // 찾기 칸은 본문 위에 붙고(흐리지 않는다) 묶음 머리 · 격자는 끝 흐림 상자(본문) 안에서 스크롤한다. 찾기 0건이면 같은 상자에서 흐림만 끈다.
+// 시트 · 팝오버는 처음부터 가장 높은 높이(시트 화면 높이의 90% · 팝오버 최대 높이)로 고정한다(icon-picker.yaml surface.height — fixedHeight) —
+// 찾는 동안 결과 수가 바뀌어도 찾기 칸이 제자리이고, 0건 안내는 찾기 칸 바로 아래에 붙는다.
 // 값 · 모양은 icon-picker.yaml(icon-picker-view), 시트 · 팝오버는 overlay-live.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CategoryGlyph, IpGridView, IpListView, IpSearchView, type IpGridApi } from './icon-picker-view';
@@ -115,7 +117,7 @@ export function IconPickerDemo({ kit, mode = 'auto', surface = 'auto', value: va
       {wide ? (
         <PopoverLayer open={open} anchor={(btnRef.current?.closest('.psel-box') as HTMLElement | null) ?? null} look={ov.popover} mode={mode} align="start" ariaLabel={look.title} focusSelector="[data-autofocus]" onRequestClose={close}>
           {({ ref, rootProps, style, maxHeight, avail }) => (
-            <PopoverSurface ref={ref} rootProps={rootProps} style={style} maxHeight={maxHeight} avail={avail} width={look.popoverWidth} look={ov.popover} mode={mode} top={search} fog={look.surfaces.popover.fog} fogMask={!empty} bodyTabStop={false}>
+            <PopoverSurface ref={ref} rootProps={rootProps} style={{ ...style, height: maxHeight }} maxHeight={maxHeight} avail={avail} width={look.popoverWidth} look={ov.popover} mode={mode} top={search} fog={look.surfaces.popover.fog} fogMask={!empty} bodyTabStop={false}>
               {list}
             </PopoverSurface>
           )}
@@ -123,7 +125,7 @@ export function IconPickerDemo({ kit, mode = 'auto', surface = 'auto', value: va
       ) : (
         <ModalLayer open={open} kind="sheet" look={ov} mode={mode} outside="close" drag onRequestClose={close} labelledBy={titleId} returnFocus={() => btnRef.current} focusSelector="[data-autofocus]">
           {({ ref, rootProps, style, maxHeight }) => (
-            <SheetSurface ref={ref} rootProps={rootProps} style={style} maxHeight={maxHeight} look={ov.sheet} mode={mode} title={look.title} titleId={titleId} onClose={close} safe="env(safe-area-inset-bottom, 0px)" top={search} fog={look.surfaces.sheet.fog} fogMask={!empty} bodyTabStop={false}>
+            <SheetSurface ref={ref} rootProps={rootProps} style={{ ...style, height: maxHeight }} maxHeight={maxHeight} look={ov.sheet} mode={mode} title={look.title} titleId={titleId} onClose={close} safe="env(safe-area-inset-bottom, 0px)" top={search} fog={look.surfaces.sheet.fog} fogMask={!empty} bodyTabStop={false}>
               {list}
             </SheetSurface>
           )}

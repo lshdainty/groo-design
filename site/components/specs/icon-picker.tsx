@@ -57,10 +57,11 @@ function List({ surface, mode = 'auto', value = 'coffee', query = '', groups, ro
 }
 // 찾기 0건이면 끝 흐림 자리에서 마스크만 끈다(여백 · 스크롤 여유 그대로 — searchable-list.md "끝 흐림은 결과에만")
 const emptySearch = (query?: string) => !!query?.trim() && searchIcons(SET(), query).length === 0;
-type FrameProps = { mode?: Mode; children: ReactNode; h?: number; query?: string; focused?: boolean; searchPin?: ReactNode; offset?: number; decor?: OvDecor };
-function Sheet_({ mode = 'auto', children, h, query, focused, searchPin, offset, decor }: FrameProps) {
+// fixed — 폰 위 시트: 화면 높이의 90% 로 고정(icon-picker.yaml surface.height — bottom-sheet.yaml 축 fixedHeight). h 는 잘라 그린 판의 높이
+type FrameProps = { mode?: Mode; children: ReactNode; h?: number; fixed?: boolean; query?: string; focused?: boolean; searchPin?: ReactNode; offset?: number; decor?: OvDecor };
+function Sheet_({ mode = 'auto', children, h, fixed, query, focused, searchPin, offset, decor }: FrameProps) {
   return (
-    <SheetSurface look={ov().sheet} mode={mode} title={IP().title} top={<Search surface="sheet" mode={mode} query={query} focused={focused} pin={searchPin} />} fog={IP().surfaces.sheet.fog} fogMask={!emptySearch(query)} offset={offset} decor={decor} style={h ? { height: h } : undefined}>
+    <SheetSurface look={ov().sheet} mode={mode} title={IP().title} top={<Search surface="sheet" mode={mode} query={query} focused={focused} pin={searchPin} />} fog={IP().surfaces.sheet.fog} fogMask={!emptySearch(query)} offset={offset} decor={decor} style={fixed ? { height: `${ov().sheet.maxHeight * 100}%` } : h ? { height: h } : undefined}>
       {children}
     </SheetSurface>
   );
@@ -94,8 +95,9 @@ function AppScreen({ mode }: { mode: Mode }) {
   return (
     <Phone title="카테고리 추가" mode={mode} scale={0.52} h={720} screenW={360} bg="bg-layer-default" overlay={
       <DimView dim={ov().sheet.dim} mode={mode} place="end">
-        <Sheet_ mode={mode} h={560}>
-          <List surface="sheet" mode={mode} groups={['식비', '카페', '교통']} />
+        {/* 화면 높이의 90% — 찾지 않을 때는 148개 격자가 넘친다(멈춘 그림은 본문에서 자른다) */}
+        <Sheet_ mode={mode} fixed>
+          <List surface="sheet" mode={mode} groups={['식비', '카페', '교통', '주거']} />
         </Sheet_>
       </DimView>
     }>

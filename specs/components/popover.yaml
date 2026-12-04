@@ -33,7 +33,7 @@ rules:
       root:
         minWidth: { value: 320px, note: "가용 폭(화면 − 좌우 16)보다 넓지 않게" }
         maxWidth: { value: 480px, note: "가용 폭까지" }
-        maxHeight: { value: 600px, note: "가용 높이까지 — 넘치면 본문만 스크롤. Searchable List 를 담은 팝오버는 처음부터 이 높이로 고정한다(fixedHeight — searchable-list.md)" }
+        maxHeight: { value: 600px, note: "가용 높이까지 — 넘치면 본문만 스크롤. Searchable List 를 담은 팝오버 · Icon Picker 의 아이콘 팝오버는 처음부터 이 높이로 고정한다(fixedHeight — searchable-list.md · icon-picker.md)" }
         radius: $radius-r5
         background: $color-bg-layer-floating
         shadow: $shadow-s3

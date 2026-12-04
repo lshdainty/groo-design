@@ -19,7 +19,7 @@ lucide 전체를 열지 않고 카테고리에 쓸 아이콘만 묶음으로 둡
 [그림: 트리거(라벨 · 지금 아이콘 · 이름) · 시트 · 찾기 칸 · 묶음 머리 · 칸 48 · 고른 칸](../../site/components/specs/icon-picker.tsx#anatomy)
 
 | ⓐ Trigger | 트리거 — Input Button(줄 칸 폼에서는 줄 — 아래 "트리거")입니다. 라벨 "아이콘", 앞에 지금 아이콘, 값은 그 이름("커피")입니다. |
-| ⓑ Surface | 여는 자리 — 1280 미만 Bottom Sheet("아이콘") · 이상 Popover. |
+| ⓑ Surface | 여는 자리 — 1280 미만 Bottom Sheet("아이콘") · 이상 Popover. 처음부터 가장 높은 높이로 고정합니다. |
 | ⓒ Search | 찾기 칸 — Input 밑줄형 · 앞 돋보기 · 지우기, 위에 붙습니다. |
 | ⓓ Group Header | 묶음 머리 — "식비" · "카페" … 찾는 동안은 없습니다. |
 | ⓔ Cell | 칸 — 48 · 아이콘 24. 이름은 한국어 이름입니다. |
@@ -42,6 +42,8 @@ lucide 전체를 열지 않고 카테고리에 쓸 아이콘만 묶음으로 둡
 ### 여는 자리
 
 1280 미만 · 앱은 [Bottom Sheet](bottom-sheet.md)(제목 "아이콘" · 닫기), 1280 이상은 [Popover](popover.md)(머리 없이 · 이름 "아이콘" · 폭 408)입니다(Input Button 의 경계). 고르면 바로 닫힙니다 — "완료" 를 두지 않습니다(Input Button 의 "목록은 누르면 바로").
+
+높이는 처음부터 가장 높게 고정합니다 — 시트는 화면 높이의 90%, 팝오버는 최대 높이(600 과 남은 공간 중 작은 쪽)로 열고, 찾는 동안(결과 몇 개 · 0건) 바꾸지 않습니다([Searchable List](searchable-list.md) 의 "높이는 처음부터 가장 높게"). 내용만큼이면 찾는 말에 따라 결과 수가 바뀌어 표면이 줄고 늘며 찾기 칸이 오르내리기 때문입니다. 찾지 않을 때는 148개 격자가 넘쳐 원래 이 높이이고, 찾는 결과가 적으면 아래가 빕니다. 웹 · 레시피는 `BottomSheetContent` · `PopoverContent` 에 `fixedHeight` 를 주고, 앱은 `PBottomSheet.show(fixedHeight: true)` 로 엽니다.
 
 [그림: 폰 시트 6열 · 데스크톱 팝오버 7열](../../site/components/specs/icon-picker.tsx#surface)
 
@@ -93,9 +95,9 @@ lucide 전체를 열지 않고 카테고리에 쓸 아이콘만 묶음으로 둡
 
 ### 찾기
 
-찾기 칸은 [Input](input.md) 밑줄형입니다 — 시트 large 40 · 팝오버 medium 34, 앞 돋보기 · 지우기, placeholder "아이콘 이름 검색", 이름 "아이콘 검색". 치는 대로 세트를 거릅니다 — 찾는 말과 이름 · 찾는 말 · lucide 이름을 소문자로 바꾸고 공백을 뺀 뒤 부분 일치입니다("커피" → 커피 · 원두, "월세" → 집, "coffee" → 커피). 결과는 세트 차례 그대로 묶음 머리 없이 늘어놓고, 개수는 화면 밖으로 알립니다("검색 결과 2개"). 0건이면 격자 자리에 [Result Section](result-section.md) `medium` — "'{검색어}'에 대한 아이콘이 없어요" 를 둡니다. 0건에는 끝 흐림을 걸지 않습니다 — 흐림은 격자가 더 이어진다는 표시라 이어질 격자가 없는 자리에는 맞지 않기 때문입니다. 스크롤 상자는 그대로 두고 흐림만 끕니다(여백 · 스크롤 여유 그대로 — [Searchable List](searchable-list.md) 의 "끝 흐림은 결과에만").
+찾기 칸은 [Input](input.md) 밑줄형입니다 — 시트 large 40 · 팝오버 medium 34, 앞 돋보기 · 지우기, placeholder "아이콘 이름 검색", 이름 "아이콘 검색". 치는 대로 세트를 거릅니다 — 찾는 말과 이름 · 찾는 말 · lucide 이름을 소문자로 바꾸고 공백을 뺀 뒤 부분 일치입니다("커피" → 커피 · 원두, "월세" → 집, "coffee" → 커피). 결과는 세트 차례 그대로 묶음 머리 없이 늘어놓고, 개수는 화면 밖으로 알립니다("검색 결과 2개"). 0건이면 격자 자리 위, 찾기 칸 바로 아래에 [Result Section](result-section.md) `medium` — "'{검색어}'에 대한 아이콘이 없어요" 를 둡니다. 높이를 고정한 시트 · 팝오버에서도 남은 자리의 세로 가운데로 내리지 않습니다 — 폰에서 키보드가 올라와도 안내가 보이기 때문입니다(Searchable List 의 "결과 없음 · 실패 · 불러오는 동안"). 0건에는 끝 흐림을 걸지 않습니다 — 흐림은 격자가 더 이어진다는 표시라 이어질 격자가 없는 자리에는 맞지 않기 때문입니다. 스크롤 상자는 그대로 두고 흐림만 끕니다(여백 · 스크롤 여유 그대로 — [Searchable List](searchable-list.md) 의 "끝 흐림은 결과에만").
 
-[그림: "커피" → 커피 · 원두 · "월세" → 집 · "유니콘" → 결과 없음(끝 흐림 없음)](../../site/components/specs/icon-picker.tsx#search)
+[그림: "커피" → 커피 · 원두 · "월세" → 집 · "유니콘" → 결과 없음(찾기 칸 바로 아래 · 끝 흐림 없음) — 시트 높이 그대로](../../site/components/specs/icon-picker.tsx#search)
 
 [표: 찾기 칸](icon-picker.yaml#base.enabled@search)
 
@@ -166,7 +168,7 @@ lucide 전체를 열지 않습니다 — 첫 화면이 "a-arrow-down …" 이 �
 
 레시피 `recipes/shadcn/components/ui/icon-picker.tsx` 를 [Field](field.md) 안에 둡니다 — 트리거는 레시피 `input-button.tsx`(InputButton · `useInputButtonSurface`), 시트 · 팝오버는 `bottom-sheet.tsx` · `popover.tsx`, 찾기 칸은 `input.tsx` 입니다. 세트는 `recipes/shadcn/lib/category-icons.ts` — `category-icons.yaml` 에서 `scripts/gen-category-icons.mjs` 가 만든 표(`npm run gen:category-icons` — `institution-colors` 와 같은 틀, `npm run verify` 의 `check:category-icons` 가 어긋나면 멈춥니다)와 찾기 함수입니다. 세트 밖에 저장된 아이콘은 lucide 의 `DynamicIcon` 으로 그리고, lucide 에도 없는 이름이면 기본 태그로 그립니다. 아래 미리보기는 스펙 값으로 그린 모습입니다.
 
-- `IconPicker` — 트리거 + 여는 자리 + 찾기 + 격자. `value`(저장된 lucide 이름 — `null` · `""` 이면 태그) · `onValueChange(id)`(고르면 — 닫는 것은 스스로 한다) · `size`(트리거 — `"responsive"` 기본 · `"large"` · `"medium"`) · `disabled` · `id`. Field 안이면 라벨이 이름이 되고 오류 · 막힘을 받습니다(Input Button). 2차원 화살표 · 결과 수 알림 · 결과 없음(끝 흐림을 끕니다 — `ScrollFog fog={false}`) · 고른 칸 스크롤을 스스로 합니다.
+- `IconPicker` — 트리거 + 여는 자리 + 찾기 + 격자. `value`(저장된 lucide 이름 — `null` · `""` 이면 태그) · `onValueChange(id)`(고르면 — 닫는 것은 스스로 한다) · `size`(트리거 — `"responsive"` 기본 · `"large"` · `"medium"`) · `disabled` · `id`. Field 안이면 라벨이 이름이 되고 오류 · 막힘을 받습니다(Input Button). 시트 · 팝오버는 스스로 `fixedHeight` 로 엽니다(시트 화면 높이의 90% · 팝오버 최대 높이 — 찾기 칸 아래 남은 높이를 격자 스크롤이 채웁니다). 2차원 화살표 · 결과 수 알림 · 결과 없음(끝 흐림을 끕니다 — `ScrollFog fog={false}`) · 고른 칸 스크롤을 스스로 합니다.
 - `category-icons.ts` — `CATEGORY_ICONS`(세트 — `{ id, group, name, aliases, lucideAliases? }`) · `CATEGORY_ICON_GROUPS`(묶음 차례) · `DEFAULT_CATEGORY_ICON`(`"tag"`) · `findCategoryIcon(id)`(id 또는 `lucideAliases` 로 찾습니다 — 세트 밖이면 `null`) · `searchCategoryIcons(query)`(이름 · 찾는 말 · id 부분 일치, 세트 차례).
 
 ### 카테고리 — 아이콘
@@ -203,11 +205,11 @@ searchCategoryIcons("월세").map((it) => it.name) // ["집"]
 
 | 인터랙션 | 동작 |
 |---|---|
-| 트리거 누르기 · `Enter` · `Space` | 1280 미만 시트 · 이상 팝오버를 엽니다. 초점은 고른 칸(없으면 첫 칸), 고른 칸이 보이게 스크롤 |
+| 트리거 누르기 · `Enter` · `Space` | 1280 미만 시트 · 이상 팝오버를 가장 높은 높이로 엽니다(시트 화면 높이의 90% · 팝오버 최대 높이). 초점은 고른 칸(없으면 첫 칸), 고른 칸이 보이게 스크롤 |
 | 칸 누르기 · `Enter` · `Space` | 그 아이콘을 고르고(`onValueChange`) 닫습니다 — 초점은 트리거로 |
 | `←` `→` · `↑` `↓` · `Home` · `End` | 격자 안에서 옮깁니다(고르지 않습니다) — 2차원, 묶음을 넘습니다 |
 | `Tab` | 격자에 한 번 — 찾기 칸 ↔ 격자 ↔ (시트) 닫기 |
-| 찾기 칸에 치기 | 치는 대로 거릅니다 — 결과 수를 한 번 알리고, 0건은 Result Section(끝 흐림을 끕니다) |
+| 찾기 칸에 치기 | 치는 대로 거릅니다 — 시트 · 팝오버 높이와 찾기 칸 자리는 그대로입니다. 결과 수를 한 번 알리고, 0건은 찾기 칸 바로 아래 Result Section(끝 흐림을 끕니다) |
 | 찾기 칸에서 `↓` | 격자의 첫 칸으로 |
 | `Esc` | 찾는 말이 있으면 지우고, 비었으면 닫습니다(값은 그대로) — 초점은 트리거로 |
 | 글자 크기 설정 | 묶음 머리 · 찾기 칸 글은 글자 크기 설정을 따라 커지고, 찾기 칸은 높이가 따라 늘어납니다. 칸 · 칸 아이콘은 px 로 그대로라 격자의 열 수가 바뀌지 않습니다. |
@@ -236,6 +238,8 @@ searchCategoryIcons("월세").map((it) => it.name) // ["집"]
 - 칸 48 · 아이콘 24, 고른 칸은 안쪽 2px 짙은 테두리.
 - 트리거는 Input Button — 지금 아이콘 + 그 이름.
 - 1280 미만은 시트, 이상은 팝오버 — 고르면 바로 닫습니다.
+- 시트는 화면 높이의 90%, 팝오버는 최대 높이로 처음부터 고정합니다(`fixedHeight`) — 찾는 동안 찾기 칸이 제자리에 있습니다.
+- 찾기 0건 안내는 찾기 칸 바로 아래(격자 자리 위)에 둡니다.
 - 격자는 2차원 화살표, 결과 수를 알립니다.
 
 ### ❌ Don't
@@ -247,6 +251,8 @@ searchCategoryIcons("월세").map((it) => it.name) // ["집"]
 - 세트 밖으로 저장된 아이콘을 몰래 바꾸기.
 - 트리거에 아이콘만 두고 이름을 빼기.
 - 찾기 0건 안내에 끝 흐림을 걸기.
+- 시트 · 팝오버를 내용만큼 두기 — 찾는 결과 수에 따라 표면이 줄고 늘어 찾기 칸이 오르내립니다.
+- 찾기 0건 안내를 남은 자리의 세로 가운데로 내리기.
 
 ## Specification
 
