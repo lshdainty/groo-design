@@ -165,8 +165,11 @@ function skeletonLook(): SkeletonLook {
   const retry = numIn(String(unbox(v['region.retry'])), /(\d+)/, `${F} region.retry`);
   const retryDelays = [...noteOf(v['region.retry']).matchAll(/(\d+)초/g)].slice(0, retry).map((m) => Number(m[1]) * 1000);
   if (retryDelays.length !== retry) throw new Error(`${F} region.retry 비고의 간격(${retryDelays.join(', ')})이 ${retry}번이 아니다`);
-  const region = { showAfter: ms('showAfter'), slowAfter: ms('slowAfter'), timeout: ms('timeout'), retry, retryDelays };
+  const region = { showAfter: ms('showAfter'), slowAfter: ms('slowAfter'), timeout: ms('timeout'), offlineTimeout: ms('offlineTimeout'), retry, retryDelays };
   if (!(region.showAfter < region.slowAfter && region.slowAfter < region.timeout)) throw new Error(`${F} region 의 시간표 순서가 맞지 않는다`);
+  // 연결 없음 — 다시 시도(1초 · 2초 뒤)의 끝에 실패. 오래 걸림 글 전이라 그 글이 나오지 않는다
+  same(region.offlineTimeout, retryDelays.reduce((a, b) => a + b, 0), `${F} region.offlineTimeout — 다시 시도 간격의 합`);
+  if (!(region.showAfter < region.offlineTimeout && region.offlineTimeout < region.slowAfter)) throw new Error(`${F} region.offlineTimeout 이 showAfter 와 slowAfter 사이가 아니다 — 그림의 연결 없음 막대를 고친다`);
   same(numIn(noteOf(v['region.timeout']), /(\d+)초/, `${F} region.timeout 비고`) * 1000, region.timeout, `${F} region.timeout 비고의 초`);
   return {
     radius,

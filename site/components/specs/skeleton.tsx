@@ -17,7 +17,7 @@ import { SK_RADII, type SkRadius, type SkText } from './loading-look';
 import { imageFrameLook, imageFrameRadius } from './image-look';
 import { SkeletonListDemo, SkeletonPeriodDemo } from './loading-demos';
 import { SkeletonPlayground } from './loading-playground';
-import { Bone, CardBox, Circle, L, LdPhone, MonthNav, SCREEN, SK_ROW, SlowText, SpendHead, StatRows, TimelineBar, TxList, TxSkeletonRows, keepMark, ldCard, rowDims, type Fig } from './loading-screens';
+import { Bone, CardBox, Circle, L, LdPhone, MonthNav, OfflineTimelineBar, SCREEN, SK_ROW, SlowText, SpendHead, StatRows, TimelineBar, TxList, TxSkeletonRows, keepMark, ldCard, rowDims, type Fig } from './loading-screens';
 import { Band, Legend, Note, Pin, Shot } from './overlay-screens';
 
 const sk = () => L().skeleton;
@@ -468,7 +468,10 @@ const Timeline: Fig = ({ caption }) => {
   return (
     <Figure caption={caption}>
       <div className="flex flex-col items-center gap-5">
-        <TimelineBar width={560} labels={['틀만', '스켈레톤 · 원', '+ 오래 걸림 글', '실패 + 다시 시도']} />
+        <div className="flex w-full flex-col items-center gap-3">
+          <TimelineBar width={560} labels={['틀만', '스켈레톤 · 원', '+ 오래 걸림 글', '실패 + 다시 시도']} />
+          <OfflineTimelineBar width={560} title={`연결 없음 — ${r.retryDelays.map(s).join(' · ')} 뒤 다시 시도하고 끝나면 실패(오래 걸림 글 없음)`} labels={['틀만', '스켈레톤', '실패 + 다시 시도']} />
+        </div>
         <div className="grid grid-cols-1 gap-5 rounded-2xl p-4 sm:grid-cols-[270px_270px]" style={{ background: rc('bg-layer-basement') }}>
           <Shot strong={`0 ~ ${s(r.showAfter)}`} cap="틀만 — 데이터 자리는 보이지 않게 그려 높이를 지킵니다(점선)">
             <RecentCard phase="quiet" />
