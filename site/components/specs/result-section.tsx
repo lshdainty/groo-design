@@ -284,6 +284,31 @@ const ButtonsGuide: Fig = ({ caption }) => {
   );
 };
 
+// 화면 오류 — 셸 안은 본문 자리에(앱 틀은 남긴다), 앱 첫 실행의 연결 오류는 스플래시 자리(셸 밖 흰 면)에 결과 + 바닥 large 버튼 하나
+const SCREEN_ERROR = { kind: 'failure' as const, title: '문제가 생겼어요', primary: { label: '다시 시도' } };
+const OFFLINE_START = { kind: 'failure' as const, title: '연결할 수 없어요', description: '인터넷 연결을 확인하고 다시 시도해주세요.' };
+const ScreenErrorGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <Pair wide>
+      <Verdict ok note="셸 안 — 상단 바 · 탭 바는 두고 본문 자리에만 실패를 그립니다. 다른 메뉴로 갈 수 있습니다">
+        <ResultPhone mode="auto" title="캘린더" scale={0.5}>
+          <R size="large" {...SCREEN_ERROR} />
+        </ResultPhone>
+      </Verdict>
+      <Verdict ok note="앱 첫 실행의 연결 오류 — 스플래시 자리(셸 밖)에 결과와 바닥 버튼 하나">
+        <ResultPhone mode="auto" scale={0.5} tabs={false} bottom={cta('다시 시도', 'auto')}>
+          <R size="large" {...OFFLINE_START} />
+        </ResultPhone>
+      </Verdict>
+      <Verdict ok={false} note="셸 안 화면의 실패가 앱 틀까지 덮습니다 — 탭 바가 사라져 다른 메뉴로 갈 길이 없습니다">
+        <ResultPhone mode="auto" scale={0.5} tabs={false}>
+          <R size="large" {...SCREEN_ERROR} />
+        </ResultPhone>
+      </Verdict>
+    </Pair>
+  </Panel>
+);
+
 // 비어 있는 까닭마다 — 처음은 할 일 + 첫 버튼, 걸러서 0건은 조건 탓을 말하고 버튼 없이(지우기는 필터 바 맨 앞), 검색 0건은 검색어로
 const FIRST = { kind: 'empty' as const, icon: 'receipt-text' as const, title: '아직 기록한 거래가 없어요', description: '거래를 기록하면 날짜별로 여기에 모여요.', primary: { label: '거래 추가' } };
 const FILTERED = { kind: 'empty' as const, icon: 'funnel-x' as const, title: '조건에 맞는 거래가 없어요', description: '조건을 바꾸거나 지워 보세요.' };
@@ -362,6 +387,7 @@ export const resultSectionFigures: Record<string, Fig> = {
   kinds: Kinds,
   'failure-guide': FailureGuide,
   'buttons-guide': ButtonsGuide,
+  'screen-error-guide': ScreenErrorGuide,
   'empty-guide': EmptyGuide,
   'ex-empty': ExEmpty,
   'ex-failure': ExFailure,
