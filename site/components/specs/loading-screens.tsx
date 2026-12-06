@@ -159,5 +159,35 @@ export function TimelineBar({ mode = 'auto', width = 560, labels }: { mode?: Mod
   );
 }
 
+// ── 연결 없음 막대 — 0 · showAfter · offlineTimeout(skeleton.yaml region), 위 시간표 막대와 같은 눈금 ─────────
+export function OfflineTimelineBar({ mode = 'auto', width = 560, title, labels }: { mode?: Mode; width?: number; title: string; labels: [string, string, string] }) {
+  const r = L().skeleton.region;
+  const end = r.timeout * 1.2;
+  const at = (ms: number) => (ms / end) * 100;
+  const segs: [number, number, string, string][] = [
+    [0, r.showAfter, labels[0], 'bg-layer-basement'],
+    [r.showAfter, r.offlineTimeout, labels[1], 'bg-neutral-weak'],
+    [r.offlineTimeout, end, labels[2], 'bg-critical-weak'],
+  ];
+  return (
+    <div style={{ position: 'relative', width, maxWidth: '100%' }}>
+      <div style={{ marginBottom: 4, fontSize: 11, lineHeight: '16px', color: rc('fg-neutral-subtle', mode) }}>{title}</div>
+      <div style={{ position: 'relative', paddingTop: 20 }}>
+        <span style={{ position: 'absolute', top: 0, left: `${at(r.offlineTimeout)}%`, transform: 'translateX(-50%)', fontSize: 11, lineHeight: '16px', color: rc('fg-neutral-subtle', mode), whiteSpace: 'nowrap' }}>
+          약 {r.offlineTimeout / 1000}초
+        </span>
+        <div style={{ display: 'flex', borderRadius: 8, overflow: 'hidden' }}>
+          {segs.map(([a, b, t, bg]) => (
+            <span key={t} style={{ width: `${at(b) - at(a)}%`, minHeight: 32, boxSizing: 'border-box', display: 'flex', alignItems: 'center', padding: '4px 6px', background: rc(bg, mode), borderRight: `2px solid ${rc('bg-layer-default', mode)}`, fontSize: 11, lineHeight: '14px', color: rc('fg-neutral', mode) }}>
+              {t}
+            </span>
+          ))}
+        </div>
+        <span aria-hidden style={{ position: 'absolute', top: 20, bottom: 0, left: `${at(r.offlineTimeout)}%`, borderLeft: `2px dashed ${rc('stroke-critical-solid', mode)}` }} />
+      </div>
+    </div>
+  );
+}
+
 // 자리 표시 — 0 ~ 1초에 보이지 않게 그린 데이터 자리(높이는 지킨다)를 그림에서만 점선으로
 export const keepMark: CSSProperties = { outline: `1px dashed ${MARK_LINE}`, outlineOffset: -1 };

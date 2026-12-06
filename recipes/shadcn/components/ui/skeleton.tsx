@@ -24,6 +24,13 @@ import { ProgressCircle } from "@/components/ui/progress-circle";
  *                     영역에 밖에서 센 시간을 넘길 때(LoadingRegion 의 phase) 쓴다
  *   LOADING_TIMING    { showAfter 1000 · slowAfter 5000 · timeout 10000 · retryDelays [1000, 2000] } — 요청 설정에도 쓴다
  *
+ * 연결 없음(skeleton.yaml 의 region.offlineTimeout) — 읽기에서 연결이 없다고 확실히 알면(앱 연결 오류 · 웹 navigator.onLine 이
+ *   false) 10초를 기다리지 않고 다시 시도(retryDelays 1초 · 2초)의 끝, 약 3초에 실패다. 오래 걸림 글은 나오지 않는다. 그 사이
+ *   망이 돌아오면(online) 보내고 결과를 보인다. 이 판단과 끊기는 레시피가 아니라 조회 층(react-query 의 retry ·
+ *   networkMode "always" — 기본 online 은 오프라인이면 요청을 멈춰(paused) 시간표가 돌지 않고 실패가 끝내 오지 않는다 —, 요청 제한을
+ *   거는 쪽 — 부르는 제품 코드)이 맡는다. 쓰기(mutations)도 networkMode "always" 다 — 멈춰 두었다 망이 돌아오면 저절로 보내지 않고
+ *   그냥 실패로 알린다. 레시피는 그 결과를 failed 로 받아 그릴 뿐이고, 3초 실패 때는 phase 가 "waiting" 이라 오래 걸림 글이 붙지 않는다.
+ *
  * 면 — bg-neutral-weak. 흰 면(bg-layer-default · bg-layer-floating) 위에만 둔다 — 페이지 바탕(bg-layer-basement)과 같은 색이라
  *   바탕 위에서는 사라진다. 바탕 위의 자리는 카드 면을 먼저 그리고 그 안에 둔다.
  * 반짝임 — 면과 같은 크기의 흰 띠(gradient-shimmer-neutral · 다크 gradient-shimmer-neutral-dark)가 자기 폭만큼 왼쪽 밖에서 오른쪽
@@ -35,7 +42,8 @@ import { ProgressCircle } from "@/components/ui/progress-circle";
  *
  * 기다리는 영역(LoadingRegion) — skeleton.yaml 의 region
  *   pending   처음 받는 중 — 보일 내용이 아직 없다. 내용이 이미 있으면(같은 내용을 다시 받는 중) pending 이 아니다 — 내용을 그대로 둔다
- *   failed    내용 없이 실패 — failure 를 그린다. 10초 요청 제한도 실패다(요청을 끊는 것은 제품의 요청 설정 — LOADING_TIMING.timeout)
+ *   failed    내용 없이 실패 — failure 를 그린다. 10초 요청 제한도 실패다(요청을 끊는 것은 제품의 요청 설정 — LOADING_TIMING.timeout).
+ *             연결이 없을 때의 약 3초 실패도 조회 층이 failed 로 넘긴다(위 "연결 없음")
  *   fallback  기다리는 동안의 모습 — 스켈레톤(틀은 그리고 데이터 자리만), 또는 "circle"(영역 가운데 Progress Circle 40)
  *   failure   실패 때 — Result Section failure + "다시 시도"
  *   children  내용

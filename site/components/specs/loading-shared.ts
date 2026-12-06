@@ -42,7 +42,8 @@ export type SkeletonLook = {
     reveal: LdMotion;
   };
   // 기다리는 영역의 시간표(ms) · 다시 시도
-  region: { showAfter: number; slowAfter: number; timeout: number; retry: number; retryDelays: number[] };
+  // offlineTimeout — 연결이 없다고 확실히 알 때의 실패(다시 시도의 끝)
+  region: { showAfter: number; slowAfter: number; timeout: number; offlineTimeout: number; retry: number; retryDelays: number[] };
   // 오래 걸림 글
   // padX — 기본 0(내용 카드는 카드의 24 가 맡는다), padXList — 목록 카드(body list) 바로 아래 영역의 좌우(24 — 글 · 실패 Result Section)
   slowText: LdType & { color: LdColor; gap: number; padX: number; padXList: number };

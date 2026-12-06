@@ -6,7 +6,8 @@
 # bg-layer-floating) 위에만 둔다 — 페이지 바탕(bg-layer-basement) 위에서는 같은 색이라 1.00:1 로 사라진다.
 #
 # region 은 기다리는 영역이다 — 스켈레톤 · Progress Circle 을 담는 데이터 자리 하나(쿼리 하나)의 시간표(1초 · 5초 · 10초) ·
-# 요청 제한 · 다시 시도. 시간표는 skeleton.md 의 "기다리는 동안" 한 곳에 적고 progress-circle.md · result-section.md 가 가리킨다.
+# 요청 제한 · 다시 시도. 연결이 없다고 확실히 알면(offlineTimeout) 10초를 기다리지 않고 다시 시도의 끝(약 3초)에 실패다.
+# 시간표는 skeleton.md 의 "기다리는 동안" 한 곳에 적고 progress-circle.md · result-section.md 가 가리킨다.
 #
 #   - 면은 bg-neutral-weak(gray-200 #F5F6FA · 다크 gray-300 #353B4D).
 #   - 모션 줄이기면 띠가 멈춘다.
@@ -57,6 +58,7 @@ rules:
         slowAfter: { value: 5000ms, note: "오래 걸림 글을 더합니다 — 스켈레톤 · 원은 그대로입니다. 보조 기술에 한 번 정중하게 읽힙니다" }
         timeout: { value: 10000ms, note: "요청 제한 — 처음 요청부터 다시 시도까지 합쳐 10초. 넘으면 끊고 실패(Result Section failure + \"다시 시도\")입니다. 올리기 · 받기는 진행이 10초 멈추면 실패입니다" }
         retry: { value: 2번, note: "읽기(불러오기)만 · 1초 · 2초 뒤 · 10초 안에서만. 다시 해도 같은 오류(4xx — 권한 · 없음 · 잘못된 요청)와 쓰기(저장 · 삭제)는 다시 보내지 않습니다" }
+        offlineTimeout: { value: 3000ms, note: "연결이 없다고 확실히 알 때(앱 연결 오류 · 웹 navigator.onLine 이 false)의 읽기 실패 — 1초 · 2초 뒤 다시 시도한 끝입니다. 오래 걸림 글 없이 실패(Result Section failure + \"다시 시도\")로 바꿉니다. 그 사이 망이 돌아오면(웹 online) 보내고 결과를 보입니다. 느린 망 · 응답 없음은 timeout 을 따릅니다" }
       slowText:
         typography: $text-t4
         fontWeight: 400
