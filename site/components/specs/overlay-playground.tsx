@@ -442,7 +442,7 @@ type AlertPick = 'horizontal' | 'vertical' | 'single';
 const ALERT_TEXT: Record<AlertPick, { title: string; short: string; long: string; cancel?: string; confirm: string; noTitle: string }> = {
   horizontal: { title: '거래를 삭제할까요?', short: '삭제한 거래는 되돌릴 수 없어요.', long: '삭제한 거래는 되돌릴 수 없어요. 이 거래로 맞춘 예산과 카드 실적도 다시 계산해요.', cancel: '취소', confirm: '삭제', noTitle: '거래 삭제' },
   vertical: { title: '관심 그룹을 삭제할까요?', short: '그룹에 담은 종목 12개도 함께 빠져요.', long: '그룹에 담은 종목 12개도 함께 빠져요. 빠진 종목은 전체 종목에서 다시 담을 수 있어요.', cancel: '취소', confirm: '그룹과 종목 함께 삭제', noTitle: '관심 그룹 삭제' },
-  single: { title: '저장하지 못했어요', short: '연결을 확인하고 다시 저장해 주세요.', long: '연결이 끊겨 거래를 저장하지 못했어요. 쓴 내용은 그대로 있으니 연결을 확인하고 다시 저장해 주세요.', confirm: '다시 저장', noTitle: '저장 실패' },
+  single: { title: '저장하지 못했어요', short: '연결을 확인하고 다시 저장해주세요.', long: '연결이 끊겨 거래를 저장하지 못했어요. 쓴 내용은 그대로 있으니 연결을 확인하고 다시 저장해주세요.', confirm: '다시 저장', noTitle: '저장 실패' },
 };
 
 function alertCode(pick: AlertPick, o: { critical: boolean; title: boolean; long: boolean }) {

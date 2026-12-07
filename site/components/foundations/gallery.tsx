@@ -242,7 +242,7 @@ function InclusiveThumb() {
       <span className="flex flex-col gap-1">
         <span className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: c('fg-critical') }}>
           <span className="flex h-4 w-4 items-center justify-center rounded-full text-[11px] text-white" style={{ background: c('bg-critical-solid') }}>!</span>
-          금액을 입력해 주세요
+          금액을 입력해주세요
         </span>
         <span className="text-[12px]" style={{ color: SUBTLE() }}>색과 글로 함께 알립니다</span>
       </span>

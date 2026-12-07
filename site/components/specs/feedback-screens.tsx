@@ -140,7 +140,7 @@ export function SnackDock({ children, gap = 8, style }: { children: ReactNode; g
 }
 
 // Desk 거래 추가 시트 — 저장에 실패하면 폼은 연 채로 맨 위에 Callout(critical). 시트는 Bottom Sheet(overlay-look)다
-export const SAVE_FAIL = '저장하지 못했어요. 입력한 내용은 그대로 있어요. 잠시 뒤 다시 저장해 주세요.';
+export const SAVE_FAIL = '저장하지 못했어요. 입력한 내용은 그대로 있어요. 잠시 뒤 다시 저장해주세요.';
 export function TxSheet({ mode, error = true }: { mode: Mode; error?: boolean }) {
   const lk = desk();
   const o = overlayLook();

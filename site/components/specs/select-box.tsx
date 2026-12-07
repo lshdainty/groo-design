@@ -422,7 +422,7 @@ const Group: Fig = ({ caption }) => (
         <Label id="sb-group-flex">가변 부여 여부</Label>
         <G kind="radio" boxes={FLEX} ariaLabelledby="sb-group-flex" brand="hr" />
         <span className="mt-2 block text-[12px]" style={{ color: rc('fg-critical') }}>
-          가변 부여 여부를 선택해 주세요.
+          가변 부여 여부를 선택해주세요.
         </span>
       </Surface>
     </div>

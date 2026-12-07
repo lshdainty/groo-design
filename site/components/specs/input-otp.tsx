@@ -299,7 +299,7 @@ function RawServerError() {
         <TfInputView look={t.input} size="large" state="enabled" value="482193" />
       </TfFieldView>
       <span className="pt-2 text-[14px] leading-[19px]" style={{ color: rc('fg-critical') }}>
-        코드를 방금 보냈어요. 잠시 뒤에 다시 받아 주세요
+        코드를 방금 보냈어요. 잠시 뒤에 다시 받아주세요
       </span>
       <div style={{ marginTop: L().resend.marginTop }}>
         <ButtonView look={resendBtn()} label={resendLabel(L(), 'ready')} state="enabled" />

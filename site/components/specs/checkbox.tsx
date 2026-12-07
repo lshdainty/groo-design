@@ -426,12 +426,12 @@ const ErrorFig: Fig = ({ caption }) => (
     <Pair>
       <Verdict ok note="칸은 그대로, 묶음 아래 글로 무엇을 할지 알립니다">
         <div className="w-[220px]">
-          <ExportGroup picked={[]} message="내보낼 데이터를 하나 이상 골라 주세요." />
+          <ExportGroup picked={[]} message="내보낼 데이터를 하나 이상 골라주세요." />
         </div>
       </Verdict>
       <Verdict ok={false} note="칸마다 빨간 테두리 — 묶음 오류에서 모든 칸이 빨개져 무엇이 틀렸는지 흐려집니다">
         <div className="w-[220px]">
-          <ExportGroup picked={[]} bordered message="내보낼 데이터를 하나 이상 골라 주세요." />
+          <ExportGroup picked={[]} bordered message="내보낼 데이터를 하나 이상 골라주세요." />
         </div>
       </Verdict>
     </Pair>

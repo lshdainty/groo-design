@@ -338,7 +338,7 @@ function ImportScreen({ scale = 0.42, h = 560 }: { scale?: number; h?: number })
     <NPhone scale={scale} h={h} bar={<Bar leading="close" title="거래 가져오기" />}>
       <div className="flex flex-col gap-3 pt-4" style={{ paddingLeft: 24, paddingRight: 24 }}>
         <span className="text-[13px] font-bold" style={{ color: rc('fg-brand') }}>2 / 3</span>
-        <span className="text-[20px] font-bold leading-7" style={{ color: rc('fg-neutral') }}>가져올 파일을 골라 주세요</span>
+        <span className="text-[20px] font-bold leading-7" style={{ color: rc('fg-neutral') }}>가져올 파일을 골라주세요</span>
         <div className="flex flex-col gap-2 pt-2">
           {['국민카드_2026_09.xlsx', '현대카드_2026_09.csv'].map((f, i) => (
             <span key={f} className="flex items-center rounded-xl text-[14px]" style={{ height: 52, paddingLeft: 16, background: rc(i === 0 ? 'bg-brand-weak' : 'bg-neutral-weak'), color: rc('fg-neutral') }}>
