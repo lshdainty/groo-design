@@ -240,7 +240,7 @@ const Layout: Fig = ({ caption }) => {
         <LayoutStrip tone="positive" message="관심 종목에 넣었어요." note={`아이콘 ${l.icon.size}`} />
         <div className="flex flex-col gap-2">
           <div style={{ width: 328 }}>
-            <S message="미리 낸 돈 중 32,000원이 계좌로 돌아왔어요. 잔액이 맞는지 확인해 주세요." action={{ label: '잔액 고치기' }} tone="positive" />
+            <S message="미리 낸 돈 중 32,000원이 계좌로 돌아왔어요. 잔액이 맞는지 확인해주세요." action={{ label: '잔액 고치기' }} tone="positive" />
           </div>
           <Muted>실제 크기(폰 360 · 띠 328) — 글이 길면 줄을 바꾸고 자르지 않습니다. 아이콘 · 액션은 띠 가운데에 섭니다</Muted>
         </div>
@@ -338,7 +338,7 @@ const RoleGuide: Fig = ({ caption }) => {
           <S message="거래를 삭제했어요." action={{ label: '되돌리기' }} />
         </RoleRow>
         <RoleRow what="입력값이 틀림" name="Field 오류(칸 아래)">
-          <F label="금액" error="금액을 입력해 주세요.">
+          <F label="금액" error="금액을 입력해주세요.">
             <TfInputView look={t.input} size="large" state="invalid" placeholder="예: 5,600" suffix="원" />
           </F>
         </RoleRow>
@@ -349,7 +349,7 @@ const RoleGuide: Fig = ({ caption }) => {
           <PageBannerView look={pageBannerLook()} tone="critical" title="연결 끊김" description="증권 연결 키가 만료돼 시세를 받지 못해요." button={{ label: '다시 연결' }} state="enabled" />
         </RoleRow>
         <RoleRow what="비어 있음 · 불러오기 실패 · 완료" name="Result Section">
-          <ResultSectionView look={resultSectionLook()} kind="failure" size="medium" title="거래를 불러오지 못했어요" description="잠시 뒤 다시 시도해 주세요." primary={{ label: '다시 시도' }} />
+          <ResultSectionView look={resultSectionLook()} kind="failure" size="medium" title="거래를 불러오지 못했어요" description="잠시 뒤 다시 시도해주세요." primary={{ label: '다시 시도' }} />
         </RoleRow>
         <RoleRow what="되돌릴 수 없는 결정" name="Alert Dialog">
           <DialogCard title="거래를 삭제할까요?" body="삭제한 거래는 되돌릴 수 없어요." confirm="삭제" />
@@ -364,7 +364,7 @@ function FailedLedger({ mode = 'auto' }: { mode?: Mode }) {
   return (
     <Phone title="가계부" back={false} mode={mode} scale={0.6} h={600} bg="bg-layer-default" tabs>
       <div className="flex min-h-0 flex-1 flex-col">
-        <ResultSectionView look={resultSectionLook()} mode={mode} kind="failure" size="medium" title="거래를 불러오지 못했어요" description="잠시 뒤 다시 시도해 주세요." primary={{ label: '다시 시도' }} />
+        <ResultSectionView look={resultSectionLook()} mode={mode} kind="failure" size="medium" title="거래를 불러오지 못했어요" description="잠시 뒤 다시 시도해주세요." primary={{ label: '다시 시도' }} />
       </div>
     </Phone>
   );

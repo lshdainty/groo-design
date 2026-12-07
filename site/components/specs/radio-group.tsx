@@ -433,7 +433,7 @@ function RepeatError({ bordered = false }: { bordered?: boolean }) {
         ))}
       </div>
       <span className="mt-2 text-[12px]" style={{ color: rc('fg-critical') }}>
-        반복을 골라 주세요.
+        반복을 골라주세요.
       </span>
     </div>
   );
@@ -491,7 +491,7 @@ const ExControlled: Fig = ({ caption }) => (
 // Field 로 감싼 묶음 — 라벨이 묶음의 이름, 오류 글이 설명이 되고 묶음에 aria-invalid(radio-group.md "코드" 의 오류 예)
 const ExError: Fig = ({ caption }) => (
   <Preview caption={caption}>
-    <RadioFieldView field={textFieldLook('desk').field} look={radioLook({})} gap={GAP()} label="반복" errorMessage="반복을 골라 주세요." items={['반복 없음', '매월']} width={280} />
+    <RadioFieldView field={textFieldLook('desk').field} look={radioLook({})} gap={GAP()} label="반복" errorMessage="반복을 골라주세요." items={['반복 없음', '매월']} width={280} />
   </Preview>
 );
 

@@ -28,7 +28,7 @@ function CameraChild({ frame, mode = 'auto' }: { frame: number; mode?: Mode }) {
       <PicLayer kind="dusk" frame={frame} fit="cover" />
       <span aria-hidden style={{ position: 'absolute', left: '8%', right: '8%', top: '12%', bottom: '12%', borderRadius: 10, boxShadow: '0 0 0 2px rgba(255,255,255,.9)' }} />
       <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: '3%', textAlign: 'center', fontSize: 11, lineHeight: '15px', color: rc('static-white', mode) }}>
-        카드를 틀에 맞춰 주세요
+        카드를 틀에 맞춰주세요
       </span>
     </div>
   );

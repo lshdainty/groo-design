@@ -389,7 +389,7 @@ type StandinState = 'loading' | 'first' | 'filtered' | 'failed';
 const STANDIN_RESULT: Record<Exclude<StandinState, 'loading'>, Omit<ResultSectionViewProps, 'look'>> = {
   first: { kind: 'empty', icon: 'receipt-text', title: '아직 기록한 거래가 없어요', description: '거래를 기록하면 날짜별로 여기에 모여요.', primary: { label: '거래 추가' } },
   filtered: { kind: 'empty', icon: 'funnel-x', title: '조건에 맞는 거래가 없어요', description: '조건을 바꾸거나 지워 보세요.' },
-  failed: { kind: 'failure', title: '거래를 불러오지 못했어요', description: '잠시 뒤 다시 시도해 주세요.', primary: { label: '다시 시도' } },
+  failed: { kind: 'failure', title: '거래를 불러오지 못했어요', description: '잠시 뒤 다시 시도해주세요.', primary: { label: '다시 시도' } },
 };
 function StandinPhone({ mode, state }: { mode: Mode; state: StandinState }) {
   return (

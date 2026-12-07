@@ -21,7 +21,7 @@ const ROWS: DemoRow[] = [
 // ══ Snackbar ═════════════════════════════════════════════
 const SNACK_TEXT: Record<SnackTone, [string, string]> = {
   neutral: ['거래를 삭제했어요.', '거래 3건을 삭제했어요. 휴지통에서 30일 동안 되살릴 수 있어요.'],
-  positive: ['관심 종목에 넣었어요.', '미리 낸 돈 중 32,000원이 계좌로 돌아왔어요. 잔액이 맞는지 확인해 주세요.'],
+  positive: ['관심 종목에 넣었어요.', '미리 낸 돈 중 32,000원이 계좌로 돌아왔어요. 잔액이 맞는지 확인해주세요.'],
   // 액션 없는 가벼운 실패 — 같은 단추를 한 번 더 누르면 되는 일(4초). 관심 등록 실패는 "다시 시도" 를 고르면(RETRY_TEXT)
   critical: ['계좌번호를 복사하지 못했어요.', '계좌번호를 복사하지 못했어요. 한 번 더 눌러주세요.'],
 };
@@ -123,7 +123,7 @@ const CALLOUT_TEXT: Record<FbTone, { title: string; text: [string, string] }> = 
   neutral: { title: '안내', text: ['가져온 데이터는 기존 거래에 더해지고 덮어쓰지 않아요.', '가져온 데이터는 기존 거래에 더해지고 덮어쓰지 않아요. 같은 날짜 · 금액 · 가맹점의 거래는 한 번만 넣어요.'] },
   informative: { title: '안내', text: ['국내 주식은 15분 늦은 시세예요.', '국내 주식은 15분 늦은 시세예요. 실시간 시세는 증권사 앱에서 볼 수 있어요.'] },
   positive: { title: '완료', text: ['분할 합계가 총액과 같아요.', '분할 합계가 총액과 같아요. 이대로 저장하면 세 사람에게 나눠 기록해요.'] },
-  warning: { title: '주의', text: ['카테고리 한도 합이 전체 상한을 12,000원 넘었어요.', '카테고리 한도 합이 전체 상한을 12,000원 넘었어요. 한도를 줄이거나 상한을 올려 주세요.'] },
+  warning: { title: '주의', text: ['카테고리 한도 합이 전체 상한을 12,000원 넘었어요.', '카테고리 한도 합이 전체 상한을 12,000원 넘었어요. 한도를 줄이거나 상한을 올려주세요.'] },
   critical: { title: '주의', text: ['토큰은 지금만 볼 수 있어요.', '토큰은 지금만 볼 수 있어요. 닫기 전에 복사해 두세요.'] },
 };
 const TONES5 = [
@@ -308,7 +308,7 @@ export function PageBannerPlayground({ looks }: { looks: Record<Brand, PageBanne
 // ══ Result Section ════════════════════════════════════════
 const RESULT_TEXT: Record<ResultKind, { title: string; text: string; primary: [string, string]; secondary: [string, string] }> = {
   empty: { title: '이번 달 거래가 없어요', text: '거래를 기록하면 여기에 모여요.', primary: ['거래 추가', 'openAddTx'], secondary: ['지난달 보기', 'showLastMonth'] },
-  failure: { title: '거래를 불러오지 못했어요', text: '잠시 뒤 다시 시도해 주세요.', primary: ['다시 시도', '() => query.refetch()'], secondary: ['홈으로', 'goHome'] },
+  failure: { title: '거래를 불러오지 못했어요', text: '잠시 뒤 다시 시도해주세요.', primary: ['다시 시도', '() => query.refetch()'], secondary: ['홈으로', 'goHome'] },
   done: { title: '1,204건을 가져왔어요', text: '건너뛴 줄 3 · 실패 0', primary: ['가계부로 가기', 'goLedger'], secondary: ['다른 파일 가져오기', 'reset'] },
 };
 

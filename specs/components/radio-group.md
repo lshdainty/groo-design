@@ -217,7 +217,7 @@ const [repeat, setRepeat] = useState("monthly")
 [그림: 오류 — 묶음 아래 글](../../site/components/specs/radio-group.tsx#ex-error)
 
 ```tsx
-<Field label="반복" invalid errorMessage="반복을 골라 주세요.">
+<Field label="반복" invalid errorMessage="반복을 골라주세요.">
   <RadioGroup>
     <Radio value="none" label="반복 없음" />
     <Radio value="monthly" label="매월" />

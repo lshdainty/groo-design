@@ -322,7 +322,7 @@ export function CalloutErrorDemo({ look, snack, field, input, cta }: { look: Cal
       {stage === 'form' ? (
         <ScreenFrame screen={s} title="거래 추가" onBack={reset} height={480} bottom={<BottomCta screen={s} look={cta} label="저장" onClick={save} loading={busy} />}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: field.form.gapY, padding: '8px 24px 24px' }}>
-            {error && <CalloutView look={look} tone="critical" role="alert" description="저장하지 못했어요. 입력한 내용은 그대로 있어요. 잠시 뒤 다시 저장해 주세요." />}
+            {error && <CalloutView look={look} tone="critical" role="alert" description="저장하지 못했어요. 입력한 내용은 그대로 있어요. 잠시 뒤 다시 저장해주세요." />}
             <TfFieldView look={field} label="금액">
               {(ctl) => <TfInputView look={input} size="large" id={ctl.id} describedBy={ctl.describedBy} value={amount} onValue={setAmount} format="amount" suffix="원" />}
             </TfFieldView>
@@ -570,7 +570,7 @@ export function ResultFailureDemo({ look }: { look: ResultSectionLook }) {
               ) : (
                 // 띠(카드) 안 — 결과 자리의 좌우 0, 띠 안의 24 는 감싼 칸이 맡는다
                 <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', paddingLeft: s.card.head.x, paddingRight: s.card.head.x }}>
-                  <ResultSectionView look={look} kind="failure" size="medium" inCard title="거래를 불러오지 못했어요" description="잠시 뒤 다시 시도해 주세요." primary={{ label: '다시 시도', onClick: retry, loading: phase === 'loading' }} heading={3} live />
+                  <ResultSectionView look={look} kind="failure" size="medium" inCard title="거래를 불러오지 못했어요" description="잠시 뒤 다시 시도해주세요." primary={{ label: '다시 시도', onClick: retry, loading: phase === 'loading' }} heading={3} live />
                 </div>
               )}
             </div>

@@ -26,7 +26,7 @@ function R(p: Omit<ResultSectionViewProps, 'look'> & { look?: ResultSectionLook 
 
 // 결과 글의 예
 const EMPTY = { kind: 'empty' as const, icon: 'receipt-text' as const, title: '이번 달 거래가 없어요', description: '거래를 기록하면 여기에 모여요.', primary: { label: '거래 추가' } };
-const FAILURE = { kind: 'failure' as const, title: '거래를 불러오지 못했어요', description: '잠시 뒤 다시 시도해 주세요.', primary: { label: '다시 시도' } };
+const FAILURE = { kind: 'failure' as const, title: '거래를 불러오지 못했어요', description: '잠시 뒤 다시 시도해주세요.', primary: { label: '다시 시도' } };
 const DONE = { kind: 'done' as const, title: '1,204건을 가져왔어요', description: '건너뛴 줄 3 · 실패 0', primary: { label: '가계부로 가기' }, secondary: { label: '다른 파일 가져오기' } };
 const NOT_FOUND = { kind: 'empty' as const, icon: 'search-x' as const, title: '페이지를 찾을 수 없어요', primary: { label: '홈으로' } };
 
@@ -174,7 +174,7 @@ const Sizes: Fig = ({ caption }) => {
 // 결과 셋 — 아이콘 색이 갈린다(비어 있음은 그 내용의 아이콘)
 const KIND_TEXT: Record<ResultKind, Omit<ResultSectionViewProps, 'look'>> = {
   empty: { kind: 'empty', icon: 'search', title: '검색 결과가 없어요', description: '다른 말로 찾아 보세요.' },
-  failure: { kind: 'failure', title: '불러오지 못했어요', description: '잠시 뒤 다시 시도해 주세요.', primary: { label: '다시 시도' } },
+  failure: { kind: 'failure', title: '불러오지 못했어요', description: '잠시 뒤 다시 시도해주세요.', primary: { label: '다시 시도' } },
   done: { kind: 'done', title: '1,204건을 가져왔어요', description: '건너뛴 줄 3 · 실패 0', primary: { label: '가계부로 가기' } },
 };
 const Kinds: Fig = ({ caption }) => {
@@ -228,7 +228,7 @@ const FailureGuide: Fig = ({ caption }) => (
 
 // 버튼 — 두 표(버튼의 위계 · 실패에서 나가는 길):
 // 화면 전체의 핵심 행동은 바닥 버튼(Bottom CTA) · 그 상태를 푸는 동작은 안 버튼(Contained) · 잠깐 연 시트는 머리 ✕ · 돌아갈 곳이 없으면 홈으로
-const SHEET_FAILURE = { kind: 'failure' as const, title: '혜택을 불러오지 못했어요', description: '잠시 뒤 다시 시도해 주세요.', primary: { label: '다시 시도' } };
+const SHEET_FAILURE = { kind: 'failure' as const, title: '혜택을 불러오지 못했어요', description: '잠시 뒤 다시 시도해주세요.', primary: { label: '다시 시도' } };
 const ButtonsGuide: Fig = ({ caption }) => {
   const cell = (strong: string, note: string, node: ReactNode) => (
     <div className="flex w-[198px] flex-col items-center gap-2">
