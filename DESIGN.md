@@ -1562,7 +1562,7 @@ components:
 | 자리 | 모양 | 크기 · 배치 |
 |---|---|---|
 | 앱 아이콘 | 흰 타일 + 시안 나무(`groo_icon.svg` 그대로) | OS 아이콘 크기 |
-| 앱 첫 화면(스플래시) | 나무 + 서비스 이름을 한 묶음으로 화면 정중앙에, 그 아래 [Progress Circle](specs/components/progress-circle.md) `brand` 40. 로그인 확인이 연결 오류로 실패하면 약 3초에 그 자리를 셸 밖 실패("연결할 수 없어요" + 바닥 large [다시 시도] — [Result Section](specs/components/result-section.md) 의 "찾을 수 없는 페이지 · 화면 오류")로 바꿉니다 | 나무 96 · 나무 ↔ 이름 16 · 이름 32 / 40 · 700 · 묶음 ↔ 원 32 · 바닥 `bg-layer-default`(Layout "화면 바탕" — 셸 밖 화면) |
+| 앱 첫 화면(스플래시) | 나무 + 서비스 이름을 한 묶음으로 화면 정중앙에, 그 아래 [Progress Circle](specs/components/progress-circle.md) `brand` 40. 로그인 확인이 연결 오류 · 서버 실패로 끝나면 그 자리를 셸 밖 실패(바닥 large [다시 시도] — 글과 넘어가는 때는 [Result Section](specs/components/result-section.md) 의 "찾을 수 없는 페이지 · 화면 오류")로 바꿉니다 | 나무 96 · 나무 ↔ 이름 16 · 이름 32 / 40 · 700 · 묶음 ↔ 원 32 · 바닥 `bg-layer-default`(Layout "화면 바탕" — 셸 밖 화면) |
 | 로그인 | 가로 묶음 — 나무 + 서비스 이름 | 나무 56 + 8 + 이름 32 / 40 · 700(사이드바 머리 — 나무 24 + 8 + 이름 — 와 같은 짜임) |
 | 알림 작은 아이콘(안드로이드) | 한 색 나무 실루엣 — OS 가 투명도만 보고 한 색으로 칠합니다 | 24dp · 업데이트 · 결제 감지 알림 모두 |
 
