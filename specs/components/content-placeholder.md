@@ -78,6 +78,7 @@
 | 다 옴 · 걸러서 0건 | Result Section `empty` — 걸러진 아이콘 | 제목 "조건에 맞는 거래가 없어요" · 설명 "조건을 바꾸거나 지워 보세요." · 버튼 없음(필터 바 맨 앞 지우기가 맡는다) | Result Section |
 | 검색 0건 | Result Section `empty` `medium` | "'{검색어}'에 대한 … 없어요" | [Icon Picker](icon-picker.md) · [Searchable List](searchable-list.md) |
 | 못 받음 · 10초 | **Result Section `failure`** | "…를 불러오지 못했어요" + "다시 시도" — 이미 보인 내용은 지우지 않습니다 | Result Section |
+| 참조를 못 받음 — 그것 없이는 줄을 그릴 수 없다(내역 분할의 카테고리) | **Result Section `failure`** — 그 단계의 본문 자리 전체. 줄에 "…" 를 남기지 않는다 | "카테고리를 불러오지 못했어요" + "다시 시도" — 넣은 값은 들고 있고, 그동안 저장은 누를 수 없다. 참조 없이도 그리는 보조 값이면 [Snackbar](snackbar.md) 의 "참조 알림" | [Result Section 의 "실패를 비어 있음으로 보이지 않습니다"](result-section.md#실패를-비어-있음으로-보이지-않습니다) |
 | 보던 내용이 있는데 다시 받기 실패 — 지금 보는 화면이 그리는 내용 · 참조만 | 내용 그대로 + [Snackbar](snackbar.md) | "새로 고치지 못했어요." — 스켈레톤으로 돌아가지 않습니다. 떠난 화면 · 그리지 않는 참조의 실패는 알리지 않습니다 | [Skeleton "같은 내용을 다시 받을 때"](skeleton.md#같은-내용을-다시-받을-때) |
 
 **② 그림 자리 — 무엇이 · 언제 무엇으로**
