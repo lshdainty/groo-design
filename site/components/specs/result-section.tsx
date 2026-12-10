@@ -284,20 +284,17 @@ const ButtonsGuide: Fig = ({ caption }) => {
   );
 };
 
-// 화면 오류 — 셸 안은 본문 자리에(앱 틀은 남긴다), 앱 첫 실행의 연결 오류는 스플래시 자리(셸 밖 흰 면)에 결과 + 바닥 large 버튼 하나
+// 화면 오류 — 셸 안은 본문 자리에(앱 틀은 남긴다), 앱 첫 실행의 로그인 확인 실패는 스플래시 자리(셸 밖 흰 면)에 결과 + 바닥 large 버튼 하나.
+// 셸 밖 실패의 글은 까닭마다 — 연결 없음은 인터넷 연결 확인, 서버 쪽 실패는 잠시 뒤 다시 시도
 const SCREEN_ERROR = { kind: 'failure' as const, title: '문제가 생겼어요', primary: { label: '다시 시도' } };
 const OFFLINE_START = { kind: 'failure' as const, title: '연결할 수 없어요', description: '인터넷 연결을 확인하고 다시 시도해주세요.' };
+const SERVER_START = { kind: 'failure' as const, title: '서버에 연결할 수 없어요', description: '잠시 뒤 다시 시도해주세요.' };
 const ScreenErrorGuide: Fig = ({ caption }) => (
   <Panel caption={caption}>
-    <Pair wide>
+    <div className="mx-auto grid w-full max-w-[560px] gap-4 sm:grid-cols-2">
       <Verdict ok note="셸 안 — 상단 바 · 탭 바는 두고 본문 자리에만 실패를 그립니다. 다른 메뉴로 갈 수 있습니다">
         <ResultPhone mode="auto" title="캘린더" scale={0.5}>
           <R size="large" {...SCREEN_ERROR} />
-        </ResultPhone>
-      </Verdict>
-      <Verdict ok note="앱 첫 실행의 연결 오류 — 스플래시 자리(셸 밖)에 결과와 바닥 버튼 하나">
-        <ResultPhone mode="auto" scale={0.5} tabs={false} bottom={cta('다시 시도', 'auto')}>
-          <R size="large" {...OFFLINE_START} />
         </ResultPhone>
       </Verdict>
       <Verdict ok={false} note="셸 안 화면의 실패가 앱 틀까지 덮습니다 — 탭 바가 사라져 다른 메뉴로 갈 길이 없습니다">
@@ -305,7 +302,17 @@ const ScreenErrorGuide: Fig = ({ caption }) => (
           <R size="large" {...SCREEN_ERROR} />
         </ResultPhone>
       </Verdict>
-    </Pair>
+      <Verdict ok note="앱 첫 실행 · 연결 없음 — 스플래시 자리(셸 밖)에 결과와 바닥 버튼 하나. 망이 돌아오면 저절로 다시 확인합니다">
+        <ResultPhone mode="auto" scale={0.5} tabs={false} bottom={cta('다시 시도', 'auto')}>
+          <R size="large" {...OFFLINE_START} />
+        </ResultPhone>
+      </Verdict>
+      <Verdict ok note="앱 첫 실행 · 서버 쪽 실패 — 같은 틀에 글만 다릅니다. 망은 있으니 인터넷 연결을 확인하라고 하지 않습니다">
+        <ResultPhone mode="auto" scale={0.5} tabs={false} bottom={cta('다시 시도', 'auto')}>
+          <R size="large" {...SERVER_START} />
+        </ResultPhone>
+      </Verdict>
+    </div>
   </Panel>
 );
 
