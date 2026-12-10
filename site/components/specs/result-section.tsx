@@ -14,6 +14,7 @@ import { Cap, cta, tf } from './select-screens';
 import { SheetOverlay, SheetPanel } from './input-button-pickers';
 import { PHONE_SAFE, ov } from './overlay-screens';
 import { cardFace } from './card-face';
+import { DeskDesktop, NK, ScreenTitle } from './nav-screens';
 
 const rl = (brand: 'desk' | 'hr' = 'desk') => resultSectionLook(brand);
 const px = (v: string) => parseFloat(v);
@@ -316,6 +317,60 @@ const ScreenErrorGuide: Fig = ({ caption }) => (
   </Panel>
 );
 
+// 결과만 남은 화면 — 결과는 흰 면 위에(회색 바닥 위에서는 다시 시도의 neutralWeak 채움이 바닥색에 묻힌다).
+// 데스크톱은 머리 없는 카드 한 장(내용만큼) 안에 medium, 폰 띠 화면은 흰 면 하나가 남은 높이를 채우고 large 를 세로 가운데에
+const BUDGET_FAILURE = { kind: 'failure' as const, title: '예산을 불러오지 못했어요', description: '잠시 뒤 다시 시도해주세요.', primary: { label: '다시 시도' } };
+const SKY_FAILURE = { kind: 'failure' as const, title: '밤하늘을 불러오지 못했어요', description: '잠시 뒤 다시 시도해주세요.', primary: { label: '다시 시도' } };
+function BudgetDesktop({ card }: { card: boolean }) {
+  const k = NK('desk');
+  return (
+    <DeskDesktop s={0.4} h={600} current="budget">
+      <div className="flex h-full flex-col">
+        <ScreenTitle>예산</ScreenTitle>
+        {card ? (
+          <div style={{ paddingTop: 20, paddingLeft: k.margin, paddingRight: k.margin }}>
+            <Card>
+              <R size="medium" inCard grow={false} {...BUDGET_FAILURE} />
+            </Card>
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <R size="large" {...BUDGET_FAILURE} />
+          </div>
+        )}
+      </div>
+    </DeskDesktop>
+  );
+}
+const PlacementGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4">
+      <Verdict ok note="데스크톱 — 회색 바닥 위에 카드를 놓는 화면이라 결과도 머리 없는 카드 한 장 안에 둡니다. 카드 높이는 내용만큼입니다">
+        <BudgetDesktop card />
+      </Verdict>
+      <Verdict ok={false} note="결과를 회색 바닥 위에 바로 둡니다 — 다시 시도 버튼의 채움이 바닥색에 묻혀 글처럼 보입니다">
+        <BudgetDesktop card={false} />
+      </Verdict>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Verdict ok note="폰 띠 화면 — 결과 하나만 남으면 흰 면 하나가 남은 높이를 채우고, 결과는 그 세로 가운데에 섭니다">
+          <ResultPhone mode="auto" title="밤하늘" scale={0.5} tabs={false}>
+            <R size="large" {...SKY_FAILURE} />
+          </ResultPhone>
+        </Verdict>
+        <Verdict ok={false} note="띠 하나에 결과를 담고 그 아래는 회색 바닥 — 화면이 띠 하나와 빈 바닥으로 갈려 보입니다">
+          <Phone title="밤하늘" mode="auto" scale={0.5} h={620}>
+            <div style={bandStack()}>
+              <ScreenBand>
+                <R size="medium" inCard grow={false} {...SKY_FAILURE} />
+              </ScreenBand>
+            </div>
+          </Phone>
+        </Verdict>
+      </div>
+    </div>
+  </Panel>
+);
+
 // 비어 있는 까닭마다 — 처음은 할 일 + 첫 버튼, 걸러서 0건은 조건 탓을 말하고 버튼 없이(지우기는 필터 바 맨 앞), 검색 0건은 검색어로
 const FIRST = { kind: 'empty' as const, icon: 'receipt-text' as const, title: '아직 기록한 거래가 없어요', description: '거래를 기록하면 날짜별로 여기에 모여요.', primary: { label: '거래 추가' } };
 const FILTERED = { kind: 'empty' as const, icon: 'funnel-x' as const, title: '조건에 맞는 거래가 없어요', description: '조건을 바꾸거나 지워 보세요.' };
@@ -395,6 +450,7 @@ export const resultSectionFigures: Record<string, Fig> = {
   'failure-guide': FailureGuide,
   'buttons-guide': ButtonsGuide,
   'screen-error-guide': ScreenErrorGuide,
+  'placement-guide': PlacementGuide,
   'empty-guide': EmptyGuide,
   'ex-empty': ExEmpty,
   'ex-failure': ExFailure,
