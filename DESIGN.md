@@ -2945,6 +2945,8 @@ groo 가 사용자에게 말하는 방법입니다. 심플하고 믿음직하게
 - 영어 화면 글은 문장 꼴(Sentence case)로 씁니다 — 화면 제목 · 메뉴 · 설정 목록 · 버튼 · 탭 · 칩 · 목록 머리 모두 첫 낱말과 고유명사만 대문자입니다(`Budget settings` · `Add budget` · `Copy last month` · `Saving goals`).
 - 낱말마다 대문자(Title Case)로 쓰지 않습니다 — `Budget Settings` · `Add Budget` 로 쓰지 않습니다. 한국어처럼 한 가지 규칙이라 웹 · 앱이 같게 맞고, 짧은 낱말이 많은 화면에서 읽기 쉽기 때문입니다.
 - 고유명사(서비스 · 기관 · 브랜드 이름)는 원래 표기 그대로입니다 — `Damda` · `Toss` · 카드사 이름.
+- 문장 안에서 화면 이름을 부를 때는 메뉴에 보이는 그대로 씁니다 — 화면 이름의 첫 글자 대문자를 그대로 둡니다(`Go to Accounts & cards` · `Couldn't open Stocks` · `Add them in Settings → Accounts & cards.`). `Go to accounts & cards` · `Couldn't open securities` 로 쓰지 않습니다. 사용자가 문장 속 글자를 메뉴에서 그대로 찾아 갈 수 있게 하기 위해서입니다. 화면으로 가는 이름이 아니라 내용을 말하는 일반명사는 소문자입니다(`December ledger`).
+- 가운뎃점(·)으로 늘어놓은 목록(설명 줄 등)은 한 문장으로 봅니다 — 첫 낱말만 대문자이고, 가운뎃점 뒤는 소문자입니다(`Goals · progress` · `Due · priority · tags` · `Category · trends · compare`). `Goals · Progress` · `Due · Priority · Tags` 로 쓰지 않습니다. 고유명사 · 약어는 원래 표기 그대로입니다(`CSV`).
 
 ## Shapes
 
