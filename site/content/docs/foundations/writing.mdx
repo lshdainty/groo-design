@@ -1,6 +1,6 @@
 ---
 title: Writing
-description: groo 가 한결같이 화면 문구를 쓰는 방법입니다 — 말투 · 존칭 · 쉬운 말 · 오류 · 문장 부호 · 띄어쓰기.
+description: groo 가 한결같이 화면 문구를 쓰는 방법입니다 — 말투 · 존칭 · 쉬운 말 · 오류 · 문장 부호 · 띄어쓰기 · 영어.
 source: DESIGN.md
 ---
 
@@ -116,4 +116,29 @@ groo 의 화면 문구를 한결같이 쓰는 방법입니다. 톤은 [Voice and
 />
 
 보조 용언은 붙입니다 — `해주세요` · `해보세요` · `지워주세요`.
+
+## 화면 이름
+
+한 화면은 메뉴(전체 화면) · 설정 목록 · 화면 제목 · 챗봇 안내 어디서나 같은 이름으로 부릅니다. 영어 이름은 동사가 아니라 그 화면이 다루는 것의 명사입니다.
+
+<DoDont
+  rows={[
+    ['Accounts & cards', 'Manage accounts & cards'],
+    ['Categories', 'Manage categories'],
+  ]}
+/>
+
+## 영어
+
+영어 화면 글은 문장 꼴(Sentence case)로 씁니다 — 화면 제목 · 메뉴 · 설정 목록 · 버튼 · 탭 · 칩 · 목록 머리 모두 첫 낱말과 고유명사만 대문자입니다. 한국어처럼 한 가지 규칙이라 웹 · 앱이 같게 맞고, 짧은 낱말이 많은 화면에서 읽기 쉽기 때문입니다.
+
+<DoDont
+  rows={[
+    ['Budget settings', 'Budget Settings'],
+    ['Copy last month', 'Copy Last Month'],
+    ['Saving goals', 'Saving Goals'],
+  ]}
+/>
+
+고유명사(서비스 · 기관 · 브랜드 이름)는 원래 표기 그대로입니다 — `Damda` · `Toss` · 카드사 이름.
 
