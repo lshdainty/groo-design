@@ -153,7 +153,7 @@ rules:
         typography: { value: $text-t1, note: "11 / 15" }
         fontWeight: 400
         foreground: { value: $color-fg-neutral-subtle, note: "흰 면 5.50 · 다크 6.09" }
-        format: { value: "9.8MB", note: "B · KB · MB, MB 는 소수 한 자리 · 띄어 쓰지 않는다" }
+        format: { value: "한국어 9.8MB · 영어 9.8 MB", note: "B · KB · MB, MB 는 소수 한 자리. 한국어는 숫자와 단위를 붙여 쓴다(9.8MB). 영어는 숫자와 단위를 띄우고 끊기지 않는 띄어쓰기(U+00A0)로 묶는다(9.8 MB · 10 MB) — 영어의 다른 측정 단위(3.75 g · 5 min)와 같은 꼴" }
       backdrop:
         display: { value: none, note: "사진의 올리는 중 · 실패에만" }
       progressCircle:

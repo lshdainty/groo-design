@@ -117,7 +117,7 @@ export type AtLook = {
   surface: { default: IColor; floating: IColor };
 };
 
-// 크기 글 — "9.8MB" · "412KB" · "980B"(MB 는 소수 한 자리, 띄어 쓰지 않는다 — attachment-input.yaml size.format)
+// 크기 글 — "9.8MB" · "412KB" · "980B"(MB 는 소수 한 자리. 한국어 꼴(9.8MB). 영어는 9.8 MB(U+00A0) — attachment-input.md · attachment-input.yaml size.format)
 export function formatFileSize(bytes: number) {
   if (bytes >= 1024 * 1024) return `${(Math.round((bytes / 1024 / 1024) * 10) / 10).toFixed(1)}MB`;
   if (bytes >= 1024) return `${Math.round(bytes / 1024)}KB`;
