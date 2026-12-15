@@ -3146,6 +3146,7 @@ groo 가 사용자에게 말하는 방법입니다. 심플하고 믿음직하게
 - 문장 안에서 화면 이름을 부를 때는 메뉴에 보이는 그대로 씁니다 — 화면 이름의 첫 글자 대문자를 그대로 둡니다(`Go to Accounts & cards` · `Couldn't open Stocks` · `Add them in Settings → Accounts & cards.`). `Go to accounts & cards` · `Couldn't open securities` 로 쓰지 않습니다. 사용자가 문장 속 글자를 메뉴에서 그대로 찾아 갈 수 있게 하기 위해서입니다. 화면으로 가는 이름이 아니라 내용을 말하는 일반명사는 소문자입니다(`December ledger`).
 - 가운뎃점(·)으로 늘어놓은 목록(설명 줄 등)은 한 문장으로 봅니다 — 첫 낱말만 대문자이고, 가운뎃점 뒤는 소문자입니다(`Goals · progress` · `Due · priority · tags` · `Category · trends · compare`). `Goals · Progress` · `Due · Priority · Tags` 로 쓰지 않습니다. 고유명사 · 약어는 원래 표기 그대로입니다(`CSV`).
 - 가운뎃점 목록 규칙은 한 덩어리로 쓴 설명 · 안내 줄에만 적용합니다. 다른 자리에서도 따로 쓰이는 이름표 · 값을 " · " 로 이어 붙인 메타 줄은 칸마다 제 표기 그대로 둡니다 — 칸마다 첫 글자가 대문자입니다(`Expense −₩111,950 · Income ₩0` · `Annual fee ₩10,000 · Spending ₩300,000`). `Expense −₩111,950 · income ₩0` 로 쓰지 않습니다. 뒤 칸이 완전한 문장이어도 그 칸은 제 표기입니다(`Balance −₩111,950 · You spent ₩7,463 a day on average.`). 같은 이름은 어디서나 같은 꼴이어야 하기 때문입니다.
+- 낱말을 줄인 줄임말 뒤에는 마침표를 찍습니다(미국식) — `Avg. expense` · `vs. last month` · `Spending vs. limit %`. `Avg expense` · `vs last month` 로 쓰지 않습니다. 숫자 뒤에 붙는 단위 기호는 마침표 없이 씁니다 — `3 min ago` · `2 hr ago` · `≈ ₩2,500/mo` · 개수 줄임 `12K` · `1.2M`.
 
 ## Shapes
 
