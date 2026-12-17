@@ -77,8 +77,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
  * 도넛 범례 줄: 44 이상 · 색 네모 10 ↔ 8 · 이름 14 fg-neutral · % 14 fg-neutral-subtle · 금액 14 · 700 · "원". 누르는 줄은 List 줄과 같다 —
  *   카드 본문(여백 24) 안에서 줄을 카드 끝까지 내고(글자는 그대로 24 에 선다), 호버 · 누름 바탕 bg-layer-default-pressed 는 좌우 6 들어온
  *   모서리 10(카드 16 − 6 — List 의 동심 모서리). 키보드 포커스에만 안쪽 2px 링. 가운데 합계 16 / 22 · 700 + 위 라벨 12(-static).
- * 열지도: 왼쪽 시간대 라벨 열 56(이름 13 · 700 + 시간 11 · fg-neutral-subtle) + 칸, 위 요일 머리 12 · fg-neutral-subtle(줄을 바꾸지 않는다 —
- *   두 글자 label 이 칸에 들지 않으면 모든 칸을 narrowLabel 로 줄인다). 칸은 정사각형 ·
+ * 열지도: 왼쪽 시간대 라벨 열(이름 13 · 700 + 시간 11 · fg-neutral-subtle — 최소 56, 가장 긴 라벨이 더 넓으면 그 폭으로 넓힌다.
+ *   한국어는 56 · 영어 "Afternoon" 은 약 62. 줄을 바꾸지 않고 낱말을 끊거나 말줄임하지 않는다. 넓어진 만큼 칸이 좁아진다) + 칸,
+ *   위 요일 머리 12 · fg-neutral-subtle(줄을 바꾸지 않는다 — 두 글자 label 이 칸에 들지 않으면 모든 칸을 narrowLabel 로 줄인다). 칸은 정사각형 ·
  *   모서리 4 · 사이 6. 세기 다섯 — bg-brand-solid 를 카드 면에 18 · 35 · 55 · 76 · 100% 섞는다(가장 큰 값의 8 · 22 · 45 · 75% 에서 끊는다),
  *   값이 없으면 bg-neutral-weak. 가장 큰 칸에 고리를 두르지 않는다(포커스 링과 헷갈린다). 라벨 · 머리 · 칸 글은 -static 이다.
  *   칸 폭(ResizeObserver 로 잰다)이 textMinCellWidth(112) 이상일 때만 칸에 원까지(11 / 15 · 700 · 고정폭 숫자, 빈 칸은 "—" fg-neutral-subtle),
@@ -1165,7 +1166,7 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus-ring",
           className,
         )}
-        style={{ gridTemplateColumns: `56px repeat(${columns.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `minmax(56px, max-content) repeat(${columns.length}, minmax(0, 1fr))` }}
         onKeyDown={(e) => {
           onKeyDown?.(e);
           if (e.defaultPrevented || e.target !== e.currentTarget) return;
@@ -1203,8 +1204,8 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
         {rows.map((row, r) => (
           <React.Fragment key={row.key}>
             <span aria-hidden data-slot="chart-heatmap-row" className="flex min-w-0 flex-col justify-center">
-              <span className="text-t3-static font-bold text-fg-neutral">{row.label}</span>
-              {row.sub != null && <span className="text-t1-static text-fg-neutral-subtle">{row.sub}</span>}
+              <span className="text-t3-static font-bold whitespace-nowrap text-fg-neutral">{row.label}</span>
+              {row.sub != null && <span className="text-t1-static whitespace-nowrap text-fg-neutral-subtle">{row.sub}</span>}
             </span>
             {columns.map((column, c) => {
               const value = values[r]?.[c];
