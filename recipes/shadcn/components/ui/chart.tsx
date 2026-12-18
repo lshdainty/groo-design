@@ -21,6 +21,7 @@ import {
   type ChartXTick,
 } from "@/lib/chart-axis";
 import { useWeekdayNarrow, WeekdayProbe } from "@/lib/weekday-fit";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from "@/components/ui/table";
 
 /*
@@ -45,7 +46,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
  *   ChartDonutLegend    도넛 범례 — 카테고리 목록 items({ key, label, color, percent, amount, onClick? }) — onClick 이 있는 줄만 누르는 줄
  *   ChartDonutCenter    도넛 가운데 합계 — label · amount(원까지). 구멍에 들어가지 않으면 그리지 않고 onFitChange(false) — 쓰는 쪽이 목록 위에 합계를 둔다
  *   ChartHeatmap        요일 × 시간 열지도 — label(요약 이름) · rows · columns({ key, label, narrowLabel? }) · values · formatValue(기본 원까지) ·
- *                       locale · valueLabel(툴팁 줄 이름, 기본 "지출") · emptyLabel(기본 "없음") · textMinCellWidth(기본 112) · tooltipLabel(row, column)
+ *                       locale · valueLabel(툴팁 줄 이름, 기본 "지출") · emptyLabel(기본 "없음") · textMinCellWidth(기본 112) · tooltipLabel(row, column) ·
+ *                       loading(기본 false — 라벨 · 요일은 실제 글, 칸만 Skeleton)
  *   ChartDataTable      표로 보기 — caption · columns · rows, visuallyHidden(기본 true — 숨긴 표, false 면 차트 아래 펼친 표)
  *   assignChartColors   저장된 색 먼저, 나머지는 그 차트에서 쓰지 않은 색부터 배정 순서 — 10개를 넘으면 상위 9 + 회색 "기타"(groupOthers)
  *   formatAxisWon       눈금 글자 — formatAxisWon(value, ticks, locale). 한 축은 한 단위(가장 큰 절댓값의 눈금으로 고른다) —
@@ -88,6 +90,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
  *   툴팁(머리 tooltipLabel · 줄 "■ {valueLabel} 값", 네모는 그 칸의 세기 색)은 가리키면(마우스) · 누르면(터치 — 다른 곳을 누를 때까지) ·
  *   키보드로 옮기면 뜬다 — 글이 보이는 넓은 칸에서도. 키보드: 상자(Tab 한 칸)에서 ← → 요일 · ↑ ↓ 시간대(처음 누르면 첫 칸), 지금 칸에
  *   바깥 2px 링(띄움 2), Esc · 떠나면 닫는다. 툴팁은 화면 위 떠 있는 층(z-floating 200, 포털)이라 카드 모서리에 잘리지 않는다.
+ *   기다리는 동안(loading)은 시간대 라벨 · 요일 머리를 실제 글로 그리고 칸만 Skeleton(모서리 4) — 라벨 열 폭이 값이 온 뒤와 같다.
+ *   범례 · 합계(쓰는 쪽이 아래에 두는 것)는 그리지 않고, 칸은 가리킴 · 누름 · 키보드 · 툴팁이 없으며 상자는 보조 기술에 숨긴다(aria-hidden —
+ *   기다림은 둘러싼 LoadingRegion 의 aria-busy 와 상태 글이 알린다).
  * 글자 크기: 차트 그림 안 글(축 눈금 · 막대 위 값 · 도넛 가운데 · 열지도)은 따르지 않는다(-static). 지표 타일 · 툴팁 · 도넛 범례 줄은 커진다.
  * 보조 기술: 차트 · 열지도 상자는 role="img" + 요약 이름, 범례(지표 타일 · 목록)가 대체(legendId → aria-describedby), 날짜마다 값은 표로 보기.
  */
@@ -972,6 +977,12 @@ export interface ChartHeatmapProps extends Omit<React.HTMLAttributes<HTMLDivElem
   textMinCellWidth?: number;
   /** 툴팁 머리 — 기본 "{요일} {시간대} {시간}" */
   tooltipLabel?: (row: ChartHeatmapRow, column: ChartHeatmapColumn) => React.ReactNode;
+  /**
+   * 값을 기다리는 동안 — 시간대 라벨 · 요일 머리는 서버 값이 아닌 고정 글이라 그대로 그리고(라벨 열 폭이 값이 온 뒤와 같다) 칸만 Skeleton(모서리 4)으로 둔다.
+   * [values] 는 읽지 않고, 칸은 가리킴 · 누름 · 키보드 · 툴팁이 없다. 상자는 보조 기술에 숨긴다(aria-hidden — 기다림은 둘러싼 LoadingRegion 이 알린다).
+   * 열지도 아래 범례 · 합계는 쓰는 쪽이 그리지 않는다
+   */
+  loading?: boolean;
 }
 
 // 세기 다섯 — bg-brand-solid 를 카드 면에 섞은 비율과 끊는 자리(가장 큰 값에 대한 비율)
@@ -1074,6 +1085,7 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
       emptyLabel = "없음",
       textMinCellWidth = 112,
       tooltipLabel,
+      loading = false,
       className,
       onKeyDown,
       onBlur,
@@ -1103,7 +1115,12 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
       const observer = new ResizeObserver(() => setCellWidth(cell.getBoundingClientRect().width));
       observer.observe(cell);
       return () => observer.disconnect();
-    }, [columns.length, rows.length]);
+    }, [columns.length, rows.length, loading]);
+
+    // 다시 기다리기 시작하면 띄운 툴팁을 닫는다 — 기다리는 동안 칸은 짚는 대상이 아니다
+    React.useEffect(() => {
+      if (loading) setActive(null);
+    }, [loading]);
 
     // 툴팁 자리 — 칸 위 8(모자라면 아래), 화면 가장자리와 8. 스크롤 · 크기가 바뀌면 따라간다
     React.useLayoutEffect(() => {
@@ -1157,10 +1174,12 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
           if (typeof ref === "function") ref(node);
           else if (ref) ref.current = node;
         }}
-        role="img"
-        aria-label={label}
-        tabIndex={0}
+        role={loading ? undefined : "img"}
+        aria-label={loading ? undefined : label}
+        aria-hidden={loading || undefined}
+        tabIndex={loading ? undefined : 0}
         data-slot="chart-heatmap"
+        data-loading={loading || undefined}
         className={cn(
           "relative grid w-full gap-x1_5 rounded-r2 font-sans",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus-ring",
@@ -1169,7 +1188,7 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
         style={{ gridTemplateColumns: `minmax(56px, max-content) repeat(${columns.length}, minmax(0, 1fr))` }}
         onKeyDown={(e) => {
           onKeyDown?.(e);
-          if (e.defaultPrevented || e.target !== e.currentTarget) return;
+          if (loading || e.defaultPrevented || e.target !== e.currentTarget) return;
           const moves: Record<string, [number, number]> = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
           const step = moves[e.key];
           if (!step || rows.length === 0 || columns.length === 0) return;
@@ -1208,6 +1227,18 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
               {row.sub != null && <span className="text-t1-static whitespace-nowrap text-fg-neutral-subtle">{row.sub}</span>}
             </span>
             {columns.map((column, c) => {
+              // 기다리는 동안 — 칸 자리만 스켈레톤(칸과 같은 정사각형 · 모서리 4). 짚는 대상이 아니다
+              if (loading)
+                return (
+                  <Skeleton
+                    key={column.key}
+                    ref={r === 0 && c === 0 ? firstCellRef : undefined}
+                    radius="4"
+                    data-row={r}
+                    data-col={c}
+                    className="aspect-square w-full min-w-0"
+                  />
+                );
               const value = values[r]?.[c];
               const step = heatStep(value, max);
               const isActive = active?.row === r && active.col === c;
@@ -1241,7 +1272,8 @@ const ChartHeatmap = React.forwardRef<HTMLDivElement, ChartHeatmapProps>(
             })}
           </React.Fragment>
         ))}
-        {active &&
+        {!loading &&
+          active &&
           activeRow &&
           activeCol &&
           createPortal(
