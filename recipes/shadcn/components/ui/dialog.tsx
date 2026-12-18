@@ -23,7 +23,8 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *   DialogContent           대화상자 — title · description(있을 때만) · size medium 480(기본) | large 800.
  *                           조회 · 안내(form 이 아니면)는 머리 오른쪽에 닫기 버튼, 입력 폼은 두지 않는다(바닥 [취소]).
  *                           onBack 이면 머리 왼쪽 ←(이름 "뒤로") — 두 단계 흐름의 2단계에서 1단계로. 값은 시트와 같다(bottom-sheet.yaml 축 back)
- *                           headerAction 이면 닫기 왼쪽 사이 4(닫기가 없으면 오른쪽 끝)에 머리 동작 하나(⋮ — dialog.yaml 축 headerAction)
+ *                           headerAction 이면 닫기 왼쪽 사이 4(닫기가 없으면 오른쪽 끝)에 머리 동작 하나(⋮ — dialog.yaml 축 headerAction).
+ *                           제목과 한 줄(flex-wrap)이고 카드 머리와 같은 판정으로 큰 글자에서 제목 아래 줄 오른쪽 끝으로 내려간다
  *   DialogBody              본문 — 이 안에서만 스크롤, 위로 스크롤되면 머리 아래 1px 선. scrollFog 면 끝 흐림(Scroll Fog —
  *                           늘 켜진 위 20 · 아래 80 + 본문 안 여백 위 20 · 아래 80) — 넘칠 수 있는 본문(목록 · 긴 폼)에만 준다
  *   DialogFooter            바닥 — 오른쪽 정렬, 사이 8. Button small 36 을 크기를 주지 않은 바로 아래 자식에 넣는다.
@@ -252,12 +253,25 @@ const BACK = [
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus-ring",
 ].join(" ");
 
-// 머리 오른쪽 동작(headerAction) — Button ghost 아이콘만 36 하나. 닫기 아이콘(22) 왼쪽 사이 4 · 세로는 제목 첫 줄 가운데(위 24 + 제목 줄 높이 ÷ 2),
-// 닫기가 없는 입력 폼은 오른쪽 16. 머리 오른쪽 여백은 닫기 자리 52 + 4 + 36 + 8 = 100, 닫기가 없으면 16 + 36 + 8 = 60(dialog.yaml 축 headerAction)
-const HEADER_WITH_ACTION_CLOSE = "pr-[calc(var(--spacing-x13)+var(--spacing-x1)+36px+var(--spacing-x2))]";
-const HEADER_WITH_ACTION = "pr-[calc(var(--spacing-x4)+36px+var(--spacing-x2))]";
-const HEADER_ACTION_CLOSE = "absolute right-[calc(var(--spacing-x6)+22px+var(--spacing-x1))] top-[calc(var(--spacing-x6)+var(--text-t8--line-height)/2)] z-1 flex -translate-y-1/2 items-center";
-const HEADER_ACTION = "absolute right-x4 top-[calc(var(--spacing-x6)+var(--text-t8--line-height)/2)] z-1 flex -translate-y-1/2 items-center";
+// 머리 오른쪽 동작(headerAction) — Button ghost 아이콘만 36 하나. 제목과 한 줄(제목 줄)에 둔다(dialog.yaml 축 headerAction). 카드 머리 · 시트 머리와 같은
+// 판정 — 동작(보이는 폭 − 끝 블리드 + 사이)이 제목 줄 폭의 절반을 넘거나 제목의 가장 긴 낱말이 동작 옆 남는 칸에 들지 않으면 동작이 제목 아래 줄
+// 오른쪽 끝으로 내려간다(제목 flex 바탕 50% · 최소 폭은 가장 긴 낱말(min-w-auto, 상한 max-w-full) · 줄바꿈). 내려가면 제목 끝 ↔ 보이는 단추 8.
+// 줄은 첫 기준선으로 맞춘다(아래 HEADER_ACTION 의 받침)
+const TITLE_ROW =
+  "flex flex-wrap items-baseline gap-y-x2 [&>:first-child:not(:last-child)]:min-w-auto [&>:first-child:not(:last-child)]:max-w-full [&>:first-child:not(:last-child)]:grow [&>:first-child:not(:last-child)]:basis-1/2 [&>:last-child:not(:first-child)]:ml-auto";
+// 동작 자리 — 맨 앞에 제목과 같은 글(t8)의 폭 0 받침을 두어, 줄의 기준선 맞춤으로 받침이 제목 첫 줄에 겹친다. 단추는 받침 위에서 제목 첫 줄
+// 가운데(위 24 + 제목 줄 높이 ÷ 2 — 닫기 아이콘 · ← 와 같다)에 선다. 위 · 아래 여백은 한 줄일 때 자리가 제목 첫 줄 높이를 넘지 않게(머리 높이
+// 그대로), 내려갔을 때 줄이 보이는 단추 36 하나가 되게(제목 끝 ↔ 단추 8) 줄인다
+const HEADER_ACTION =
+  "flex shrink-0 items-start mt-[min(0px,calc(18px-var(--text-t8--line-height)/2))] mb-[min(calc(var(--text-t8--line-height)/2-18px),calc(18px-var(--text-t8--line-height)/2))]";
+const HEADER_ACTION_BUTTON = "flex mt-[calc(var(--text-t8--line-height)/2-18px)]";
+// 닫기가 있으면 — 머리는 닫기 몫 52 를 비우고(제목 줄 오른쪽 끝), 동작은 2 내어 걸어 닫기 아이콘(22) 왼쪽 사이 4 에 선다. 사이 14 — 제목은 오른쪽
+// 100(52 + 4 + 36 + 8)을 비운다. 닫기가 없는 입력 폼은 — 동작은 8 내어 걸어 단추 상자가 오른쪽 16 에 선다. 사이 8 — 제목은 60(16 + 36 + 8)을 비운다.
+// 설명은 제목 줄 밖이라 닫기 몫(머리 pr-x13)만 비운다 — 시트의 설명과 같다
+const TITLE_ROW_CLOSE = "gap-x-x3_5";
+const TITLE_ROW_NO_CLOSE = "gap-x-x2";
+const HEADER_ACTION_CLOSE_BLEED = "-mr-[calc(var(--spacing-x13)-var(--spacing-x6)-22px-var(--spacing-x1))]";
+const HEADER_ACTION_NO_CLOSE_BLEED = "-mr-[calc(var(--spacing-x6)-var(--spacing-x4))]";
 
 export interface DialogContentProps extends Omit<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, "title"> {
   /** 제목 — 하는 일("휴가 신청" · "거래 상세"). 없으면 aria-label 로 이름을 단다 */
@@ -268,7 +282,11 @@ export interface DialogContentProps extends Omit<React.ComponentPropsWithoutRef<
   size?: keyof typeof SIZE;
   /** 머리 왼쪽 ←(이름 "뒤로") — 두 단계 흐름의 2단계에서 1단계로 한 단계 되돌릴 때만. 닫지 않는다(dialog.md "두 단계 흐름의 머리 ←") */
   onBack?: () => void;
-  /** 머리 오른쪽 동작 하나 — Button ghost 아이콘만(⋮ · "{항목 이름} 더보기"). 닫기 왼쪽 사이 4(닫기가 없으면 오른쪽 끝). 초점 차례: 제목 → 동작 → 닫기 */
+  /**
+   * 머리 오른쪽 동작 하나 — Button ghost 아이콘만(⋮ · "{항목 이름} 더보기"). 닫기 왼쪽 사이 4(닫기가 없으면 오른쪽 끝). 제목과 한 줄에 두고,
+   * 동작이 제목 줄 폭의 절반을 넘거나 제목의 가장 긴 낱말이 옆에 들지 않으면 제목 아래 줄 오른쪽 끝으로 내려간다(카드 머리와 같은 판정).
+   * 초점 차례: 제목 → 동작 → 닫기
+   */
   headerAction?: React.ReactNode;
 }
 
@@ -339,7 +357,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
           {hasHeader && (
             <div
               data-slot="dialog-header"
-              className={cn(HEADER, showClose && "pr-x13", hasAction && (showClose ? HEADER_WITH_ACTION_CLOSE : HEADER_WITH_ACTION))}
+              className={cn(HEADER, showClose && "pr-x13")}
             >
               {/* 머리 ← — 초점 차례 맨 앞: ← → 제목 → 동작 → 닫기 */}
               {onBack && (
@@ -347,19 +365,34 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
                   <ChevronLeft aria-hidden strokeWidth={2} />
                 </button>
               )}
-              <DialogPrimitive.Title data-slot="dialog-title" className={cn("m-0 text-t8 font-bold text-fg-neutral", onBack && "pl-[36px]")}>
-                {title}
-              </DialogPrimitive.Title>
+              {hasAction ? (
+                // 제목 줄 — 제목과 머리 오른쪽 동작. DOM 차례가 초점 차례: 제목 → 동작 → 닫기
+                <div
+                  data-slot="dialog-title-row"
+                  className={cn(TITLE_ROW, showClose ? TITLE_ROW_CLOSE : TITLE_ROW_NO_CLOSE, onBack && "pl-[36px]")}
+                >
+                  <DialogPrimitive.Title data-slot="dialog-title" className="m-0 text-t8 font-bold text-fg-neutral">
+                    {title}
+                  </DialogPrimitive.Title>
+                  <div
+                    data-slot="dialog-header-action"
+                    className={cn(HEADER_ACTION, showClose ? HEADER_ACTION_CLOSE_BLEED : HEADER_ACTION_NO_CLOSE_BLEED)}
+                  >
+                    <span aria-hidden className="w-0 text-t8">
+                      {"\u200B"}
+                    </span>
+                    <div className={HEADER_ACTION_BUTTON}>{headerAction}</div>
+                  </div>
+                </div>
+              ) : (
+                <DialogPrimitive.Title data-slot="dialog-title" className={cn("m-0 text-t8 font-bold text-fg-neutral", onBack && "pl-[36px]")}>
+                  {title}
+                </DialogPrimitive.Title>
+              )}
               {description != null && (
                 <DialogPrimitive.Description data-slot="dialog-description" className="m-0 text-t5 font-normal text-fg-neutral-muted">
                   {description}
                 </DialogPrimitive.Description>
-              )}
-              {/* 머리 오른쪽 동작 — DOM 차례가 초점 차례: 제목 → 동작 → 닫기 */}
-              {hasAction && (
-                <div data-slot="dialog-header-action" className={showClose ? HEADER_ACTION_CLOSE : HEADER_ACTION}>
-                  {headerAction}
-                </div>
               )}
               {showClose && (
                 <DialogPrimitive.Close aria-label="닫기" data-slot="dialog-close" className={CLOSE}>
