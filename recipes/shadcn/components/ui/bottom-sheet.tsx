@@ -16,7 +16,9 @@ import { useScrollFog } from "@/components/ui/scroll-fog";
  *   BottomSheetContent   시트 — title(늘) · description(덧붙일 말이 있을 때만). 오른쪽 위 닫기 버튼(showCloseButton, 기본 켬).
  *                        onBack 이면 머리 왼쪽 ←(이름 "뒤로") — 한 시트 안 두 단계 흐름의 2단계에서 1단계로 한 단계 되돌린다
  *                        (bottom-sheet.yaml 축 back). 쓴 값을 묻고 버리는 일은 부르는 쪽(폼)이 한다
- *                        headerAction 이면 닫기 왼쪽 사이 4 에 머리 동작 하나(⋮ — 동작이 여럿인 상세, bottom-sheet.yaml 축 headerAction)
+ *                        headerAction 이면 닫기 왼쪽 사이 4 에 머리 동작 하나(⋮ — 동작이 여럿인 상세, 또는 한 단계 시트의 [완료] 글 버튼 —
+ *                        닫기 없이 글자 끝이 화면 여백 24(단추에 -mr-x3_5), bottom-sheet.yaml 축 headerAction). 제목과 한 줄(flex-wrap)이고 카드 머리와 같은 판정으로
+ *                        큰 글자에서 제목 아래 줄 오른쪽 끝으로 내려간다
  *                        fixedHeight 면 처음부터 화면 높이의 90% 로 고정한다 — 검색 시트(Searchable List, bottom-sheet.yaml 축 fixedHeight).
  *                        손잡이는 달지 않는다
  *   BottomSheetBody      본문 — 좌우 화면 여백 24, 넘치면 이 안에서 스크롤. scrollFog 면 끝 흐림(Scroll Fog — 늘 켜진
@@ -289,20 +291,31 @@ const BACK = [
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus-ring",
 ].join(" ");
 
-// 머리 — 위 24 · 아래 16 · 사이 8. 머리 바로 아래(머리 동작 · 닫기 버튼 건너)가 끝 흐림 없는 본문이면 아래 12 — 본문 위 안쪽 4 와 합쳐 16
+// 머리 — 위 24 · 아래 16 · 사이 8. 머리 바로 아래(닫기 버튼 건너)가 끝 흐림 없는 본문이면 아래 12 — 본문 위 안쪽 4 와 합쳐 16
 // (bottom-sheet.yaml header.paddingBottom · body.paddingTop)
 const HEADER = [
   "flex shrink-0 flex-col gap-x2 px-global-gutter pb-x4 pt-x6",
   "[&:has(+[data-slot=bottom-sheet-body]:not([data-scroll-fog]))]:pb-x3",
-  "[&:has(+[data-slot=bottom-sheet-header-action]+[data-slot=bottom-sheet-body]:not([data-scroll-fog]))]:pb-x3",
   "[&:has(~[data-slot=bottom-sheet-close]+[data-slot=bottom-sheet-body]:not([data-scroll-fog]))]:pb-x3",
 ].join(" ");
 
-// 머리 오른쪽 동작(headerAction) — Button ghost 아이콘만 36 하나. 닫기 원(28) 왼쪽 사이 4 · 세로는 닫기 원 가운데(위 24 + 14 — 큰 글자에서는
-// 닫기 원과 함께 제목 첫 줄을 따라 내려간다),
-// 닫기 버튼이 없으면 닫기 자리(오른쪽 화면 여백). 제목은 남은 폭(닫기 자리 40 + 4 + 36 = 80, 닫기가 없으면 36 + 4 + 8 = 48)을 비운다(bottom-sheet.yaml 축 headerAction)
-const HEADER_ACTION = "absolute right-[calc(var(--spacing-global-gutter)+28px+var(--spacing-x1))] top-[calc(var(--spacing-x6)+14px+0.9375rem-15px)] z-1 flex -translate-y-1/2 items-center";
-const HEADER_ACTION_NO_CLOSE = "absolute right-global-gutter top-[calc(var(--spacing-x6)+14px+0.9375rem-15px)] z-1 flex -translate-y-1/2 items-center";
+// 머리 오른쪽 동작(headerAction — ⋮ Button ghost 아이콘만 36, 또는 한 단계 시트의 [완료] 글 버튼)이 있으면 제목과 동작을 한 줄(제목 줄)에 둔다
+// (bottom-sheet.yaml 축 headerAction). 카드 머리와 같은 판정 — 동작(보이는 폭 − 끝 블리드 + 사이 12)이 제목 줄 폭의 절반을 넘거나 제목의 가장
+// 긴 낱말이 동작 옆 남는 칸에 들지 않으면 동작이 제목 아래 줄 오른쪽 끝으로 내려간다(제목 flex 바탕 50% · 최소 폭은 가장 긴 낱말(min-w-auto,
+// 상한 max-w-full) · 줄바꿈). 내려가면 제목 끝 ↔ 보이는 단추 8. 줄은 첫 기준선으로 맞춘다(아래 HEADER_ACTION 의 받침)
+const TITLE_ROW =
+  "flex flex-wrap items-baseline gap-x-x3 gap-y-x2 [&>:first-child:not(:last-child)]:min-w-auto [&>:first-child:not(:last-child)]:max-w-full [&>:first-child:not(:last-child)]:grow [&>:first-child:not(:last-child)]:basis-1/2 [&>:last-child:not(:first-child)]:ml-auto";
+// 동작 자리 — 맨 앞에 제목과 같은 글(t8)의 폭 0 받침을 두어, 줄의 기준선 맞춤으로 받침이 제목 첫 줄에 겹친다. 단추는 받침 위에서
+// 닫기 원 가운데(제목 첫 줄 위에서 0.9375rem − 1 — 큰 글자에서는 제목 첫 줄을 따라 내려간다)에 선다. 위 · 아래 여백은 한 줄일 때 자리가
+// 제목 첫 줄 높이를 넘지 않게(머리 높이 그대로), 내려갔을 때 줄이 보이는 단추 36 하나가 되게(제목 끝 ↔ 단추 8) 줄인다
+const HEADER_ACTION =
+  "flex shrink-0 items-start mt-[min(0px,calc(19px-0.9375rem))] mb-[min(calc(0.9375rem-17px),calc(17px-0.9375rem))]";
+const HEADER_ACTION_BUTTON = "flex mt-[calc(0.9375rem-19px)]";
+// 닫기 버튼이 있으면 제목 줄은 닫기 몫(오른쪽 64)을 비우고, 동작은 그 몫으로 8 내어 걸어 닫기 원(28) 왼쪽 사이 4 에 선다.
+// 닫기 버튼이 없으면 닫기 자리(오른쪽 화면 여백)에 그대로 선다. 한 줄일 때 제목은 80(닫기가 없으면 36 + 12 = 48)을 비운다.
+// 한 단계 시트의 [완료] 글 버튼은 부르는 쪽이 단추에 -mr-x3_5 를 준다 — Card 머리 글 동작처럼 오른쪽 14 바깥으로 내어 글자 끝이 화면 여백 24 에
+// 서고, 내어 건 몫만큼 판정 · 제목 칸에서 빠진다(끝 블리드 14)
+const HEADER_ACTION_CLOSE_BLEED = "-mr-[calc(var(--spacing-x10)-28px-var(--spacing-x1))]";
 
 // 손잡이 — 36 × 4 · 위 6 가운데, 누르는 영역 44. 누름 색은 두지 않는다(bottom-sheet.yaml)
 const HANDLE = [
@@ -412,7 +425,10 @@ export interface BottomSheetContentProps
   onBack?: () => void;
   /**
    * 머리 오른쪽 동작 하나 — Button ghost 아이콘만(⋮ · 이름 "{항목 이름} 더보기"). 들어간 시트에서 동작이 여럿일 때만, Menu Sheet 를 연다
-   * (bottom-sheet.md "머리 오른쪽 동작"). 닫기 왼쪽 사이 4, 제목은 남은 폭에서 줄을 바꾼다. 초점 차례: 제목 → 동작 → 닫기
+   * (bottom-sheet.md "머리 오른쪽 동작"). 한 단계 시트의 [완료] 글 버튼도 이 자리다(showCloseButton={false}) — 단추에 className="-mr-x3_5" 를
+   * 주어 글자 끝이 화면 여백 24 에 서게 한다(Card 머리 글 동작과 같은 끝 블리드 14).
+   * 닫기 왼쪽 사이 4, 제목과 한 줄에서 제목은 남은 폭에서 줄을 바꾼다. 동작이 제목 줄 폭의 절반을 넘거나 제목의 가장 긴 낱말이 옆에 들지
+   * 않으면 제목 아래 줄 오른쪽 끝으로 내려간다(카드 머리와 같은 판정). 초점 차례: 제목 → 동작 → 닫기
    */
   headerAction?: React.ReactNode;
   /**
@@ -441,32 +457,36 @@ const BottomSheetContent = React.forwardRef<React.ElementRef<typeof DrawerPrimit
           </button>
         )}
         <div data-slot="bottom-sheet-header" className={HEADER}>
-          <DrawerPrimitive.Title
-            data-slot="bottom-sheet-title"
-            className={cn(
-              "m-0 text-t8 font-bold text-fg-neutral",
-              hasAction
-                ? showCloseButton
-                  ? "pr-[calc(var(--spacing-x10)+var(--spacing-x1)+36px)]"
-                  : "pr-[calc(36px+var(--spacing-x1)+var(--spacing-x2))]"
-                : showCloseButton && "pr-x10",
-              onBack && "pl-[36px]",
-            )}
-          >
-            {title}
-          </DrawerPrimitive.Title>
+          {hasAction ? (
+            // 제목 줄 — 제목과 머리 오른쪽 동작. DOM 차례가 초점 차례: 제목 → 동작 → 닫기
+            <div
+              data-slot="bottom-sheet-title-row"
+              className={cn(TITLE_ROW, showCloseButton && "pr-x10", onBack && "pl-[36px]")}
+            >
+              <DrawerPrimitive.Title data-slot="bottom-sheet-title" className="m-0 text-t8 font-bold text-fg-neutral">
+                {title}
+              </DrawerPrimitive.Title>
+              <div data-slot="bottom-sheet-header-action" className={cn(HEADER_ACTION, showCloseButton && HEADER_ACTION_CLOSE_BLEED)}>
+                <span aria-hidden className="w-0 text-t8">
+                  {"\u200B"}
+                </span>
+                <div className={HEADER_ACTION_BUTTON}>{headerAction}</div>
+              </div>
+            </div>
+          ) : (
+            <DrawerPrimitive.Title
+              data-slot="bottom-sheet-title"
+              className={cn("m-0 text-t8 font-bold text-fg-neutral", showCloseButton && "pr-x10", onBack && "pl-[36px]")}
+            >
+              {title}
+            </DrawerPrimitive.Title>
+          )}
           {description != null && (
             <DrawerPrimitive.Description data-slot="bottom-sheet-description" className="m-0 text-t5 font-normal text-fg-neutral-muted">
               {description}
             </DrawerPrimitive.Description>
           )}
         </div>
-        {/* 머리 오른쪽 동작 — DOM 차례가 초점 차례: 제목 → 동작 → 닫기 */}
-        {hasAction && (
-          <div data-slot="bottom-sheet-header-action" className={showCloseButton ? HEADER_ACTION : HEADER_ACTION_NO_CLOSE}>
-            {headerAction}
-          </div>
-        )}
         {showCloseButton && (
           <button
             type="button"
@@ -488,14 +508,13 @@ BottomSheetContent.displayName = "BottomSheetContent";
 // 본문 — 좌우 화면 여백 24, 넘치면 이 안에서 스크롤. 바닥이 없어 맨 끝이면 아래 16(바닥의 아래 여백).
 // 끝에 닿아도 뒤 화면이 따라 스크롤되지 않는다(overscroll-behavior: contain — Scroll Area)
 const BODY = "min-h-0 flex-1 overflow-y-auto overscroll-contain px-global-gutter";
-// 머리 바로 아래(머리 동작 · 닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
+// 머리 바로 아래(닫기 버튼 건너)면 위 안쪽 4 — 머리 아래 12 와 합쳐 16. 첫 줄 컨트롤(36 이상)의 초점 고리가 스크롤 칸 안에 든다.
 // 바닥 바로 위면 아래 안쪽 4 — 바닥 위 8 과 합쳐 12(bottom-sheet.yaml body.paddingBottomAboveFooter · footer.paddingTop).
 // 스크롤 여유 위 · 아래 4 는 머리 바로 아래이든 아니든(사이 칸이 끼어도) · 바닥이 있든 없든 — 키보드로 옮긴 칸이 칸 위 · 아래 끝에서
 // 4 띄우고 멈춰 초점 고리가 잘리지 않는다
 const BODY_PLAIN = [
   "last:pb-x4 [&:has(+[data-slot=bottom-sheet-footer])]:pb-x1 scroll-pt-x1 scroll-pb-x1",
   "[[data-slot=bottom-sheet-header]+&]:pt-x1",
-  "[[data-slot=bottom-sheet-header-action]+&]:pt-x1",
   "[[data-slot=bottom-sheet-close]+&]:pt-x1",
 ].join(" ");
 // 끝 흐림(scrollFog) — 본문 안 여백 위 20 · 아래 80(바닥이 있어도), 스크롤 여유도 위 20 · 아래 80
