@@ -10,18 +10,20 @@ import { Select, SelectItem } from "@/components/ui/select";
  *
  *   TablePagination   데이터 표 아래의 쪽 넘김 한 줄 — role="group" · aria-label="표 페이지 탐색"
  *     totalItems      전체 수를 알 때 — 범위 고르기 + "/ 총 N개"
- *     hasPreviousPage · hasNextPage · currentPageItemCount   전체 수를 모를 때 — 범위는 글로만("11-20")
+ *     hasPreviousPage · hasNextPage · currentPageItemCount   전체 수를 모를 때 — 범위는 글로만("11~20")
  *     value · defaultValue({ page, pageSize }, 기본 { 1, 10 }) · onValueChange(value, { reason })
  *                     reason "previous" · "next" · "page-range" · "page-size" · "constraint"(줄이 줄어 지금 범위가 없어져 옮겼을 때)
  *     pageSizeOptions 줄 수 — 기본 [10, 25, 50](3 ~ 4개를 넘지 않는다)
  *     scrollTarget    표 상자 — 넘기면 그 위 끝이 보이게 스크롤한다
  *     disabled        막힌 줄 — 고르기 · 화살표 모두
+ *     labels          로케일 문구 — rangeSeparator(구간 기호, 기본 TABLE_PAGINATION_LABELS 한국어 "~". 영어는 en dash "–")
+ *   TABLE_PAGINATION_LABELS  글 한 벌(한국어) — 다른 언어는 같은 꼴로 labels 에 넘긴다
  *
  * 줄 수를 바꾸면 첫 범위로 돌아간다. 줄이 줄어 지금 범위가 없어지면 마지막 범위로 옮긴다("Page 3 of 2" 가 되지 않게 — reason "constraint").
- * 범위 목록은 200개까지 모두, 넘으면 첫 · 마지막 · 지금 둘레(가운데 198)만 둔다. 하나뿐이면(빈 표 "0-0" · 한 범위) 범위 고르기를 막는다.
+ * 범위 목록은 200개까지 모두, 넘으면 첫 · 마지막 · 지금 둘레(가운데 198)만 둔다. 하나뿐이면(빈 표 "0~0" · 한 범위) 범위 고르기를 막는다.
  * 이전 · 다음은 끝에서 숨기지 않고 막는다 — aria-disabled 라 초점이 그 자리에 남는다.
  * 넘기면(이전 · 다음 · 범위 · 줄 수) 표(scrollTarget)의 위 끝이 보이게 스크롤하고 숨은 상태 글(role="status")로
- *   "11-20, 총 237개"(전체를 모르면 "11-20")를 한 번 알린다. 초점은 누른 칸(고르기 · 화살표)에 그대로 둔다.
+ *   "11~20, 총 237개"(전체를 모르면 "11~20")를 한 번 알린다. 초점은 누른 칸(고르기 · 화살표)에 그대로 둔다.
  *
  * 모양: 한 줄 최소 40(글자 크기 설정을 따라 고르기 · 글이 커지면 높아진다) · 줄바꿈 없음 · 양 끝 정렬, 왼쪽 묶음 ↔ 오른쪽 묶음 · 범위 묶음 ↔ 화살표 16, 고르기 ↔ 글 8, 표 아래 12(mt-component-default —
  *   이 줄이 갖는다. Table 의 pagination 자리는 좌우 24 만이라 자리에 넣어도 표 바로 뒤에 두어도 12)
@@ -40,6 +42,16 @@ export interface TablePaginationValue {
   pageSize: number;
 }
 
+export interface TablePaginationLabels {
+  /** 범위의 구간 기호 — 앞뒤를 붙인다("11~20" · 영어 "11–20") */
+  rangeSeparator: string;
+}
+
+/** 한국어 글 한 벌 — 다른 언어는 같은 꼴로 labels 에 넘긴다 */
+export const TABLE_PAGINATION_LABELS: TablePaginationLabels = {
+  rangeSeparator: "~",
+};
+
 export type TablePaginationChangeReason = "previous" | "next" | "page-range" | "page-size" | "constraint";
 
 export interface TablePaginationChangeDetails {
@@ -55,6 +67,8 @@ type TablePaginationBaseProps = Omit<React.HTMLAttributes<HTMLDivElement>, "defa
   /** 표 상자 — 넘기면 그 위 끝이 보이게 스크롤한다 */
   scrollTarget?: React.RefObject<HTMLElement | null>;
   disabled?: boolean;
+  /** 로케일 문구 — 기본 TABLE_PAGINATION_LABELS(한국어) */
+  labels?: Partial<TablePaginationLabels>;
 };
 
 export type TablePaginationProps = TablePaginationBaseProps &
@@ -81,7 +95,7 @@ const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
 const MAX_RANGE_OPTIONS = 200;
 
 const formatNumber = (n: number) => n.toLocaleString("ko-KR");
-const formatRange = (start: number, end: number) => `${formatNumber(start)}-${formatNumber(end)}`;
+const formatRange = (start: number, end: number, separator: string) => `${formatNumber(start)}${separator}${formatNumber(end)}`;
 
 function clampPage(page: number, totalPages: number | undefined) {
   if (totalPages === 0) return 1;
@@ -133,10 +147,12 @@ const TablePagination = React.forwardRef<HTMLDivElement, TablePaginationProps>((
     pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
     scrollTarget,
     disabled = false,
+    labels: labelsProp,
     className,
     ...rest
   } = props;
 
+  const labels = React.useMemo(() => ({ ...TABLE_PAGINATION_LABELS, ...labelsProp }), [labelsProp]);
   const [inner, setInner] = React.useState<TablePaginationValue>(defaultValue);
   const controlled = valueProp !== undefined;
   const raw = controlled ? valueProp : inner;
@@ -193,7 +209,7 @@ const TablePagination = React.forwardRef<HTMLDivElement, TablePaginationProps>((
   const rangeSelectDisabled = disabled || rangeOptions.length <= 1;
 
   // 넘겼다 — 표 맨 위로, 범위를 한 번 알린다(줄이 줄어 옮긴 것은 알리기만)
-  const statusText = total !== undefined ? `${formatRange(range.start, range.end)}, 총 ${formatNumber(total)}개` : formatRange(range.start, range.end);
+  const statusText = total !== undefined ? `${formatRange(range.start, range.end, labels.rangeSeparator)}, 총 ${formatNumber(total)}개` : formatRange(range.start, range.end, labels.rangeSeparator);
   const lastRef = React.useRef(`${page}:${pageSize}`);
   React.useLayoutEffect(() => {
     const key = `${page}:${pageSize}`;
@@ -276,7 +292,7 @@ const TablePagination = React.forwardRef<HTMLDivElement, TablePaginationProps>((
                 }}
               >
                 {rangeOptions.map((o) => (
-                  <SelectItem key={o.page} value={String(o.page)} label={formatRange(o.start, o.end)} />
+                  <SelectItem key={o.page} value={String(o.page)} label={formatRange(o.start, o.end, labels.rangeSeparator)} />
                 ))}
               </Select>
             </div>
@@ -286,7 +302,7 @@ const TablePagination = React.forwardRef<HTMLDivElement, TablePaginationProps>((
           </div>
         ) : (
           <span data-slot="table-pagination-range" className={TEXT}>
-            {formatRange(range.start, range.end)}
+            {formatRange(range.start, range.end, labels.rangeSeparator)}
           </span>
         )}
         <div className="flex shrink-0 items-center">

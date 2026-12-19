@@ -3816,7 +3816,7 @@ Field 는 머리(라벨 · 필수 점 또는 "선택" · 보조 액션) · 입�
 | Side Navigation | 240 · 접힘 56(`layout-sidebar` · `layout-sidebar-collapsed`) · 흰 면 `bg-layer-default` + 오른쪽 1px `stroke-neutral-subtle` · 머리 64 · 접기 버튼 40 · 18 · 항목 44 · 아이콘 20 · `text-t4` 500 · 모서리 10(`radius-r2_5`) · 묶음 이름 `text-t4` 700 · 지금 항목 `bg-neutral-weak-pressed` + `fg-neutral`(굵기 500 그대로) · 접힌 사이드바의 펼침 메뉴는 Menu 표면 · 폭 200 · 줄 44, 1280 미만에서도(Menu Sheet 규칙의 예외) |
 | Side Panel | 왼쪽(768 미만 주 메뉴 — 화면 폭의 80%) · 오른쪽(1280 이상 — 480 · 720 · 960) · 높이 전체 · 모서리 · 그림자 · 선 없음 · `bg-layer-floating` · 딤 `overlay-dim-light` · `overlay-dim-dark` · 머리 24 / 24 / 16 · 제목 `text-t8` · 닫기 상자 52 · 아이콘 22 · 넘칠 수 있는 본문은 Scroll Fog 위 20 · 아래 80 · `z-modal` |
 | Pagination | 칸 40 × 40 · 사이 0 · `text-t4` 700 · 모서리 8 · 지금 쪽 `bg-neutral-inverted` + `fg-neutral-inverted` · 이전 · 다음 아이콘만 16 · 9칸(480 이상) · 7칸 · 끝 쪽은 40 빈 칸 · 누르는 영역은 위아래만 44 |
-| Table Pagination | 한 줄 40 · Select medium(최소 96 · 폭과 상관없이 — Select 1280 규칙의 예외) "{n}개" + "씩 보기" · 범위 "11-20" + "/ 총 N개"(목록 최대 240) · 이전 · 다음 40 — 끝에서 막힘 · 표 아래 12 |
+| Table Pagination | 한 줄 40 · Select medium(최소 96 · 폭과 상관없이 — Select 1280 규칙의 예외) "{n}개" + "씩 보기" · 범위 "11~20" + "/ 총 N개"(목록 최대 240) · 이전 · 다음 40 — 끝에서 막힘 · 표 아래 12 |
 | Floating Action Button | 원 56 · 아이콘 24 · 브랜드 채움 · 흰 아이콘 · `shadow-s3` · 오른쪽 아래 화면 끝 · 아래 고정 요소에서 20 + 안전 영역 · 화면에 하나 · `z-sticky` |
 
 #### 쓰는 규칙

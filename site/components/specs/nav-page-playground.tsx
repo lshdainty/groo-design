@@ -3,7 +3,7 @@
 // 값은 nav-look 이 YAML 에서 푼 것만 쓴다. 코드는 pagination.md · table-pagination.md 의 "코드" 절과 같은 레시피 API 다.
 import { useMemo, useState } from 'react';
 import { BENEFITS, HR_USERS } from './nav-data';
-import { comma, FONT, ncv, tablePages, tableRange, type NColor, type NavTone, type PaginationLook, type TablePaginationLook, type ViewMode } from './nav-shared';
+import { comma, FONT, ncv, tablePages, tableRange, tableRangeText, type NColor, type NavTone, type PaginationLook, type TablePaginationLook, type ViewMode } from './nav-shared';
 import { NavPlayFrame } from './nav-playground';
 import { PaginationView, TablePaginationView } from './nav-page-view';
 import { MODES, Seg } from './select-playground';
@@ -183,8 +183,7 @@ export function TablePaginationPlayground({ look, tones, table, card }: { look: 
                     onChange={(v, reason) => {
                       setPageSize(v.pageSize);
                       setPage(v.page);
-                      const r = tableRange(v.page, v.pageSize, total);
-                      setSaid(`${r.from}-${r.to}${total !== undefined ? `, 총 ${comma(total)}개` : ''}${reason === 'page-size' ? ' — 첫 범위로' : ''}`);
+                      setSaid(`${tableRangeText(tableRange(v.page, v.pageSize, total))}${total !== undefined ? `, 총 ${comma(total)}개` : ''}${reason === 'page-size' ? ' — 첫 범위로' : ''}`);
                     }}
                   />
                 </div>

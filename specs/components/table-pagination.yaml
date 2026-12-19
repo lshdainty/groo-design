@@ -1,6 +1,6 @@
 # Table Pagination 의 수치 원본입니다. 형식은 button.yaml 머리 주석, 규칙은 specs/CLAUDE.md 를 따릅니다.
 #
-# 데이터 표 아래의 쪽 넘김 한 줄입니다. 한 번에 몇 줄을 볼지(줄 수 10 · 25 · 50 "{n}개 씩 보기")와 지금 범위("11-20 / 총 237개")를
+# 데이터 표 아래의 쪽 넘김 한 줄입니다. 한 번에 몇 줄을 볼지(줄 수 10 · 25 · 50 "{n}개 씩 보기")와 지금 범위("11~20 / 총 237개")를
 # 고르고, 이전 · 다음으로 넘깁니다. 표에서는 번호로 뛰는 일보다 정렬 · 거르기로 찾거나 차례로 훑는 일이 많아 Pagination 과
 # 따로 둡니다. 이전 · 다음은 Pagination 의 화살표 칸(40 × 40)이고, 끝에서는 막힙니다(Pagination 은 빈 칸).
 # 표 아래에만 둡니다. 늘 한 줄이고, 좁아 표를 가로로 밀어도 표 상자의 보이는 폭에 붙어 그대로 있습니다.
@@ -15,7 +15,7 @@ slots:
   root: 줄 — 표 아래, 한 줄. 왼쪽 줄 수 · 오른쪽 범위 · 이전 · 다음
   pageSize: 줄 수 고르기 — Select medium "10개" · 선택지 10 · 25 · 50
   pageSizeSuffix: 줄 수 뒤 글 — "씩 보기"
-  pageRange: 범위 고르기 — Select medium "11-20" · 목록 최대 높이 240
+  pageRange: 범위 고르기 — Select medium "11~20" · 목록 최대 높이 240
   total: 전체 수 — "/ 총 237개"
   arrow: 이전 · 다음 — Pagination 의 화살표 칸 40. 끝에서는 막힙니다
   focusRing: 키보드 포커스 링(웹)
@@ -23,8 +23,8 @@ slots:
 variants:
   total:
     known: 전체 수를 앎 — 범위 고르기 + "/ 총 N개"
-    unknown: 전체 수를 모름 — 범위는 글로만("11-20")
-    empty: 빈 표(0개) — 이전 · 다음 둘 다 막힘 · 범위 "0-0" fg-disabled · "/ 총 0개". 줄 수는 그대로 바꿀 수 있습니다
+    unknown: 전체 수를 모름 — 범위는 글로만("11~20")
+    empty: 빈 표(0개) — 이전 · 다음 둘 다 막힘 · 범위 "0~0" fg-disabled · "/ 총 0개". 줄 수는 그대로 바꿀 수 있습니다
 
 defaults:
   total: known
@@ -53,7 +53,7 @@ rules:
         fontWeight: 400
         foreground: $color-fg-neutral
       pageRange:
-        size: { value: Select medium, note: "높이 40 · 최소 폭 96 — 선택지는 범위(\"1-10\" · \"11-20\" …). 200개를 넘으면 첫 · 마지막 · 지금 둘레만 둡니다" }
+        size: { value: Select medium, note: "높이 40 · 최소 폭 96 — 선택지는 범위(\"1~10\" …). 200개를 넘으면 첫 · 마지막 · 지금 둘레만 둡니다" }
         minWidth: 96px
         maxHeight: { value: 240px, note: "열린 목록의 최대 높이 — Select 기본 480 대신 씁니다" }
         gap: { value: $spacing-x2, note: "고르기 ↔ \"/ 총 N개\"" }
@@ -95,15 +95,15 @@ rules:
   - when: { total: unknown }
     enabled:
       pageRange:
-        display: { value: 글로만, note: "\"11-20\" — 범위 고르기 · \"/ 총 N개\" 가 없습니다. 다음이 있는지만 압니다" }
+        display: { value: 글로만, note: "\"11~20\" — 범위 고르기 · \"/ 총 N개\" 가 없습니다. 다음이 있는지만 압니다" }
       total:
         display: none
 
   - when: { total: empty }
     enabled:
       pageRange:
-        disabled: { value: 막힘, note: "범위 고르기(Select disabled)를 막습니다 — 고를 범위가 없습니다. 보이는 값은 \"0-0\" 입니다" }
-        foreground: { value: $color-fg-disabled, note: "막힌 범위 \"0-0\" — 글자 대비 예외입니다(비활성)" }
+        disabled: { value: 막힘, note: "범위 고르기(Select disabled)를 막습니다 — 고를 범위가 없습니다. 보이는 값은 \"0~0\" 입니다" }
+        foreground: { value: $color-fg-disabled, note: "막힌 범위 \"0~0\" — 글자 대비 예외입니다(비활성)" }
       total:
         foreground: { value: $color-fg-neutral, note: "\"/ 총 0개\" — 흐리게 하지 않습니다" }
       arrow:
