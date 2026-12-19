@@ -10,7 +10,9 @@ import { RadioView, RadioGroupView, RadioFieldView } from './radio-group-view';
 import { RadioPlayground } from './radio-group-playground';
 import { buttonLook } from './button-look';
 import { ButtonView } from './button-view';
-import { Phone, Sheet, Verdict, rc, type Mode } from './kit';
+import { Phone, ScreenBand, Sheet, Verdict, bandStack, rc, type Mode } from './kit';
+import { loadingKit } from './loading-look';
+import { SkeletonView } from './loading-view';
 import { selectBoxLook } from './select-box-look';
 import { SelectBoxGroupView } from './select-box-view';
 import { selectLook } from './select-look';
@@ -331,6 +333,47 @@ const GroupGuide: Fig = ({ caption }) => (
   </Panel>
 );
 
+// 고른 값을 받는 동안 — 저장해 둔 일정을 연 순간(반복 값은 아직 서버에서 오는 중).
+// 동그라미 자리는 동그라미 크기 · 모양의 스켈레톤(값 조각), 라벨은 글 그대로. 묶음은 누르지 않고 포커스에서 빠진다
+function LoadingRows() {
+  const look = radioLook({});
+  const L = look.faces.unchecked.light.enabled;
+  const D = look.faces.unchecked.dark.enabled;
+  const sk = loadingKit('desk').skeleton;
+  const vars = { '--pr-lb-l': L.label.color, '--pr-lb-d': D.label.color } as CSSProperties;
+  return (
+    <div className="prad" data-mode="auto" style={{ ...vars, display: 'flex', flexDirection: 'column', gap: GAP() }}>
+      {REPEAT.map((t) => (
+        <span key={t} style={{ display: 'inline-flex', alignItems: 'center', alignSelf: L.row.align, gap: L.row.gap, minHeight: L.row.minHeight }}>
+          <SkeletonView look={sk} width={L.mark.size} height={L.mark.size} radius="full" />
+          <span style={{ fontFamily: L.label.fontFamily, fontSize: L.label.fontSize, lineHeight: L.label.lineHeight, fontWeight: L.label.fontWeight, color: 'var(--pr-lb)' }}>{t}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+function LoadingPhone({ fake = false }: { fake?: boolean }) {
+  return (
+    <Phone title="일정 수정" h={420} scale={0.68}>
+      <div style={bandStack()}>
+        <ScreenBand title="반복">{fake ? <G ariaLabel="반복" disabled={REPEAT.map((_, i) => i)} state="enabled" /> : <LoadingRows />}</ScreenBand>
+      </div>
+    </Phone>
+  );
+}
+const LoadingGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <Pair>
+      <Verdict ok note="동그라미 자리만 동그라미 크기 · 모양의 스켈레톤입니다 — 선택지 라벨은 글 그대로이고, 값이 오면 그 자리에 동그라미가 섭니다">
+        <LoadingPhone />
+      </Verdict>
+      <Verdict ok={false} note="받기 전에 아무것도 고르지 않은 막힌 묶음으로 그렸습니다 — 반복이 정해지지 않은 것처럼 보이고 읽히며(선택 안 됨, 흐리게 표시됨), 값이 오면 선택이 튑니다">
+        <LoadingPhone fake />
+      </Verdict>
+    </Pair>
+  </Panel>
+);
+
 function RepeatSheet({ tone, brandBtn }: { tone: string; brandBtn: boolean }) {
   return (
     <Phone
@@ -518,6 +561,7 @@ export const radioGroupFigures: Record<string, Fig> = {
   group: Group,
   'touch-target': TouchTarget,
   'group-guide': GroupGuide,
+  'loading-guide': LoadingGuide,
   'tone-guide': ToneGuide,
   'selectbox-guide': SelectBoxGuide,
   error: ErrorFig,
