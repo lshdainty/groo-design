@@ -4,9 +4,11 @@
 import type { ReactNode } from 'react';
 import { tokenValue } from '@/lib/component-spec';
 import { Figure, Panel, MARK, MARK_LINE } from '../foundations/ui';
-import { PRESETS, headText, isDiscrete, segmentsOf, sliderLookZoom, type SliderLook, type SliderPreset, type SliderState, type SliderValue } from './input-shared';
+import { PRESETS, headText, icv, isDiscrete, segmentsOf, sliderLookZoom, typeStyle, type SliderLook, type SliderPreset, type SliderState, type SliderValue } from './input-shared';
 import { sliderLook } from './input-look';
 import { Phone, Verdict, WebWindow, rc, type Mode } from './kit';
+import { loadingKit } from './loading-look';
+import { SkeletonView } from './loading-view';
 import { Band, Legend, pinStyle } from './overlay-screens';
 import { Cap, Surface, tf } from './select-screens';
 import { ExBasicDemo, ExRangeDemo, ExStepsDemo, SliderPlayground } from './slider-play';
@@ -398,6 +400,67 @@ const CommitGuide: Fig = ({ caption }) => {
   );
 };
 
+// 값을 받는 동안 — 슬라이더 전체(트랙 + 손잡이)는 손잡이 높이 × 트랙 폭 · 모서리 full 의 스켈레톤 하나(값 조각).
+// 손잡이 줄 · 위 여백 · 표식 줄은 실제 슬라이더 그대로 두어 값이 와도 자리가 밀리지 않는다. 양 끝 표식은 값과 상관없는 글이라 그대로,
+// 머리 값은 그 글 자리 크기의 값 조각. 받는 동안은 손잡이가 없어 끌기 · 키보드 · 포커스가 없다
+const LOAD_PRESET: SliderPreset = { ...PRESETS.threshold, label: '경고로 보일 사용률', description: '예산 사용률이 이 값을 넘으면 경고로 보여요.', value: 85 };
+function LoadingSlider({ preset, width, mode = 'auto' }: { preset: SliderPreset; width: number; mode?: Mode }) {
+  const l = SL();
+  const sk = loadingKit('desk').skeleton;
+  const H = l.control.height;
+  return (
+    <TfFieldView
+      look={tf().field}
+      mode={mode}
+      label={preset.label}
+      width={width}
+      headerAction={
+        // 머리 값 자리 — 그 글(머리 값 글자)의 폭 · 줄 높이만큼의 스켈레톤
+        <span style={{ position: 'relative', display: 'inline-block' }}>
+          <span style={{ visibility: 'hidden' }}>
+            <SliderValueView look={l} mode={mode}>
+              {headText(preset.value, preset.unit)}
+            </SliderValueView>
+          </span>
+          <SkeletonView look={sk} mode={mode} style={{ position: 'absolute', inset: 0, height: 'auto' }} />
+        </span>
+      }
+      description={preset.description}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', rowGap: l.gap, paddingTop: l.padTop, width }}>
+        <div style={{ display: 'flex', alignItems: 'center', height: H }}>
+          <SkeletonView look={sk} mode={mode} width={width} height={l.thumb.size} radius="full" />
+        </div>
+        <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', height: l.markers.text.lineHeight, ...typeStyle(l.markers.text), color: icv(l.markers.fg, mode), fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+          <span>{`${preset.min}${preset.unit}`}</span>
+          <span>{`${preset.max}${preset.unit}`}</span>
+        </div>
+      </div>
+    </TfFieldView>
+  );
+}
+// 예산 알림 화면에 들어온 순간(경고로 보일 사용률은 아직 서버에서 오는 중)
+function LoadingPhone({ fake = false }: { fake?: boolean }) {
+  const w = PHONE_SCREEN - gutterOf() * 2;
+  return (
+    <Phone title="예산 알림" scale={0.6} h={300} bg="bg-layer-default" screenW={PHONE_SCREEN}>
+      <div style={{ padding: `16px ${gutterOf()}px 0` }}>{fake ? <SF preset={LOAD_PRESET} state="disabled" width={w} /> : <LoadingSlider preset={LOAD_PRESET} width={w} />}</div>
+    </Phone>
+  );
+}
+const LoadingGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <Pair>
+      <Verdict ok note="트랙과 손잡이를 합친 슬라이더 전체가 스켈레톤 하나이고, 머리 값도 그 자리의 스켈레톤입니다 — 라벨 · 설명 · 양 끝 표식은 글 그대로이고, 값이 오면 그 자리에 슬라이더가 섭니다">
+        <LoadingPhone />
+      </Verdict>
+      <Verdict ok={false} note="받기 전에 기본 자리(85%)의 막힌 슬라이더로 그렸습니다 — 손잡이 자리와 채움이 85% 라고 보이고 읽히며(85%, 흐리게 표시됨), 값이 오면 손잡이가 다른 자리로 튑니다">
+        <LoadingPhone fake />
+      </Verdict>
+    </Pair>
+  </Panel>
+);
+
 function AmountInput({ mode = 'auto' }: { mode?: Mode }) {
   return (
     <TfFieldView look={tf().field} mode={mode} label="한 달 예산">
@@ -475,6 +538,7 @@ export const sliderFigures: Record<string, Fig> = {
   ticks: Ticks,
   states: States,
   'commit-guide': CommitGuide,
+  'loading-guide': LoadingGuide,
   'when-guide': WhenGuide,
   'name-guide': NameGuide,
   'ex-basic': ExBasic,
