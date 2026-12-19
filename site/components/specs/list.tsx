@@ -376,7 +376,7 @@ const LongValues: Fig = ({ caption }) => {
 };
 
 // 큰 글자 — 줄 안 폭이 제목 글자 16개(16em)보다 좁으면 값을 본문 아래로(list.md "큰 글자에서 값을 본문 아래로").
-// 글자만 배율로 키운다(앱처럼 — 타일 · 여백은 그대로). 금액은 쉼표 뒤에서만 줄을 바꾼다(<wbr>). 이름 · 가게는 지어낸 것이다
+// 글자만 배율로 키운다(앱처럼 — 타일 · 여백은 그대로). 금액은 쉼표 뒤에서만 줄을 바꾼다(U+200B 를 담은 aria-hidden 상자). 이름 · 가게는 지어낸 것이다
 type NarrowRow = { title: string; detail?: string; icon?: 'utensils' | 'coffee'; hue?: string; text?: string; amount?: string };
 const NARROW_ROWS: NarrowRow[] = [
   { title: '이메일', text: 'groo.demo.long.address@example-company.co.kr' },
@@ -385,11 +385,11 @@ const NARROW_ROWS: NarrowRow[] = [
 ];
 const NARROW_W = 360;
 const NARROW_SCALES = [1, 1.3, 2];
-// 금액 — 쉼표 뒤마다 줄바꿈 자리(<wbr>). 읽는 이름 · 복사에는 남지 않는다
+// 금액 — 쉼표 뒤마다 줄바꿈 자리(U+200B 를 담은 aria-hidden 상자). 읽는 이름 · 복사에는 원래 글이 남는다
 const commaBreaks = (v: string) => v.split(',').map((part, i, all) => (
   <Fragment key={i}>
     {part}
-    {i < all.length - 1 && <>,<wbr /></>}
+    {i < all.length - 1 && <>,<span aria-hidden="true">{'\u200B'}</span></>}
   </Fragment>
 ));
 function NarrowList({ mode, s }: { mode: 'light' | 'dark'; s: number }) {

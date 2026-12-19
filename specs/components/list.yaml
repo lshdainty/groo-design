@@ -196,7 +196,7 @@ rules:
         placement: { value: 본문 아래, note: "값(글 값 · 금액 · 뒤 붙이개의 배지 — 배지는 누르지 않는 보이기만 하는 글이라 값 쪽이다)을 설명 아래에 둔다 — 본문 칸 안 왼쪽 맞춤, 폭은 본문 폭. 화살표 · 컨트롤 · 작은 버튼은 줄 끝 그대로(regular 와 같다 — 누르는 자리를 옮기지 않는다)" }
         marginTop: { value: $spacing-x0_5, note: "본문 사이 2 에 더해 설명 ↔ 값 4" }
         textAlign: start
-        lineBreak: { value: 금액은 쉼표 뒤 · 글 값은 줄 끝, note: "금액은 쉼표 뒤에서만 줄을 바꾼다(Typography 낱말 단위 줄바꿈의 예외 — 웹 <wbr> · 앱 U+200B), 글 값(이메일 · 계좌번호)은 regular 처럼 줄 끝에서 끊는다" }
+        lineBreak: { value: 금액은 쉼표 뒤 · 글 값은 줄 끝, note: "금액은 쉼표 뒤에서만 줄을 바꾼다(Typography 낱말 단위 줄바꿈의 예외 — 웹 breakPoint(U+200B 를 담은 숨긴 상자) · 앱 U+200B), 글 값(이메일 · 계좌번호)은 regular 처럼 줄 끝에서 끊는다" }
       suffixText:
         textAlign: { value: start, note: "본문 아래로 내려간 글 값은 왼쪽 맞춤 — 평소의 end 를 여기서 바꾼다(list.md 의 \"큰 글자에서 값을 본문 아래로\")" }
 
