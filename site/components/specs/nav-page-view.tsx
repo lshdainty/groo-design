@@ -10,7 +10,7 @@ import type { ProgressCircleLook } from './loading-shared';
 import { ProgressCircleView } from './loading-view';
 import { SelectOpenView, SelectTriggerView, SelectView } from './select-view';
 import { useReducedMotion } from './overlay-view';
-import { comma, FONT, ncv, paginationItems, pressRatio, srOnly, tablePages, tableRange, textOf, type InfiniteListLook, type ListStatus, type PaginationLook, type PgSlot, type PgState, type TablePaginationLook, type ViewMode } from './nav-shared';
+import { comma, FONT, ncv, paginationItems, pressRatio, srOnly, TABLE_PAGINATION_LABELS, tablePages, tableRange, tableRangeText, textOf, type InfiniteListLook, type ListStatus, type PaginationLook, type PgSlot, type PgState, type TablePaginationLabels, type TablePaginationLook, type ViewMode } from './nav-shared';
 import { NavGlyph, useFocusRing, usePress } from './nav-view';
 
 const resetBox: CSSProperties = { marginTop: 0, marginRight: 0, marginBottom: 0, marginLeft: 0, paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0, borderWidth: 0, borderStyle: 'none', background: 'transparent', color: 'inherit', WebkitTapHighlightColor: 'transparent' };
@@ -258,15 +258,17 @@ export type TablePaginationViewProps = {
   style?: CSSProperties;
   // 좁은 화면 그림 — 줄을 접은 나쁜 예(두 줄)
   wrap?: boolean;
+  // 로케일 문구 — 기본 TABLE_PAGINATION_LABELS(한국어)
+  labels?: Partial<TablePaginationLabels>;
 };
-export function TablePaginationView({ look, mode = 'auto', total, hasNext = true, page, pageSize, live = false, onChange, arrowStates, openList, rangeScrollTop, zone, pins, style, wrap = false }: TablePaginationViewProps) {
+export function TablePaginationView({ look, mode = 'auto', total, hasNext = true, page, pageSize, live = false, onChange, arrowStates, openList, rangeScrollTop, zone, pins, style, wrap = false, labels: labelsProp }: TablePaginationViewProps) {
+  const labels = { ...TABLE_PAGINATION_LABELS, ...labelsProp };
   const known = total !== undefined;
   const pages = known ? tablePages(total, pageSize) : page + (hasNext ? 1 : 0);
   const empty = total === 0;
-  const { from, to } = tableRange(page, pageSize, total);
-  const rangeText = `${from}-${to}`;
+  const rangeText = tableRangeText(tableRange(page, pageSize, total), labels);
   const sizeGroups = [{ items: look.options.map((n) => ({ value: String(n), label: `${n}개` })) }];
-  const rangeGroups = [{ items: Array.from({ length: known && !empty ? pages : 1 }, (_, i) => ({ value: String(i + 1), label: (({ from: a, to: b }) => `${a}-${b}`)(tableRange(i + 1, pageSize, total)) })) }];
+  const rangeGroups = [{ items: Array.from({ length: known && !empty ? pages : 1 }, (_, i) => ({ value: String(i + 1), label: tableRangeText(tableRange(i + 1, pageSize, total), labels) })) }];
   const prevOff = empty || page <= 1;
   const nextOff = empty || (known ? page >= pages : !hasNext);
   const txt = (t: TablePaginationLook['suffix'], fg = t.color) => ({ ...textOf(t, ncv(fg, mode)), whiteSpace: 'nowrap' as const, fontVariantNumeric: 'tabular-nums' as const });

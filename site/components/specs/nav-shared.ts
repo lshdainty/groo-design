@@ -268,12 +268,16 @@ export type TablePaginationLook = {
   color: NMotion;
   select: SelectLook;
 };
-// 범위 — "11-20" · 빈 표 "0-0"
+// 범위 — "11~20" · 빈 표 "0~0"
 export function tableRange(page: number, pageSize: number, total?: number) {
   if (total === 0) return { from: 0, to: 0 };
   const from = (page - 1) * pageSize + 1;
   return { from, to: total === undefined ? page * pageSize : Math.min(total, page * pageSize) };
 }
+// 글 한 벌(한국어) — 레시피 TABLE_PAGINATION_LABELS 와 같은 꼴. 구간 기호는 로케일 문구(한국어 "~" · 영어 "–")
+export type TablePaginationLabels = { rangeSeparator: string };
+export const TABLE_PAGINATION_LABELS: TablePaginationLabels = { rangeSeparator: '~' };
+export const tableRangeText = ({ from, to }: { from: number; to: number }, labels: TablePaginationLabels = TABLE_PAGINATION_LABELS) => `${from}${labels.rangeSeparator}${to}`;
 export const tablePages = (total: number, pageSize: number) => Math.max(1, Math.ceil(total / pageSize));
 export const comma = (n: number) => n.toLocaleString('ko-KR');
 

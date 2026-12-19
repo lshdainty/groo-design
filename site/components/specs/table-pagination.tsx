@@ -10,6 +10,7 @@ import { cardFace } from './card-face';
 import { cardLook, tableLook } from './data-look';
 import { TablePaginationLive, TablePaginationView } from './nav-page-view';
 import { SelectOpenView } from './select-view';
+import { tableRangeText } from './nav-shared';
 import { Band, Cap, CodePreview, Legend, MiniTable, NK, PagingSlot, markBox, markLine, modeKo, pinAt, tableCardH, type Fig } from './nav-screens';
 import { CardHeaderView, CardSurface } from './data-card-view';
 
@@ -131,7 +132,7 @@ const Total: Fig = ({ caption }) => (
         <div style={{ width: W }}>
           <TablePaginationView look={TL()} page={2} pageSize={10} hasNext />
         </div>
-        <Cap>전체를 모름 — 범위는 &ldquo;11-20&rdquo; 글만(다음이 있는지만 압니다)</Cap>
+        <Cap>전체를 모름 — 범위는 &ldquo;11~20&rdquo; 글만(다음이 있는지만 압니다)</Cap>
       </div>
     </div>
     </Board>
@@ -152,7 +153,7 @@ const Ends: Fig = ({ caption }) => (
       </div>
       <div className="flex flex-col items-center gap-2">
         <TableBlock rows={0} total={0} page={1} pageSize={10} title="사용자 0명" />
-        <Cap>빈 표 — &ldquo;0-0 / 총 0개&rdquo;, 이전 · 다음 모두 막힘. 줄 수는 그대로 바꿀 수 있습니다</Cap>
+        <Cap>빈 표 — &ldquo;0~0 / 총 0개&rdquo;, 이전 · 다음 모두 막힘. 줄 수는 그대로 바꿀 수 있습니다</Cap>
       </div>
     </div>
     </Board>
@@ -181,7 +182,7 @@ const PlaceGuide: Fig = ({ caption }) => (
 
 const OptionsGuide: Fig = ({ caption }) => {
   const t = TL();
-  const ranges = Array.from({ length: 24 }, (_, i) => ({ value: String(i + 1), label: `${i * 10 + 1}-${Math.min(237, (i + 1) * 10)}` }));
+  const ranges = Array.from({ length: 24 }, (_, i) => ({ value: String(i + 1), label: tableRangeText({ from: i * 10 + 1, to: Math.min(237, (i + 1) * 10) }) }));
   const txt = { fontSize: t.suffix.fontSize, lineHeight: t.suffix.lineHeight, color: rc('fg-neutral', 'auto', 'hr') };
   return (
     <Figure caption={caption}>
@@ -199,7 +200,7 @@ const OptionsGuide: Fig = ({ caption }) => {
           <div className="flex flex-col items-center gap-3">
             <div className="flex items-start" style={{ columnGap: t.range.gap, height: t.range.maxH + 60 }}>
               <div style={{ width: t.range.minW + 20 }}>
-                <SelectOpenView look={t.select} size="medium" groups={[{ items: ranges }]} selected={['2']} labels={['11-20']} placement="flow" maxHeight={t.range.maxH} />
+                <SelectOpenView look={t.select} size="medium" groups={[{ items: ranges }]} selected={['2']} labels={[tableRangeText({ from: 11, to: 20 })]} placement="flow" maxHeight={t.range.maxH} />
               </div>
               <span style={{ ...txt, paddingTop: 10 }}>/ 총 237개</span>
             </div>
@@ -259,7 +260,7 @@ const ExTable: Fig = ({ caption }) => (
   </CodePreview>
 );
 
-// 개요 카드 — 라이트 넘김 줄 둘(전체를 앎 "11-20 / 총 237개" · 모름 "11-20")
+// 개요 카드 — 라이트 넘김 줄 둘(전체를 앎 "11~20 / 총 237개" · 모름 "11~20")
 const Thumb: Fig = () => (
   <div className="flex flex-col gap-4" style={{ width: 460, zoom: 0.6 }}>
     <TablePaginationView look={TL()} mode="light" total={237} page={2} pageSize={10} />

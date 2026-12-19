@@ -1,6 +1,6 @@
 # Table Pagination
 
-> 데이터 표 아래의 쪽 넘김 한 줄입니다. 한 번에 몇 줄을 볼지("10개 씩 보기")와 지금 범위("11-20 / 총 237개")를 고르고, 이전 · 다음으로 넘깁니다. 표가 아닌 목록은 [Pagination](pagination.md) 을, 표 자체는 [Table](table.md) 을 씁니다.
+> 데이터 표 아래의 쪽 넘김 한 줄입니다. 한 번에 몇 줄을 볼지("10개 씩 보기")와 지금 범위("11~20 / 총 237개")를 고르고, 이전 · 다음으로 넘깁니다. 표가 아닌 목록은 [Pagination](pagination.md) 을, 표 자체는 [Table](table.md) 을 씁니다.
 
 표에서는 번호로 뛰는 일보다 정렬 · 거르기로 찾거나 차례로 훑는 일이 많아 [Pagination](pagination.md) 과 따로 둡니다. 줄 수 고르기(Rows Per Page) · 범위 고르기(Page Range) · 이전 · 다음으로 이뤄지며, 고르기 둘은 [Select](select.md) medium, 이전 · 다음은 [Pagination](pagination.md) 의 화살표 칸입니다.
 
@@ -19,7 +19,7 @@
 [그림: 줄은 왼쪽 줄 수 고르기 + "씩 보기", 오른쪽 범위 고르기 + "/ 총 N개" + 이전 · 다음](../../site/components/specs/table-pagination.tsx#anatomy)
 
 | ⓐ Rows Per Page | 줄 수 고르기 — "10개" · "25개" · "50개" + "씩 보기" 입니다. |
-| ⓑ Page Range | 범위 고르기 — "11-20" + "/ 총 237개" 입니다. 목록은 최대 높이 240 입니다. |
+| ⓑ Page Range | 범위 고르기 — "11~20" + "/ 총 237개" 입니다. 목록은 최대 높이 240 입니다. |
 | ⓒ Previous · Next | 이전 · 다음 — 40 × 40 화살표이며, 끝에서는 막힙니다. |
 
 [표: 부위](table-pagination.yaml#slots)
@@ -36,17 +36,17 @@
 
 ### 전체 수
 
-전체 수를 알면 범위를 고르기로 두고 "/ 총 N개" 를 붙입니다. 모르면(다음이 있는지만 알면) 범위를 글로만 보입니다 — "11-20". 수는 세 자리마다 쉼표를 넣습니다("1,240").
+전체 수를 알면 범위를 고르기로 두고 "/ 총 N개" 를 붙입니다. 모르면(다음이 있는지만 알면) 범위를 글로만 보입니다 — "11~20". 수는 세 자리마다 쉼표를 넣습니다("1,240").
 
-[그림: 전체를 앎 — 고르기 + "/ 총 237개" · 모름 — "11-20" 글만](../../site/components/specs/table-pagination.tsx#total)
+[그림: 전체를 앎 — 고르기 + "/ 총 237개" · 모름 — "11~20" 글만](../../site/components/specs/table-pagination.tsx#total)
 
 [표: 전체 수](table-pagination.yaml#total)
 
 ### 이전 · 다음 — 끝에서 막힙니다
 
-이전 · 다음은 [Pagination](pagination.md) 의 화살표 칸(40 × 40 · 아이콘 16)입니다. 끝에서는 숨기지 않고 막습니다(`fg-disabled`) — Pagination 은 빈 칸으로 둡니다. 표가 비면(0개 — `total: empty`) 둘 다 막히고 범위 고르기도 막혀 "0-0"(`fg-disabled`)으로 보입니다. 줄 수는 그대로 바꿀 수 있습니다. 막힘(`disabled`) 상태는 끝 쪽 화살표 하나에만 쓰고, 빈 표는 전체 수의 값으로 따로 둡니다 — 마지막 범위에서 범위 글까지 흐려지지 않게 하기 위해서입니다. 칸 40 은 Pagination 과 같은 예외로, 누르는 영역이 위아래만 44 입니다.
+이전 · 다음은 [Pagination](pagination.md) 의 화살표 칸(40 × 40 · 아이콘 16)입니다. 끝에서는 숨기지 않고 막습니다(`fg-disabled`) — Pagination 은 빈 칸으로 둡니다. 표가 비면(0개 — `total: empty`) 둘 다 막히고 범위 고르기도 막혀 "0~0"(`fg-disabled`)으로 보입니다. 줄 수는 그대로 바꿀 수 있습니다. 막힘(`disabled`) 상태는 끝 쪽 화살표 하나에만 쓰고, 빈 표는 전체 수의 값으로 따로 둡니다 — 마지막 범위에서 범위 글까지 흐려지지 않게 하기 위해서입니다. 칸 40 은 Pagination 과 같은 예외로, 누르는 영역이 위아래만 44 입니다.
 
-[그림: 첫 범위 — 이전 막힘 · 빈 표 "0-0 / 총 0개"](../../site/components/specs/table-pagination.tsx#ends)
+[그림: 첫 범위 — 이전 막힘 · 빈 표 "0~0 / 총 0개"](../../site/components/specs/table-pagination.tsx#ends)
 
 ### State
 
@@ -56,7 +56,7 @@
 | `hovered` | 웹 — 화살표에 `bg-layer-default-pressed`, 축소 없음 |
 | `pressed` | 같은 바탕 + 2px 거리 축소 |
 | `focused` | 웹 — 키보드 포커스에만 링(고르기는 Select 의 링) |
-| `disabled` | 끝 쪽의 화살표 — `fg-disabled`. 빈 표(0개)는 `total: empty`(화살표 둘 · 범위 "0-0" 막힘) |
+| `disabled` | 끝 쪽의 화살표 — `fg-disabled`. 빈 표(0개)는 `total: empty`(화살표 둘 · 범위 "0~0" 막힘) |
 
 [표: 상태 — 화살표](table-pagination.yaml#matrix@arrow)
 
@@ -84,11 +84,11 @@
 
 ### 넘기면
 
-넘기면 표의 맨 위가 보이게 스크롤하고 "11-20, 총 237개" 를 한 번 알립니다(숨은 상태 글). 초점은 누른 화살표에 남습니다. 끝에 닿아 막혀도 막힌 버튼에 초점이 남아(`aria-disabled`), 키보드가 그 자리를 잃지 않습니다.
+넘기면 표의 맨 위가 보이게 스크롤하고 "11~20, 총 237개" 를 한 번 알립니다(숨은 상태 글). 초점은 누른 화살표에 남습니다. 끝에 닿아 막혀도 막힌 버튼에 초점이 남아(`aria-disabled`), 키보드가 그 자리를 잃지 않습니다.
 
 ### 글 · 이름
 
-"{n}개" + "씩 보기", 범위는 "11-20", 전체는 "/ 총 237개" 로 씁니다. 이름은 줄 "표 페이지 탐색", 고르기 "페이지당 표시 개수" · "표시 범위", 화살표 "이전 페이지" · "다음 페이지" 입니다. 영어("row(s)" · "Page x of y" · "Go to … page")를 쓰지 않습니다.
+"{n}개" + "씩 보기", 범위는 "11~20", 전체는 "/ 총 237개" 로 씁니다. 구간 기호는 International Design 의 "구간 · 괄호" 규칙대로 한국어 `~` · 영어 `–` 이고 앞뒤를 붙이며, 로케일 문구(`labels.rangeSeparator`)로 둡니다. 이름은 줄 "표 페이지 탐색", 고르기 "페이지당 표시 개수" · "표시 범위", 화살표 "이전 페이지" · "다음 페이지" 입니다. 영어("row(s)" · "Page x of y" · "Go to … page")를 쓰지 않습니다.
 
 ## 코드
 
@@ -98,7 +98,7 @@
 
 ### HR 사용자 표
 
-[그림: 사용자 21명 — 10개 씩 · 11-20](../../site/components/specs/table-pagination.tsx#ex-table)
+[그림: 사용자 21명 — 10개 씩 · 11~20](../../site/components/specs/table-pagination.tsx#ex-table)
 
 ```tsx
 import { TablePagination } from "@/components/ui/table-pagination"
@@ -122,7 +122,7 @@ import { TablePagination } from "@/components/ui/table-pagination"
 | 범위 고르기 | 그 범위로 옮깁니다 — 목록은 최대 240, 열면 지금 범위가 보입니다 |
 | 이전 · 다음 | 앞 · 뒤 범위로 옮깁니다. 끝에서는 막힙니다(초점은 남습니다) |
 | 줄이 줄어 지금 범위가 없어짐 | 마지막 범위로 옮깁니다(`reason: "constraint"`) |
-| 넘김 | 표 맨 위로 스크롤하고 "11-20, 총 237개" 를 알립니다 |
+| 넘김 | 표 맨 위로 스크롤하고 "11~20, 총 237개" 를 알립니다 |
 | `Tab` | 줄 수 → 범위 → 이전 → 다음 |
 | 좁은 화면 | 표만 가로로 밀리고 줄은 보이는 폭에 그대로 있습니다 — 768 미만은 표 대신 List 줄 · 끝없이 불러오기 |
 | 글자 크기 설정 | 고르기 · "씩 보기" · "/ 총 N개" 글이 커지고, 줄은 최소 높이라 따라 높아집니다. 줄은 한 줄을 지키고, 보이는 폭보다 넓어지면 표를 끝까지 밀 때 끝이 보입니다. 화살표 칸 · 아이콘은 px 그대로입니다 |
@@ -131,10 +131,10 @@ import { TablePagination } from "@/components/ui/table-pagination"
 
 | 기준 | 검증 |
 |---|---|
-| **WCAG 1.4.3** Color contrast(글자 ≥ 4.5:1) | "씩 보기" · "/ 총 N개" `fg-neutral` 흰 면 위 16.41 · 다크 13.42 ✓. 고르기는 [Select](select.md) 의 검증을 따릅니다. 막힌 범위 "0-0" 은 예외입니다(비활성) |
+| **WCAG 1.4.3** Color contrast(글자 ≥ 4.5:1) | "씩 보기" · "/ 총 N개" `fg-neutral` 흰 면 위 16.41 · 다크 13.42 ✓. 고르기는 [Select](select.md) 의 검증을 따릅니다. 막힌 범위 "0~0" 은 예외입니다(비활성) |
 | **WCAG 1.4.4** Resize text | 고르기 · 글이 글자 크기 설정을 따라 커지고 줄이 따라 높아집니다 ✓. 화살표는 아이콘이라 대상이 아닙니다 |
 | **WCAG 1.4.11** Non-text contrast(≥ 3:1) | 화살표 `fg-neutral` 16.41 · 13.42 ✓. 키보드 포커스 링 Desk 8.38 · 6.10 · HR 8.17 · 6.07 ✓ |
-| **WCAG 4.1.3** Status messages | 넘기면 "11-20, 총 237개" 를 `role="status"` 로 알립니다 ✓ |
+| **WCAG 4.1.3** Status messages | 넘기면 "11~20, 총 237개" 를 `role="status"` 로 알립니다 ✓ |
 | **WCAG 2.5.8** Target Size — Minimum(AA ≥ 24×24) | 고르기 40 · 화살표 40 × 44 ✓ |
 | **WCAG 2.5.5** Target Size — Enhanced(AAA ≥ 44×44) | ⚠ 화살표는 위아래만 44(Pagination 과 같은 예외), 고르기 높이 40(Select medium — 폭과 상관없이) — 표는 데스크톱 마우스로 다루기 때문입니다 |
 | **ARIA** | 줄 `role="group"` · `aria-label="표 페이지 탐색"`, 고르기 `combobox`(Select) 이름 "페이지당 표시 개수" · "표시 범위", 화살표 `<button type="button">` "이전 페이지" · "다음 페이지" — 막히면 `aria-disabled="true"` 입니다 |
