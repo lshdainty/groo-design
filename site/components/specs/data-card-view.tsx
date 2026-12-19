@@ -268,7 +268,7 @@ export function DeltaView({ look, mode = 'auto', delta, onHero = false, marks, s
 }
 
 // 금액 — 쉼표 뒤에서만 줄을 바꾼다(card.yaml statValue · heroAmount lineBreak, 2026-10-17 03-D 결정 2 B). 금액 글을 만드는 쪽이 쉼표 뒤마다
-// <wbr> 을 넣는다 — 글자가 아니라 읽는 이름 · 복사에 남지 않는다. 묶음 하나가 칸보다 길 때만 v114 의 칸 끝 끊기가 남는다
+// 줄바꿈 자리(U+200B 를 담은 aria-hidden 상자)를 넣는다 — 숨긴 상자라 읽는 이름 · 복사에는 원래 글이 남는다. 묶음 하나가 칸보다 길 때만 v114 의 칸 끝 끊기가 남는다
 export function commaBreaks(v: string): ReactNode {
   const parts = v.split(',');
   return parts.map((p, i) => (
@@ -276,7 +276,7 @@ export function commaBreaks(v: string): ReactNode {
       {p}
       {i < parts.length - 1 && (
         <>
-          ,<wbr />
+          ,<span aria-hidden="true">{'\u200B'}</span>
         </>
       )}
     </Fragment>
