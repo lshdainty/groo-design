@@ -11,6 +11,8 @@ import { ButtonView } from './button-view';
 import { switchLook } from './switch-look';
 import { SwitchView } from './switch-view';
 import { Phone, ScreenBand, Sheet, Verdict, bandStack, rc, type Mode } from './kit';
+import { loadingKit, SK_RADII } from './loading-look';
+import { SkeletonView } from './loading-view';
 
 type Fig = (p: { caption?: string }) => ReactNode;
 const spec = () => loadComponentSpec('checkbox');
@@ -438,6 +440,47 @@ const ErrorFig: Fig = ({ caption }) => (
   </Panel>
 );
 
+// 선택 여부를 받는 동안 — 칸 자리는 칸 크기 · 모양의 스켈레톤(값 조각), 라벨은 글 그대로, 줄은 누르지 않는 줄(포커스에서 빠짐)
+function LoadingCheck({ label, mode = 'auto' }: { label: string; mode?: Mode }) {
+  const f = checkLook({}).faces.unchecked.light.enabled;
+  const sk = loadingKit('desk').skeleton;
+  // 칸 모서리와 같은 스켈레톤 모서리
+  const radius = SK_RADII.find((r) => `${sk.radius[r]}px` === f.box.radius) ?? sk.defaultRadius;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', alignSelf: f.row.align, gap: f.row.gap, minHeight: f.row.minHeight }}>
+      <SkeletonView look={sk} mode={mode} width={f.box.size} height={f.box.size} radius={radius} />
+      <span style={{ fontFamily: f.label.fontFamily, fontSize: f.label.fontSize, lineHeight: f.label.lineHeight, fontWeight: f.label.fontWeight, color: rc('fg-neutral', mode) }}>{label}</span>
+    </span>
+  );
+}
+// 반복 거래 수정 화면에 들어온 순간(저장해 둔 선택은 아직 서버에서 오는 중)
+function LoadingPhone({ fake = false }: { fake?: boolean }) {
+  const items = ['고정 금액으로 기록', '자동 기록', '주말이면 앞당기기'];
+  return (
+    <Phone title="반복 거래 수정" h={500} scale={0.68}>
+      <div style={bandStack()}>
+        <ScreenBand title="기록 방식">
+          <div className="flex flex-col" style={{ gap: GROUP_GAP() }}>
+            {items.map((t) => (fake ? <C key={t} checked="unchecked" state="disabled" label={t} /> : <LoadingCheck key={t} label={t} />))}
+          </div>
+        </ScreenBand>
+      </div>
+    </Phone>
+  );
+}
+const LoadingGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <Pair>
+      <Verdict ok note="칸 자리만 칸 크기 · 모양의 스켈레톤입니다 — 라벨은 글 그대로이고, 값이 오면 그 자리에 칸이 섭니다">
+        <LoadingPhone />
+      </Verdict>
+      <Verdict ok={false} note="받기 전에 막힌 빈 칸으로 그렸습니다 — 하나도 고르지 않았다고 보이고 읽히며(선택 안 됨, 흐리게 표시됨), 값이 오면 선택으로 튑니다">
+        <LoadingPhone fake />
+      </Verdict>
+    </Pair>
+  </Panel>
+);
+
 // 스위치 — switch.yaml 을 푼 값으로(멈춘 그림, 스위치만)
 function MiniSwitch({ on, name }: { on: boolean; name: string }) {
   return <SwitchView look={switchLook({})} checked={on} state="enabled" ariaLabel={name} passive />;
@@ -573,6 +616,7 @@ export const checkboxFigures: Record<string, Fig> = {
   'shape-guide': ShapeGuide,
   'tone-guide': ToneGuide,
   error: ErrorFig,
+  'loading-guide': LoadingGuide,
   'vs-switch': VsSwitch,
   'ex-basic': ExBasic,
   'ex-sizes': ExSizes,
