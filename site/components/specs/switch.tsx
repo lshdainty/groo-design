@@ -12,6 +12,8 @@ import { ButtonView } from './button-view';
 import { Phone, ScreenBand, Sheet, Verdict, bandStack, rc, type Mode } from './kit';
 import { listLook, type RowSpec } from './list-look';
 import { ListView } from './list-view';
+import { loadingKit } from './loading-look';
+import { SkeletonView } from './loading-view';
 
 type Fig = (p: { caption?: string }) => ReactNode;
 const spec = () => loadComponentSpec('switch');
@@ -44,19 +46,26 @@ const KO: Record<SwitchChecked, string> = { unchecked: '끔', checked: '켬' };
 const STATE_KO: Record<SwitchState, string> = { enabled: '기본', hovered: '호버', focused: '포커스', pressed: '누름', disabled: '비활성' };
 
 // 설정 줄 — List 의 스위치 줄(제목 · 설명 왼쪽, 스위치 32 오른쪽, 줄 전체가 누르는 영역)
-type Setting = { title: string; desc?: string; on: boolean; disabled?: boolean; dimLabel?: boolean };
+// loading — 켬 · 끔을 받는 동안: 스위치 자리는 트랙 크기 · 모양의 스켈레톤(값 조각), 줄은 누르지 않는 줄(포커스에서 빠짐)
+type Setting = { title: string; desc?: string; on: boolean; disabled?: boolean; dimLabel?: boolean; loading?: boolean };
 function SettingRows({ rows, tone, live = false, mode = 'auto' }: { rows: Setting[]; tone?: string; live?: boolean; mode?: Mode }) {
   const lk = listLook();
   // 브랜드 톤 — 줄에 끼우는 스위치만 바꿔 그린다(List 는 톤을 정하지 않는다)
   const look = tone && tone !== 'neutral' ? { ...lk, marks: { ...lk.marks, switch: switchLook({ size: '32', tone }) } } : lk;
-  const spec: RowSpec[] = rows.map(({ title, desc, on, disabled = false, dimLabel = disabled }) => ({
-    kind: 'switch',
-    title,
-    detail: desc,
-    checked: on,
-    disabled: disabled && dimLabel,
-    markDisabled: disabled && !dimLabel,
-  }));
+  const track = look.marks.switch.faces.unchecked.light.enabled.mark;
+  const sk = loadingKit('desk').skeleton;
+  const spec: RowSpec[] = rows.map(({ title, desc, on, disabled = false, dimLabel = disabled, loading = false }) =>
+    loading
+      ? { kind: 'view', title, detail: desc, suffixNode: <SkeletonView look={sk} mode={mode} width={track.width} height={track.height} radius="full" /> }
+      : {
+          kind: 'switch',
+          title,
+          detail: desc,
+          checked: on,
+          disabled: disabled && dimLabel,
+          markDisabled: disabled && !dimLabel,
+        },
+  );
   return <ListView look={look} rows={spec} mode={mode} live={live} />;
 }
 const NOTI: [string, string, boolean][] = [
@@ -374,6 +383,35 @@ const DisabledGuide: Fig = ({ caption }) => (
   </Panel>
 );
 
+// 켬 · 끔을 받는 동안 — 알림 설정 화면에 들어온 순간(값은 아직 서버에서 오는 중)
+function LoadingPhone({ fake = false }: { fake?: boolean }) {
+  const row = (title: string, desc: string): Setting => (fake ? { title, desc, on: false, disabled: true } : { title, desc, on: false, loading: true });
+  return (
+    <Phone title="알림 설정" h={500} scale={0.68}>
+      <div style={bandStack()}>
+        <ScreenBand body="list">
+          <SettingRows rows={[row('푸시 알림', '알림을 받을지 정해요')]} />
+        </ScreenBand>
+        <ScreenBand body="list">
+          <SettingRows rows={NOTI.map(([title, desc]) => row(title, desc))} />
+        </ScreenBand>
+      </div>
+    </Phone>
+  );
+}
+const LoadingGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <Pair>
+      <Verdict ok note="스위치 자리만 트랙 크기 · 모양의 스켈레톤입니다 — 제목 · 설명은 글 그대로이고, 값이 오면 그 자리에 스위치가 섭니다">
+        <LoadingPhone />
+      </Verdict>
+      <Verdict ok={false} note="받기 전에 막힌 끔으로 그렸습니다 — 모두 꺼져 있다고 보이고 읽히며(꺼짐, 흐리게 표시됨), 값이 오면 켬으로 튑니다">
+        <LoadingPhone fake />
+      </Verdict>
+    </Pair>
+  </Panel>
+);
+
 const ToneGuide: Fig = ({ caption }) => (
   <Panel caption={caption}>
     <Pair>
@@ -453,6 +491,7 @@ export const switchFigures: Record<string, Fig> = {
   live: Live,
   'touch-target': TouchTarget,
   'immediate-guide': ImmediateGuide,
+  'loading-guide': LoadingGuide,
   'dependent-guide': DependentGuide,
   'disabled-guide': DisabledGuide,
   'tone-guide': ToneGuide,
