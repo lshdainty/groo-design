@@ -129,7 +129,7 @@
 | 상태 | 목록 끝 자리 |
 |---|---|
 | 받는 중 | [Progress Circle](progress-circle.md) 24 가운데 — 1초가 지나야 보입니다(시간표는 [Skeleton](skeleton.md) 의 "기다리는 동안") |
-| 못 불러옴 | "더 불러오지 못했어요." + [Button](button.md) `neutralWeak` small "다시 시도" — 이미 받은 줄은 그대로 둡니다. 연결이 없어 못 불러왔으면 "더 불러오지 못했어요. 인터넷 연결을 확인해주세요." 입니다(아래) |
+| 못 불러옴 | "더 불러오지 못했어요." + [Button](button.md) `neutralWeak` small "다시 시도" — 이미 받은 줄은 그대로 둡니다. 연결이 없어 못 불러왔으면 "더 불러오지 못했어요. 인터넷 연결을 확인해주세요." 입니다(아래). 다시 받는 동안(다시 시도를 눌렀거나 망이 돌아와 저절로 다시 받음)에도 글 · 버튼은 그대로 두고 버튼에만 로딩을 겁니다 — 받으면 줄이 붙고, 또 못 받으면 다시 이 상태입니다 |
 | 끝 | "모두 봤어요."(목록마다 "카드를 모두 봤어요." 처럼) — 한 쪽으로 끝나는 짧은 목록에는 두지 않습니다 |
 
 폰 목록은 둘로 가릅니다 — 목록 화면의 긴 목록은 끝없이 불러옵니다(위). 카드 · 띠 안의 몇 줄 미리보기는 머리의 "전체 보기" 로 목록 화면에 보냅니다([Card](card.md) 의 머리 동작). 목록 끝에 줄을 덧붙이는 "더 보기" 버튼은 두지 않습니다 — 끝없이 불러오기와 두 벌이 됩니다. 데스크톱은 쪽 넘김입니다. 첫 쪽을 못 불러오면 목록 자리가 [Result Section](result-section.md) 의 실패입니다. 끝없이 불러오는 목록이 길어져도 맨 위로 가는 길은 상단 바 · 탭 바(지금 탭 다시 누르기)가 맡습니다.
@@ -154,7 +154,7 @@
 
 - `Pagination` — 넘김 줄(`<nav aria-label="페이지 탐색">`). `totalPages`(1 이하면 그리지 않습니다) · `page` · `defaultPage`(1) · `onPageChange(page, { reason })`(`reason` — `"page-item"` · `"previous"` · `"next"`) · `getHref(page)`(주면 칸이 링크 — 쪽이 주소에 있을 때) · `scrollTarget`(목록 상자 — 쪽이 바뀌면 그 위 끝으로 스크롤) · `disabled` · `aria-label`. 칸 수는 `breakpoint-sm`(480)으로 9 · 7 을 스스로 고릅니다. 쪽이 바뀌면 숨은 상태 글로 "N페이지, 전체 M페이지" 를 알리고, 끝 쪽에서 초점을 지금 쪽 번호로 옮깁니다.
 - `paginationItems(page, totalPages, slots)` — 칸 배열(`{ type: "page" | "ellipsis" | "previous" | "next" | "empty", page? }`)을 돌려주는 규칙 함수입니다. 앱도 같은 규칙으로 씁니다.
-- `InfiniteListEnd` — 폰 목록 끝 자리. `status`(`"loading"` · `"error"` · `"end"`) · `onRetry` · `offline`(`"error"` 가 연결 없음으로 난 실패면 true — 글에 "인터넷 연결을 확인해주세요." 를 잇습니다. 제품이 Result Section 과 같은 판단으로 넘깁니다) · `endText`(기본 "모두 봤어요.") · `onReachEnd`(목록 끝이 300 안으로 오면 한 번 부릅니다 — `status` 가 `"loading"` 이면 "다음 쪽이 있다" 는 뜻입니다. 목록이 자라거나 300 밖으로 나갔다 다시 오면 또 부를 수 있고, `"error"` · `"end"` 이거나 "다시 시도" 를 누른 직후에는 부르지 않습니다).
+- `InfiniteListEnd` — 폰 목록 끝 자리. `status`(`"loading"` · `"error"` · `"end"`) · `onRetry` · `offline`(`"error"` 가 연결 없음으로 난 실패면 true — 글에 "인터넷 연결을 확인해주세요." 를 잇습니다. 제품이 Result Section 과 같은 판단으로 넘깁니다) · `retrying`(`"error"` 인 채 그 쪽을 다시 받는 중이면 true — 다시 시도를 눌렀거나 망이 돌아와 저절로 다시 받을 때입니다. 받는 동안 `status` 는 `"error"` 로 두고, 글 · 버튼을 그대로 둔 채 버튼에 [Button](button.md) `loading` 을 겁니다. 받으면 줄이 붙어 `"loading"` · `"end"` 로, 또 못 받으면 `"error"` 그대로입니다) · `endText`(기본 "모두 봤어요.") · `onReachEnd`(목록 끝이 300 안으로 오면 한 번 부릅니다 — `status` 가 `"loading"` 이면 "다음 쪽이 있다" 는 뜻입니다. 목록이 자라거나 300 밖으로 나갔다 다시 오면 또 부를 수 있고, `"error"`(다시 받는 동안 포함) · `"end"` 이면 부르지 않습니다).
 
 ### 데스크톱 목록 — 쪽은 주소에
 
@@ -184,6 +184,7 @@ import { InfiniteListEnd } from "@/components/ui/pagination"
   status={isError ? "error" : hasNextPage ? "loading" : "end"}
   onReachEnd={fetchNextPage}
   onRetry={fetchNextPage}
+  retrying={isFetchingNextPage}
   endText="카드를 모두 봤어요."
 />
 ```
