@@ -112,6 +112,7 @@ function PickerLayer({
 type FieldBase = { ov: OvKit; sel: SelectLook; field: TfFieldLook; mode?: ViewMode; label: string; placeholder: string; description?: string; size?: 'responsive' | 'large' | 'medium' };
 
 // ── 날짜 칸 ───────────────────────────────────────────────
+// ariaName — 보조 기술 이름이 보이는 라벨과 다를 때(시각 칸과 짝 — 라벨 "시작" 은 짝의 이름, 이 칸은 "시작 날짜")
 export function DateFieldDemo({
   kit,
   ov,
@@ -119,6 +120,7 @@ export function DateFieldDemo({
   field,
   mode = 'auto',
   label,
+  ariaName = label,
   placeholder,
   description,
   size = 'responsive',
@@ -130,7 +132,7 @@ export function DateFieldDemo({
   readOnlyStart,
   today = TODAY,
   onValue,
-}: FieldBase & { kit: DateKit; selection?: DpSelection; initial?: DateValue; presets?: PresetName[]; min?: Day; max?: Day; readOnlyStart?: boolean; today?: Day; onValue?: (v: DateValue) => void }) {
+}: FieldBase & { kit: DateKit; ariaName?: string; selection?: DpSelection; initial?: DateValue; presets?: PresetName[]; min?: Day; max?: Day; readOnlyStart?: boolean; today?: Day; onValue?: (v: DateValue) => void }) {
   const wide = useMinWidth(ov.ov.breakpoint);
   const [value, setValue] = useState<DateValue>(initial);
   const [draft, setDraft] = useState<DateValue>(undefined);
@@ -163,7 +165,7 @@ export function DateFieldDemo({
             size={size}
             id={ctl.id}
             describedBy={ctl.describedBy}
-            ariaLabel={`${label}, ${text ?? placeholder}`}
+            ariaLabel={`${ariaName}, ${text ?? placeholder}`}
             buttonRef={btn}
             value={text}
             placeholder={placeholder}
@@ -205,7 +207,7 @@ export function DateFieldDemo({
           presets={range ? presets : undefined}
           width={wide ? undefined : '100%'}
           fill={visible === 'continuous'}
-          ariaLabel={label}
+          ariaLabel={ariaName}
         />
       </PickerLayer>
     </div>

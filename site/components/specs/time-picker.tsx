@@ -338,15 +338,15 @@ const ExTime: Fig = () => (
 );
 // 날짜 + 시각 한 짝 — flex-wrap, 날짜 칸은 글이 다 들어가는 폭 이상, 시각 칸은 md 의 폭. 한 줄에 다 들어가지 않으면
 // (다른 해 날짜 · 큰 글자 · 좁은 폰) 시각 칸이 다음 줄로. 라벨은 짝마다 하나(날짜 칸 위), 시각 칸은 라벨 없이 아래를 맞추고
-// 이름은 보조 기술에만 "시작 시간"(칸의 글 "시간 선택" 과 같은 말)
+// 이름은 접근성 "날짜 칸 · 시각 칸 짝" — 짝은 라벨("시작")을 이름으로 한 group, 한 폼에 짝이 둘이라 칸은 "시작 날짜" · "시작 시각"
 function LivePair({ label, date, time }: { label: string; date: ReturnType<typeof D>; time: Time }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: ROW_GAP, alignItems: 'flex-end' }}>
+    <div role="group" aria-label={label} style={{ display: 'flex', flexWrap: 'wrap', gap: ROW_GAP, alignItems: 'flex-end' }}>
       <div style={{ flex: '1 1 0%', minWidth: 'max-content' }}>
-        <DateFieldDemo {...live()} label={label} placeholder="날짜 선택" initial={date} />
+        <DateFieldDemo {...live()} label={label} ariaName={`${label} 날짜`} placeholder="날짜 선택" initial={date} />
       </div>
       <div style={{ width: timeCol(), flexShrink: 0 }}>
-        <TimeFieldDemo {...live()} bare label={`${label} 시간`} placeholder="시간 선택" initial={time} />
+        <TimeFieldDemo {...live()} bare label={`${label} 시각`} placeholder="시간 선택" initial={time} />
       </div>
     </div>
   );
