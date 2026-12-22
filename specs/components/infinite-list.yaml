@@ -32,6 +32,7 @@ rules:
     enabled:
       root:
         paddingY: { value: $spacing-x6, note: "목록 마지막 줄 아래 24 · 그 아래는 화면 바닥 여백(탭 바가 있으면 그 여백)" }
+        paddingX: { value: $spacing-global-gutter, note: "목록 줄의 양옆 여백과 같다(list.yaml) — 모든 상태에 걸린다. 글이 한 줄에 들지 않으면 이 안에서 가운데 맞춰 줄을 바꾼다" }
         justifyContent: center
       sentinel:
         threshold: { value: 300px, note: "목록 끝이 화면 아래 끝에서 300 안으로 오면 다음 쪽을 받는다. 받는 중이거나 끝이면 부르지 않는다" }
@@ -44,7 +45,7 @@ rules:
       message:
         typography: $text-t4
         fontWeight: 400
-        foreground: { value: $color-fg-neutral-muted, note: "\"더 불러오지 못했어요.\" — 이미 받은 줄은 그대로 둔다. 문장으로 된 상태 문구라 muted" }
+        foreground: { value: $color-fg-neutral-muted, note: "\"더 불러오지 못했어요.\" — 연결이 없어 못 불러왔으면 같은 글에 한 문장을 이어 \"더 불러오지 못했어요. 인터넷 연결을 확인해주세요.\"(en \"Couldn't load more. Check your internet connection.\") — 이미 받은 줄은 그대로 둔다. 문장으로 된 상태 문구라 muted" }
       retryButton:
         buttonSize: { value: small 36, note: "Button neutralWeak small \"다시 시도\" — 누르면 그 쪽을 다시 받는다(로딩을 건다)" }
         marginTop: $spacing-x3

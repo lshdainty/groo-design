@@ -18,7 +18,7 @@ import { useWaitPhase } from "@/components/ui/skeleton";
  *     disabled        목록을 다시 받는 동안 — 넘기지 않는다(두 번 넘기지 않게)
  *     aria-label      기본 "페이지 탐색" — 목록이 둘 이상이면 "카드 혜택 페이지 탐색" 처럼
  *   paginationItems(page, totalPages, slots)   칸 배열을 돌려주는 규칙 함수(앱도 같은 규칙) — 아래 "칸 수"
- *   InfiniteListEnd   폰(768 미만)의 긴 목록 끝 자리 — status "loading" · "error" · "end", onRetry · endText · onReachEnd
+ *   InfiniteListEnd   폰(768 미만)의 긴 목록 끝 자리 — status "loading" · "error" · "end", onRetry · offline · endText · onReachEnd
  *
  * 칸 수 — 화면 폭으로 고정이다(breakpoint-sm 480): 480 이상 9칸 · 미만 7칸(화살표 둘 포함). 쪽이 바뀌어도 줄의 폭과 칸 자리는
  *   그대로이고 생략(…)만 옮겨 간다. 전체 쪽이 칸 수보다 적으면 모든 번호를 보인다.
@@ -299,6 +299,8 @@ export interface InfiniteListEndProps extends Omit<React.HTMLAttributes<HTMLDivE
   status: InfiniteListStatus;
   /** "다시 시도" — 그 쪽을 다시 받는다 */
   onRetry?: () => void;
+  /** error 가 연결 없음으로 난 실패면 true — 글에 "인터넷 연결을 확인해주세요." 를 잇는다. 제품이 Result Section 과 같은 판단(앱 연결 오류 · 웹 오프라인 · 연결 실패)으로 넘긴다 */
+  offline?: boolean;
   /** 끝 글 — 기본 "모두 봤어요."(목록마다 "카드를 모두 봤어요." 처럼) */
   endText?: React.ReactNode;
   /** 목록 끝이 화면(스크롤 상자) 아래에서 300 안으로 오면 부른다 — loading 일 때만, 한 번 와서 받는 동안은 다시 부르지 않는다 */
@@ -318,9 +320,10 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
 }
 
 /*
- * 폰의 긴 목록 끝 자리 — 목록(ul) 바로 다음에 둔다. 위아래 24, 가운데.
+ * 폰의 긴 목록 끝 자리 — 목록(ul) 바로 다음에 둔다. 위아래 24 · 양옆 global-gutter(목록 줄과 같다), 가운데 — 글이 넘치면 그 안에서 가운데 맞춰 줄을 바꾼다.
  *   loading  Progress Circle 24 · neutral — 1초가 지나야 보인다(그 전에는 보이지 않게 그려 높이만 지킨다 — skeleton.tsx 의 useWaitPhase)
- *   error    "더 불러오지 못했어요."(t4 · 400 · fg-neutral-muted) + 12 아래 Button neutralWeak small "다시 시도" — 이미 받은 줄은 그대로
+ *   error    "더 불러오지 못했어요."(t4 · 400 · fg-neutral-muted) + 12 아래 Button neutralWeak small "다시 시도" — 이미 받은 줄은 그대로.
+ *            offline 이면 "더 불러오지 못했어요. 인터넷 연결을 확인해주세요." — 망이 돌아오면 다시 시도를 저절로 한 번 누르는 것은 쓰는 쪽의 몫이다
  *   end      endText(기본 "모두 봤어요." — t4 · 400 · fg-neutral-subtle). 한 쪽으로 끝나는 짧은 목록에는 두지 않는다
  * 못 불러옴 · 끝 글은 상태 글(role="status")로 한 번 읽힌다. 받는 동안 목록에 aria-busy 를 거는 것은 목록(쓰는 쪽)의 몫이다.
  * onReachEnd — 이 자리가 가장 가까운 스크롤 상자(없으면 화면) 아래 끝에서 300 안으로 오면 부른다. 한 번 부르면 목록이 자라거나
@@ -328,7 +331,7 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
  *   "다시 시도" 로 돌아온 loading 은 다시 시도가 받고 있으니 부르지 않는다. "더 보기" 버튼은 두지 않는다(폰은 끝없이).
  */
 const InfiniteListEnd = React.forwardRef<HTMLDivElement, InfiniteListEndProps>(
-  ({ status, onRetry, endText = "모두 봤어요.", onReachEnd, className, ...props }, ref) => {
+  ({ status, onRetry, offline = false, endText = "모두 봤어요.", onReachEnd, className, ...props }, ref) => {
     const own = React.useRef<HTMLDivElement | null>(null);
     const phase = useWaitPhase(status === "loading");
     const onReachEndRef = React.useRef(onReachEnd);
@@ -392,14 +395,14 @@ const InfiniteListEnd = React.forwardRef<HTMLDivElement, InfiniteListEndProps>(
         }}
         data-slot="infinite-list-end"
         data-status={status}
-        className={cn("flex flex-col items-center justify-center py-x6 font-sans", className)}
+        className={cn("flex flex-col items-center justify-center px-global-gutter py-x6 font-sans", className)}
         {...props}
       >
         {status === "loading" && (
           <ProgressCircle size="24" data-slot="infinite-list-end-progress" className={phase === "quiet" ? "invisible" : undefined} />
         )}
         <div role="status" data-slot="infinite-list-end-message" className="flex flex-col items-center text-center break-keep [overflow-wrap:break-word]">
-          {status === "error" && <p className="m-0 text-t4 font-normal text-fg-neutral-muted">더 불러오지 못했어요.</p>}
+          {status === "error" && <p className="m-0 text-t4 font-normal text-fg-neutral-muted">{offline ? "더 불러오지 못했어요. 인터넷 연결을 확인해주세요." : "더 불러오지 못했어요."}</p>}
           {status === "end" && <p className="m-0 text-t4 font-normal text-fg-neutral-subtle">{endText}</p>}
         </div>
         {status === "error" && (
