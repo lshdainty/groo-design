@@ -129,10 +129,14 @@
 | 상태 | 목록 끝 자리 |
 |---|---|
 | 받는 중 | [Progress Circle](progress-circle.md) 24 가운데 — 1초가 지나야 보입니다(시간표는 [Skeleton](skeleton.md) 의 "기다리는 동안") |
-| 못 불러옴 | "더 불러오지 못했어요." + [Button](button.md) `neutralWeak` small "다시 시도" — 이미 받은 줄은 그대로 둡니다 |
+| 못 불러옴 | "더 불러오지 못했어요." + [Button](button.md) `neutralWeak` small "다시 시도" — 이미 받은 줄은 그대로 둡니다. 연결이 없어 못 불러왔으면 "더 불러오지 못했어요. 인터넷 연결을 확인해주세요." 입니다(아래) |
 | 끝 | "모두 봤어요."(목록마다 "카드를 모두 봤어요." 처럼) — 한 쪽으로 끝나는 짧은 목록에는 두지 않습니다 |
 
 폰 목록은 둘로 가릅니다 — 목록 화면의 긴 목록은 끝없이 불러옵니다(위). 카드 · 띠 안의 몇 줄 미리보기는 머리의 "전체 보기" 로 목록 화면에 보냅니다([Card](card.md) 의 머리 동작). 목록 끝에 줄을 덧붙이는 "더 보기" 버튼은 두지 않습니다 — 끝없이 불러오기와 두 벌이 됩니다. 데스크톱은 쪽 넘김입니다. 첫 쪽을 못 불러오면 목록 자리가 [Result Section](result-section.md) 의 실패입니다. 끝없이 불러오는 목록이 길어져도 맨 위로 가는 길은 상단 바 · 탭 바(지금 탭 다시 누르기)가 맡습니다.
+
+**연결이 없어 못 불러왔으면 한 문장을 잇습니다.** 다음 쪽이 연결 없음으로 실패했으면 — [Result Section](result-section.md) 의 "연결 없음" 과 같은 판단으로, 앱은 연결 오류, 웹은 오프라인이거나 연결 자체가 안 될 때입니다 — 같은 글에 한 문장을 이어 "더 불러오지 못했어요. 인터넷 연결을 확인해주세요."(en "Couldn't load more. Check your internet connection.")로 씁니다. 글자 · 색은 그대로이고, 한 줄에 들지 않으면 양옆 여백 안에서 가운데 맞춰 줄을 바꿉니다. 망이 있는데 실패했으면 "더 불러오지 못했어요." 그대로입니다. 이 실패가 보이는 동안 망이 돌아오면 "다시 시도" 를 저절로 한 번 누릅니다 — [Result Section](result-section.md) Behavior 의 "연결 없음 실패가 보이는 동안 망이 돌아옴" 그대로입니다.
+
+다음 쪽을 못 불러온 것은 목록 끝 자리에서만 알립니다 — [Snackbar](snackbar.md) 를 띄우지 않습니다("새로 고치지 못했어요." 는 보던 내용을 다시 받다 실패했을 때의 글입니다).
 
 [그림: 목록 끝 — 받는 중 원 24 · 못 불러옴 + 다시 시도 · 끝 "모두 봤어요."](../../site/components/specs/pagination.tsx#infinite-guide)
 
@@ -150,7 +154,7 @@
 
 - `Pagination` — 넘김 줄(`<nav aria-label="페이지 탐색">`). `totalPages`(1 이하면 그리지 않습니다) · `page` · `defaultPage`(1) · `onPageChange(page, { reason })`(`reason` — `"page-item"` · `"previous"` · `"next"`) · `getHref(page)`(주면 칸이 링크 — 쪽이 주소에 있을 때) · `scrollTarget`(목록 상자 — 쪽이 바뀌면 그 위 끝으로 스크롤) · `disabled` · `aria-label`. 칸 수는 `breakpoint-sm`(480)으로 9 · 7 을 스스로 고릅니다. 쪽이 바뀌면 숨은 상태 글로 "N페이지, 전체 M페이지" 를 알리고, 끝 쪽에서 초점을 지금 쪽 번호로 옮깁니다.
 - `paginationItems(page, totalPages, slots)` — 칸 배열(`{ type: "page" | "ellipsis" | "previous" | "next" | "empty", page? }`)을 돌려주는 규칙 함수입니다. 앱도 같은 규칙으로 씁니다.
-- `InfiniteListEnd` — 폰 목록 끝 자리. `status`(`"loading"` · `"error"` · `"end"`) · `onRetry` · `endText`(기본 "모두 봤어요.") · `onReachEnd`(목록 끝이 300 안으로 오면 한 번 부릅니다 — `status` 가 `"loading"` 이면 "다음 쪽이 있다" 는 뜻입니다. 목록이 자라거나 300 밖으로 나갔다 다시 오면 또 부를 수 있고, `"error"` · `"end"` 이거나 "다시 시도" 를 누른 직후에는 부르지 않습니다).
+- `InfiniteListEnd` — 폰 목록 끝 자리. `status`(`"loading"` · `"error"` · `"end"`) · `onRetry` · `offline`(`"error"` 가 연결 없음으로 난 실패면 true — 글에 "인터넷 연결을 확인해주세요." 를 잇습니다. 제품이 Result Section 과 같은 판단으로 넘깁니다) · `endText`(기본 "모두 봤어요.") · `onReachEnd`(목록 끝이 300 안으로 오면 한 번 부릅니다 — `status` 가 `"loading"` 이면 "다음 쪽이 있다" 는 뜻입니다. 목록이 자라거나 300 밖으로 나갔다 다시 오면 또 부를 수 있고, `"error"` · `"end"` 이거나 "다시 시도" 를 누른 직후에는 부르지 않습니다).
 
 ### 데스크톱 목록 — 쪽은 주소에
 
@@ -195,7 +199,7 @@ import { InfiniteListEnd } from "@/components/ui/pagination"
 | 창 폭이 480 을 넘나듦 | 9칸 ↔ 7칸 |
 | 목록을 받는 동안 | 넘김 줄을 막습니다(`disabled`) — 두 번 넘기지 않게 |
 | 폰 — 목록 끝이 300 안으로 | 다음 쪽을 받습니다 — 목록 끝에 원, 못 받으면 "다시 시도", 끝이면 끝 글 |
-| 글자 크기 설정 | 쪽 번호는 커지지 않습니다(`t4-static`) — 칸 40 · 줄 폭이 그대로인 틀이라, 커지면 칸을 넘기 때문입니다. 화살표 · 생략 아이콘과 칸도 px 그대로입니다. 폰 목록 끝의 "더 불러오지 못했어요." · 끝 글 · "다시 시도" 는 커집니다 |
+| 글자 크기 설정 | 쪽 번호는 커지지 않습니다(`t4-static`) — 칸 40 · 줄 폭이 그대로인 틀이라, 커지면 칸을 넘기 때문입니다. 화살표 · 생략 아이콘과 칸도 px 그대로입니다. 폰 목록 끝의 "더 불러오지 못했어요." · 끝 글 · "다시 시도" 는 커집니다 — 글은 양옆 여백 안에서 가운데 맞춰 줄을 바꿉니다 |
 
 ## Accessibility
 
