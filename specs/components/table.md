@@ -150,7 +150,7 @@
 | 선택 칸 | 앞 체크 24([List](list.md) 의 여럿 고르기) |
 | 줄 끝 ⋮ | 줄 끝 ⋮ → [Menu Sheet](menu-sheet.md) — 폰 스와이프는 지름길([Swipe Actions](swipe-actions.md)) |
 | 정렬 | 목록 위 정렬 고르기 하나("남은 휴가 많은 순") — [Select](select.md) |
-| 넘김 줄 | 끝없이 불러오기([Pagination](pagination.md) 의 "폰은 끝없이 불러오기") |
+| 넘김 줄 | 끝없이 불러오기([Pagination](pagination.md) 의 "끝없이 불러오기") |
 
 [그림: HR 사용자 표 → 폰 List — 이름 · 부서 · 상태 · 남은 휴가](../../site/components/specs/table.tsx#narrow-guide)
 
