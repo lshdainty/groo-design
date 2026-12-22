@@ -162,7 +162,7 @@ export interface DatePickerLabels {
   weekdaysNarrow: readonly string[];
   /** 읽는 요일(일요일부터 일곱) */
   weekdaysLong: readonly string[];
-  /** 달 제목 · 알림 — month 는 1 ~ 12 */
+  /** 달 제목 · 알림 — month 는 1 ~ 12. 한국어 "2026년 12월", 영어는 달 이름을 줄이지 않은 "December 2026" */
   month: (year: number, month: number) => string;
   /** 날짜 버튼 이름 */
   day: (date: Date) => string;
