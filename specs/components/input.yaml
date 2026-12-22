@@ -14,6 +14,8 @@
 # 지우기 버튼은 보이는 원 22 · 18(lucide circle-x)에 누르는 영역 44 입니다(기초 Inclusive Design). Tab 순서에는 넣지 않습니다.
 # 상자를 누르면(붙이개 · 여백 포함) 입력으로 포커스가 갑니다.
 # 부호 단추(signToggle)는 음수가 정상인 금액 칸에만 앞 붙이개 자리에 둡니다 — 숫자 · 소수 키패드에 '-' 키가 없는 기기가 있습니다.
+# 통화 칩(currencyChip)은 통화를 고르는 금액 칸(밑줄형)의 뒤 붙이개 자리에 둡니다. 값과 같은 줄에 제 크기 그대로 서고, 칩의 위아래를
+# 칸의 위아래 여백에 겹쳐 넣지 않습니다 — 칩이 있는 칸은 칩 높이 + 위아래 여백입니다. 큰 글자에서도 줄을 옮기지 않습니다.
 
 name: Input
 
@@ -28,6 +30,7 @@ slots:
   clearButton: 지우기 버튼 — 값이 있고 막히지 않았을 때만. 검색칸 · 선택 사항인 칸에 둔다. 누르는 영역 44
   signToggle: 부호 단추 — 음수가 정상인 금액 칸에만, 앞 붙이개 자리. 글은 지금 부호 + · −(U+2212), 기본 +. 이름 "음수" 로 고정하고 켜지면 음수(aria-pressed). 누르는 영역 44
   signToggleFocusRing: 부호 단추의 키보드 포커스 링 — 보이는 글 상자 둘레(44 영역 둘레가 아니다). 키보드로 옮길 때만
+  currencyChip: 통화 칩 — 통화를 고르는 금액 칸(밑줄형)의 뒤 붙이개 자리, 뒤 글자(원) 대신. Chip small · solid · 뒤 아이콘 ▾. 값과 같은 줄, 칸 안 맨 끝에 제 크기 그대로 선다
 
 variants:
   variant:
@@ -190,6 +193,8 @@ rules:
       suffixIcon: { size: 24px }
       clearButton: { size: 22px }
       signToggle: { typography: $text-t6 }
+      currencyChip:
+        minHeight: { value: 32px, note: "Chip small — 칩이 있는 칸의 높이는 32 + 위아래 여백 8 × 2 = 48(보통 글자). 큰 글자에서는 값 줄과 칩 중 높은 쪽 + 16. 칩은 값과 같은 줄에 남고, 값은 칩을 뺀 남은 폭에서 칸 안 가로 스크롤로 받는다" }
   - when: { variant: underline, size: medium }
     enabled:
       root: { minHeight: 34px, paddingY: $spacing-x1_5, gap: $spacing-x2 }
@@ -201,6 +206,8 @@ rules:
       suffixIcon: { size: 20px }
       clearButton: { size: 18px }
       signToggle: { typography: $text-t5 }
+      currencyChip:
+        minHeight: { value: 32px, note: "Chip small — 칩이 있는 칸의 높이는 32 + 위아래 여백 6 × 2 = 44(보통 글자). 큰 글자에서는 값 줄과 칩 중 높은 쪽 + 12" }
 
   # ── 반응형 ────────────────────────────────────────────
   - when: { size: responsive }
