@@ -285,8 +285,9 @@ export function TagGroupView({ look, mode = 'auto', size, truncate = false, item
   const fs = pxOf(s.text.fontSize) * k;
   const lh = pxOf(s.text.lineHeight) * k;
   // 줄바꿈(기본)은 글 흐름 — 줄 사이는 이 묶음의 줄 높이(놓인 자리의 줄 높이가 끼어들지 않게 inline-block)
+  // 말줄임은 한 줄 — 줄어든 항목까지 넣어도 넘치면 들어가지 못한 칸(줄어드는 항목이 이어진 묶음 · 줄지 않는 항목)을 다음 줄로 넘긴다
   const root: CSSProperties = truncate
-    ? { display: 'inline-flex', alignItems: 'flex-start', maxWidth: '100%', minWidth: 0, verticalAlign: 'top', whiteSpace: 'nowrap' }
+    ? { display: 'inline-flex', flexWrap: 'wrap', alignItems: 'flex-start', maxWidth: '100%', minWidth: 0, verticalAlign: 'top', whiteSpace: 'nowrap' }
     : { display: 'inline-block', maxWidth: '100%', verticalAlign: 'top', wordBreak: 'keep-all', overflowWrap: 'break-word' };
   const sepText = badSeparator === 'bullet' ? ' • ' : badSeparator === 'bar' ? ' | ' : badSeparator === 'none' ? ' ' : look.sep.glyph;
   return (
@@ -301,7 +302,7 @@ export function TagGroupView({ look, mode = 'auto', size, truncate = false, item
         ...style,
       }}
     >
-      {list.map((it, i) => {
+      {tagRuns(truncate, list.map((it) => it.shrink ?? look.shrink), list.map((it, i) => {
         const tone = look.tones[it.tone ?? look.defaults.tone];
         const weight = look.weights[it.weight ?? look.defaults.weight];
         const icon = it.prefixIcon ?? it.suffixIcon;
@@ -329,7 +330,14 @@ export function TagGroupView({ look, mode = 'auto', size, truncate = false, item
           : icon
             ? { position: 'relative', display: 'inline-flex', alignItems: 'center', gap: look.itemGap * k, height: lh, verticalAlign: 'top', color: dcv(tone, mode), fontWeight: weight }
             : { position: 'relative', color: dcv(tone, mode), fontWeight: weight };
-        const textBox = truncate ? <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{labelText}</span> : labelText;
+        // 말줄임 글 칸 — grid(열 minmax(0, max-content)) 안에 두어 최소 폭을 0 으로(줄 나눔이 줄어든 폭으로 센다), 최대 폭은 글 폭 그대로
+        const textBox = truncate ? (
+          <span style={{ display: 'grid', gridTemplateColumns: 'minmax(0, max-content)', minWidth: 0 }}>
+            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{labelText}</span>
+          </span>
+        ) : (
+          labelText
+        );
         return (
           <span key={i} style={{ display: truncate ? 'contents' : 'inline' }}>
             <span data-ptag-item="" style={{ ...itemStyle, ...(i === 0 ? zone?.item : undefined) }}>
@@ -352,9 +360,31 @@ export function TagGroupView({ look, mode = 'auto', size, truncate = false, item
               ))}
           </span>
         );
-      })}
+      }))}
     </span>
   );
+}
+
+// 말줄임의 줄 나눔 칸 — 줄어드는 항목(shrink ≥ 1)이 이어진 묶음은 한 칸(바탕 폭 0 · 최소 폭 min-content · 최대 폭 max-content —
+// 줄을 나눌 때 줄어든 폭으로 세고, 칸 안은 한 줄이라 '글 폭 × shrink' 비율로 함께 준다), 줄지 않는 항목(shrink 0)은 따로 한 칸
+function tagRuns(truncate: boolean, shrinks: number[], units: ReactNode[]): ReactNode {
+  if (!truncate) return units;
+  const out: ReactNode[] = [];
+  let run: ReactNode[] = [];
+  const flush = () => {
+    if (run.length) out.push(<span key={`run-${out.length}`} style={{ display: 'flex', flex: '1 1 0px', minWidth: 'min-content', maxWidth: 'max-content', alignItems: 'flex-start' }}>{run}</span>);
+    run = [];
+  };
+  units.forEach((unit, i) => {
+    if (shrinks[i] > 0) {
+      run.push(unit);
+      return;
+    }
+    flush();
+    out.push(<span key={`fixed-${out.length}`} style={{ display: 'flex', flex: 'none', alignItems: 'flex-start' }}>{unit}</span>);
+  });
+  flush();
+  return out;
 }
 
 // ── Avatar ────────────────────────────────────────────────
