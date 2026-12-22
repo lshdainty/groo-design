@@ -10,6 +10,9 @@ import { ExNested, ExNestedFixed, Nested, NestedFixed } from './list-nest';
 import { Card, Phone, Verdict, rc, type Mode } from './kit';
 import { PhoneBoard, T, TX, items, txRow, type Tx } from './display-screens';
 import { Card as CardArt, LTL, Logo } from './image-screens';
+import { buttonLook, type ButtonLook } from './button-look';
+import { ButtonView } from './button-view';
+import { AvatarView } from './display-view';
 
 type Fig = (p: { caption?: string }) => ReactNode;
 const look = () => listLook('desk');
@@ -463,6 +466,112 @@ const Narrow: Fig = ({ caption }) => {
   );
 };
 
+// 줄 단추가 넓으면 — 단추뿐인 뒤 붙이개가 본문 최소 폭을 남기지 못하면 단추를 본문 아래 오른쪽으로(list.md "줄 단추가 넓으면 단추를 본문 아래로").
+// 웹 레시피와 같은 길로 그린다 — 줄을 접고(flex-wrap), 본문 최소 폭은 높이 0 의 잣대(제목 · 설명의 가장 긴 낱말, (줄 안 폭 − 앞 자리) ÷ 2 상한) + 뒤 여백.
+// 글 단추는 상자가 안 보여 글 끝을 끝선에 맞춘다(list.md Suffix — flush). 글자만 배율로 키운다(Narrow 와 같다 — 타일 · 아바타 · 여백은 그대로). 버튼은 라벨 · 줄 높이만 커지고 상자는 글을 따라 늘어난다(button.md "큰 글자에서 높이"). 이름은 지어낸 것이다
+type CbButton = { label: string; look: 'text' | 'weak'; disabled?: boolean };
+type CbRow = { title: string; detail?: string; person?: string; buttons: CbButton[] };
+const CB_ROWS: CbRow[] = [
+  { title: '결제일', buttons: [{ label: '결제일을 넣어주세요', look: 'text' }] },
+  { title: '민지', detail: '46,000원 보낼 차례', person: '민지', buttons: [{ label: '요청', look: 'weak', disabled: true }, { label: '받음', look: 'weak' }] },
+  { title: '알렉산드라 크리스티나', detail: '46,000원 보낼 차례', person: '알렉산드라', buttons: [{ label: '요청', look: 'weak', disabled: true }, { label: '받음', look: 'weak' }] },
+];
+const CB_W = 320;
+const CB_W_MIX = 390;
+const CB_SCALE = 2;
+// 글자 배율만큼 라벨 · 줄 높이를 키우고, 상자 높이는 늘어난 줄 높이만큼 더한다(크기마다의 높이는 최소 높이)
+function scaleButton(lk: ButtonLook, s: number): ButtonLook {
+  const faces = {} as ButtonLook['faces'];
+  for (const m of ['light', 'dark'] as const) {
+    faces[m] = {} as ButtonLook['faces'][typeof m];
+    for (const [st, f] of Object.entries(lk.faces[m]) as [keyof ButtonLook['faces'][typeof m], ButtonLook['faces'][typeof m][keyof ButtonLook['faces'][typeof m]]][]) {
+      const fs = parseFloat(f.fontSize);
+      const lh = f.lineHeight?.endsWith('px') ? parseFloat(f.lineHeight) : fs * (parseFloat(f.lineHeight ?? '') || 1);
+      faces[m][st] = { ...f, fontSize: `${fs * s}px`, lineHeight: `${lh * s}px`, height: f.height + lh * (s - 1) };
+    }
+  }
+  return { ...lk, faces };
+}
+function ControlsBelowList({ mode, wrap, w = CB_W, rows = CB_ROWS }: { mode: 'light' | 'dark'; wrap: boolean; w?: number; rows?: CbRow[] }) {
+  const lk = look();
+  const f = lk.faces.none[mode].enabled;
+  const n = lk.narrow;
+  const cb = lk.controlsBelow;
+  const s = CB_SCALE;
+  const px = (v: string) => `${parseFloat(v) * s}px`;
+  const buttons = { text: scaleButton(buttonLook({ variant: 'ghost', size: 'small' }), s), weak: scaleButton(buttonLook({ variant: 'neutralWeak', size: 'small' }), s) };
+  const title: CSSProperties = { fontSize: px(f.title.fontSize), lineHeight: px(f.title.lineHeight ?? f.title.fontSize), fontWeight: f.title.fontWeight, color: f.title.color, overflowWrap: 'anywhere', wordBreak: 'keep-all', maxWidth: '100%' };
+  const detail: CSSProperties = { fontSize: px(f.detail.fontSize), lineHeight: px(f.detail.lineHeight ?? f.detail.fontSize), color: f.detail.color, overflowWrap: 'anywhere', maxWidth: '100%' };
+  const avatar = Number(lk.avatarSize.two);
+  // 잣대 — 높이 0 · 보이지 않게, 낱말 단위(overflow-wrap normal)로 본문 최소 폭에만 든다. 상한은 (줄 안 폭 − 앞 자리) ÷ 2
+  const ruler = (text: string, style: CSSProperties, cap: number) => (
+    <span aria-hidden style={{ ...style, display: 'block', height: 0, overflow: 'hidden', visibility: 'hidden', overflowWrap: 'normal', maxInlineSize: cap }}>{text}</span>
+  );
+  return (
+    <div style={{ width: w, background: lk.surface.default[mode], fontFamily: f.title.fontFamily }} className="flex flex-col py-2">
+      {rows.map((r) => {
+        const lead = r.person ? avatar + f.prefix.padRight : 0;
+        const cap = (w - f.pad.x * 2 - f.body.padRight - lead) / 2;
+        return (
+          <div key={r.title} style={{ display: 'flex', flexWrap: wrap ? 'wrap' : 'nowrap', alignItems: n.alignItems, rowGap: cb.gap, padding: `${f.pad.y}px ${f.pad.x}px` }}>
+            {r.person && (
+              <span style={{ display: 'flex', flexShrink: 0, paddingRight: f.prefix.padRight }}>
+                <AvatarView look={lk.avatar} mode={mode} size={lk.avatarSize.two} name={r.person} />
+              </span>
+            )}
+            <span style={{ display: 'flex', flex: '1 1 0', flexDirection: 'column', alignItems: 'flex-start', gap: f.body.gap, minWidth: wrap ? 'min-content' : 0, paddingRight: f.body.padRight }}>
+              {wrap && ruler(r.title, title, cap)}
+              {wrap && r.detail && ruler(r.detail, detail, cap)}
+              <span style={title}>{r.title}</span>
+              {r.detail && <span style={detail}>{r.detail}</span>}
+            </span>
+            <span style={{ display: 'flex', flexShrink: 0, gap: f.suffix.gap, maxWidth: '100%', minWidth: 0, marginLeft: wrap && cb.align === 'end' ? 'auto' : undefined }}>
+              {r.buttons.map((b) => <ButtonView key={b.label} look={buttons[b.look]} mode={mode} label={b.label} flush={b.look === 'text' ? 'right' : undefined} state={b.disabled ? 'disabled' : 'enabled'} />)}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+const ControlsBelow: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <div className="flex flex-col items-center gap-6">
+      {(['light', 'dark'] as const).map((m) => (
+        <div key={m} className="flex max-w-full flex-wrap items-stretch justify-center gap-6">
+          <div className="flex max-w-full" style={{ width: CB_W + 40 }}>
+            <Verdict ok note={`단추가 본문 몫을 남기지 못해 본문 아래 오른쪽으로 — 제목 · 금액이 낱말대로 섭니다(${m === 'light' ? '라이트' : '다크'})`}>
+              <div className="max-w-full overflow-x-auto rounded-xl">
+                <ControlsBelowList mode={m} wrap />
+              </div>
+            </Verdict>
+          </div>
+          <div className="flex max-w-full" style={{ width: CB_W + 40 }}>
+            <Verdict ok={false} note="단추를 줄 끝에 둔 채 본문을 누르면 제목이 한 글자 폭 기둥이 되고 금액이 숫자 가운데서 끊깁니다">
+              <div className="max-w-full overflow-x-auto rounded-xl">
+                <ControlsBelowList mode={m} wrap={false} />
+              </div>
+            </Verdict>
+          </div>
+        </div>
+      ))}
+      <div className="flex max-w-full flex-wrap items-start justify-center gap-6">
+        {(['light', 'dark'] as const).map((m) => (
+          <div key={m} className="flex max-w-full flex-col items-center gap-2">
+            <div className="max-w-full overflow-x-auto rounded-xl">
+              <ControlsBelowList mode={m} wrap w={CB_W_MIX} rows={CB_ROWS.filter((r) => r.person)} />
+            </div>
+            <Cap strong={`폭 ${CB_W_MIX} · 글자 ${CB_SCALE * 100}% · ${m === 'light' ? '라이트' : '다크'}`}>줄마다 따로 잽니다 — 단추 쌍이 드는 "민지" 줄은 줄 끝, 긴 이름 줄만 아래</Cap>
+          </div>
+        ))}
+      </div>
+      <Cap>
+        폭 {CB_W} · 글자 {CB_SCALE * 100}%. 단추 폭이 줄 안 폭 − 앞 자리 − 본문 최소 폭(제목 · 설명의 가장 긴 낱말, 상한 (줄 안 폭 − 앞 자리) ÷ 2, + 뒤 여백 {look().faces.none.light.enabled.body.padRight})보다 넓으면 내립니다. 단추가 들면 줄 끝 그대로입니다
+      </Cap>
+    </div>
+  </Panel>
+);
+
 const Detail: Fig = ({ caption }) => (
   <Panel caption={caption}>
     <div className="grid gap-4 sm:grid-cols-2">
@@ -861,6 +970,7 @@ export const listFigures: Record<string, Fig> = {
   suffix: Suffix,
   'long-values': LongValues,
   narrow: Narrow,
+  'controls-below': ControlsBelow,
   detail: Detail,
   header: Header,
   divider: Divider,
