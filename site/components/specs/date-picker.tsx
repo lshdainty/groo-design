@@ -258,6 +258,29 @@ const Layout: Fig = ({ caption }) => {
   );
 };
 
+// 큰 글자 — 320 화면 시트 달력. 글자만 배율로 키운 제목은 말줄임 없이 낱말 사이에서 줄을 바꾸고(셰브론은 마지막 낱말에),
+// 머리는 줄 수만큼 높아진다. 이전 · 다음 · 요일 · 칸은 px 그대로이고 이전 · 다음은 첫 줄에 붙는다
+const WRAP_SCREEN = 320;
+const TEXT_ZOOM = 2;
+const TitleWrap: Fig = ({ caption }) => {
+  const d = dk().date;
+  const t = d.title.text;
+  const zoom = (z: number): CSSProperties => ({ fontSize: parseFloat(t.fontSize) * z, lineHeight: `${parseFloat(t.lineHeight) * z}px` });
+  return (
+    <Panel caption={caption}>
+      <div className="flex w-full flex-wrap items-start justify-center gap-6">
+        {[1, TEXT_ZOOM].map((z) => (
+          <Shot key={z} strong={`${WRAP_SCREEN} 화면 · 글자 ${z * 100}%`} cap={z === 1 ? '제목 한 줄 — 머리 최소 높이' : '제목은 낱말 사이에서 줄을 바꾸고, 이전 · 다음은 첫 줄에'}>
+            <Floating mode="auto" pad={0}>
+              <DatePickerView kit={dk()} mode="auto" value={D(12, 15)} view={{ y: TODAY.y, m: 12 }} width={WRAP_SCREEN - d.sheetPadX * 2} marks={{ title: { ...zoom(z), ...markBox }, nav: markBox }} />
+            </Floating>
+          </Shot>
+        ))}
+      </div>
+    </Panel>
+  );
+};
+
 // ── Visible Range ─────────────────────────────────────────
 const VisibleRanges: Fig = ({ caption }) => {
   const d = dk().date;
@@ -535,6 +558,7 @@ export const datePickerFigures: Record<string, Fig> = {
   playground: Playground,
   anatomy: Anatomy,
   layout: Layout,
+  'title-wrap': TitleWrap,
   'visible-ranges': VisibleRanges,
   states: States,
   'confirm-guide': ConfirmGuide,
