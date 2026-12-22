@@ -100,6 +100,15 @@ function narrowOf(spec: ReturnType<typeof loadComponentSpec>): ListLook['narrow'
   };
 }
 
+// 줄 단추 내리기 — 단추뿐인 뒤 붙이개가 본문 최소 폭을 남기지 못하면 본문 아래로(suffix.controlsBelowGap · controlsBelowAlign)
+function controlsBelowOf(spec: ReturnType<typeof loadComponentSpec>): ListLook['controlsBelow'] {
+  const v = resolveState(spec, {}, 'enabled');
+  return {
+    gap: must(num(tokenValue(v['suffix.controlsBelowGap'])), 'suffix.controlsBelowGap'),
+    align: must(str(tokenValue(v['suffix.controlsBelowAlign'])), 'suffix.controlsBelowAlign'),
+  };
+}
+
 const cache = new Map<string, ListLook>();
 
 export function listLook(brand: Brand = 'desk'): ListLook {
@@ -150,6 +159,7 @@ export function listLook(brand: Brand = 'desk'): ListLook {
     avatarSize: { one: '36', two: '42' },
     titleGap: must(num(design().front.spacing.x1_5), 'spacing x1_5'),
     narrow: narrowOf(spec),
+    controlsBelow: controlsBelowOf(spec),
   };
   cache.set(brand, look);
   return look;

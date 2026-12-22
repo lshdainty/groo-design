@@ -63,6 +63,8 @@ export type ListLook = {
   titleGap: number;
   // 좁은 줄(width narrow) — 줄 안 폭이 below × 제목 글자보다 좁으면 값을 본문 아래로(설명 ↔ 값 = 본문 사이 + marginTop)
   narrow: { below: number; marginTop: number; bodyPadRight: number; alignItems: string };
+  // 줄 단추 내리기(suffix.controlsBelow) — 단추뿐인 뒤 붙이개가 본문 최소 폭을 남기지 못하면 본문 아래(본문 ↔ 단추 gap · 맞춤 align)
+  controlsBelow: { gap: number; align: string };
 };
 
 // 그림의 아이콘 — 이름으로 넘긴다(서버 그림 → 브라우저 그림)
