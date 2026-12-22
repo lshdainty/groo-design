@@ -117,10 +117,10 @@ import { TimePicker, formatTimeValue, roundToStep } from "@/components/ui/time-p
 
 ```tsx
 {/* 한 줄에 다 들어가지 않으면 시각 칸이 다음 줄로 — 날짜 칸은 글이 다 들어가는 폭 이상 */}
-{/* 묶음의 이름은 보이는 라벨("거래 일시"), 칸의 이름은 "날짜" · "시각" + 값(짝이 여럿이면 "시작 날짜" · "시작 시각") */}
+{/* 묶음의 이름은 보이는 라벨("거래 일시"), 칸의 이름은 aria-label 뒤에 값(비면 placeholder)이 이어 읽혀 "날짜, 12월 22일 (화)" · "날짜, 날짜 선택"(짝이 여럿이면 "시작 날짜," · "시작 시각,") */}
 <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-x2">
-  <InputButton aria-label="날짜" rootClassName="min-w-max flex-1" value={formatDateValue(date)} placeholder="날짜 선택" suffixIcon={<CalendarDays />} onClick={openDate} />
-  <InputButton aria-label="시각" rootClassName="w-max min-w-[144px] shrink-0" value={formatTimeValue(time)} placeholder="시간 선택" suffixIcon={<Clock />} onClick={openTime} />
+  <InputButton aria-label="날짜," rootClassName="min-w-max flex-1" value={formatDateValue(date)} placeholder="날짜 선택" suffixIcon={<CalendarDays />} onClick={openDate} />
+  <InputButton aria-label="시각," rootClassName="w-max min-w-[144px] shrink-0" value={formatTimeValue(time)} placeholder="시간 선택" suffixIcon={<Clock />} onClick={openTime} />
 </div>
 ```
 
@@ -155,7 +155,7 @@ import { TimePicker, formatTimeValue, roundToStep } from "@/components/ui/time-p
 | **WCAG 2.5.5** Target Size — Enhanced(AAA ≥ 44×44) | 항목 높이 44 ✓ · 폭은 칼럼 글자 폭 + 32(64 이상) ✓ |
 | **앱(Flutter)** | 칼럼은 [Wheel Picker](wheel-picker.md) 의 앱 기준대로 spinbutton 역할 대신 이름("오전/오후" · "시" · "분") + 값 + 올리기 · 내리기(Android 조절 막대 · iOS 조절 가능)로 알립니다 |
 | **날짜 줄의 조각** | 날짜 조각 · 시각 조각은 저마다 버튼이고, 이름은 조각 종류와 값을 이은 "날짜, 12월 22일 (화)" · "시각, 오후 1:35" 입니다. 한 폼에 날짜 줄이 여럿이면(일정 시작 · 종료) 줄 제목을 앞에 붙여 "시작 날짜, 12월 22일 (화)" · "종료 시각, 오전 10:00" 처럼 줄마다 다른 이름을 줍니다. 줄 자체는 누르는 자리가 아니고, 두 조각을 한 이름으로 합치지 않습니다 — 보조 기술로도 날짜 · 시각을 따로 고릅니다 ✓ |
-| **날짜 칸 · 시각 칸 짝** | 상자 둘을 나란히 둔 짝도 이름은 날짜 줄의 조각과 같습니다 — 날짜 칸 "날짜, 12월 22일 (화)" · 시각 칸 "시각, 오후 1:35"(영어 "Date" · "Time"). 한 폼에 짝이 여럿이면(일정 대화상자의 시작 · 종료) 짝의 라벨을 앞에 붙여 "시작 날짜, 12월 22일 (화)" · "종료 시각, 오전 10:00" 입니다. 보이는 Field 라벨("거래 일시")은 두 칸을 감싼 `role="group"` 의 이름입니다. 시각 칸은 한 시점을 고르므로 "시간" 이 아니라 "시각" 이라 부릅니다 ✓ |
+| **날짜 칸 · 시각 칸 짝** | 상자 둘을 나란히 둔 짝도 이름은 날짜 줄의 조각과 같습니다 — 날짜 칸 "날짜, 12월 22일 (화)" · 시각 칸 "시각, 오후 1:35"(영어 "Date" · "Time"). 한 폼에 짝이 여럿이면(일정 대화상자의 시작 · 종료) 짝의 라벨을 앞에 붙여 "시작 날짜, 12월 22일 (화)" · "종료 시각, 오전 10:00" 입니다. 보이는 Field 라벨("거래 일시")은 두 칸을 감싼 `role="group"` 의 이름입니다. 앱(Flutter)에서는 이름을 붙인 묶음이 VoiceOver · TalkBack 의 멈춤 하나가 되어 라벨("거래 일시")을 읽고, 이어서 "날짜, …" · "시각, …" 순서로 읽습니다 — 보이는 라벨 글은 따로 멈추는 자리로 두지 않아 두 번 읽지 않습니다. 시각 칸은 한 시점을 고르므로 "시간" 이 아니라 "시각" 이라 부릅니다 ✓ |
 | **ARIA** | 휠 `role="group"`(이름 = 칸 라벨, 예: "시작 시각"), 칼럼 `role="spinbutton"` + 이름 "오전/오후" · "시" · "분", `aria-valuetext` "오후" · "3" · "00", `aria-valuemin` · `aria-valuemax` · `aria-valuenow`(번호). 항목은 보조 기술에 숨깁니다 |
 
 ## Do / Don't
