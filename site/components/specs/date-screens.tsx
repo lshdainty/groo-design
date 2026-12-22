@@ -71,7 +71,7 @@ export function Field({ mode, brand = 'desk', label, value, placeholder, icon = 
 // 날짜 칸 + 시각 칸 나란히(time-picker.md "날짜와 함께" — flex-wrap gap-x2, 날짜 칸은 글이 다 들어가는 폭 이상(min-w-max flex-1),
 // 시각 칸은 md 의 폭(shrink-0). 한 줄에 다 들어가지 않으면 시각 칸이 다음 줄로 — 칸 글은 말줄임으로 자르지 않는다).
 // 라벨은 짝마다 하나("시작" · "종료") — 날짜 칸 위에 두고, 시각 칸은 라벨 없이 아래를 맞춘다(내려가도 라벨 줄이 생기지 않는다).
-// 이름은 time-picker.md 접근성 "날짜 칸 · 시각 칸 짝" — 짝은 라벨을 이름으로 한 group, 칸은 보조 기술에만 "날짜" · "시각"
+// 이름은 time-picker.md 접근성 "날짜 칸 · 시각 칸 짝" — 짝은 라벨을 이름으로 한 group, 칸은 보조 기술에만 "날짜," · "시각," + 값
 // (그림 속 짝은 폼에 하나라 라벨을 앞에 붙이지 않는다)
 export const timeCol = () => dk().time.fieldWidth;
 export const ROW_GAP = 8;
@@ -80,12 +80,12 @@ export function DateTimeRow({ mode, brand = 'desk', size = 'large', label, date,
     <div role="group" aria-label={label} style={{ display: 'flex', flexWrap: 'wrap', gap: ROW_GAP, alignItems: 'flex-end' }}>
       <div style={{ flex: '1 1 0%', minWidth: 'max-content' }}>
         <F mode={mode} label={label}>
-          <span className="sr-only">날짜</span>
+          <span className="sr-only">날짜,</span>
           <InputButtonView look={sel(brand)} mode={mode} size={size} state="enabled" value={date ? formatDay(date) : undefined} placeholder="날짜 선택" suffixIcon="calendar" />
         </F>
       </div>
       <div data-time-field style={{ width: timeCol(), flexShrink: 0 }}>
-        <span className="sr-only">시각</span>
+        <span className="sr-only">시각,</span>
         <InputButtonView look={sel(brand)} mode={mode} size={size} state="enabled" value={time ? formatTime(time) : undefined} placeholder="시간 선택" suffixIcon="clock" />
       </div>
     </div>
