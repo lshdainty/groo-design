@@ -697,22 +697,28 @@ export function DatePickerView({
   const wl = kit.wheel;
   const wheelBlock = look.wheel;
   const wheelPad = (wheelBlock.height - wl.sizes[wheelBlock.size].item * wheelBlock.visible) / 2;
+  // 제목 — 한 줄에 들지 않으면 말줄임 없이 낱말 사이에서 줄을 바꾼다. 셰브론은 마지막 낱말에 붙어 함께 내려간다
+  const label = monthTitle(view);
+  const cut = label.lastIndexOf(' ') + 1;
   const titleText = (
-    <>
-      <span id={`${uid}-t`}>{monthTitle(view)}</span>
-      <ChevronDown
-        aria-hidden
-        size={look.title.icon}
-        strokeWidth={2}
-        style={{ flexShrink: 0, color: dcv(look.title.iconColor, mode), transform: wheel ? `rotate(${look.motion.chevronTurn}deg)` : 'rotate(0deg)', transition: reduce ? undefined : `transform ${look.motion.chevron.duration} ${look.motion.chevron.easing}` }}
-      />
-    </>
+    <span id={`${uid}-t`} style={{ minWidth: 0 }}>
+      {label.slice(0, cut)}
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: look.title.gap, whiteSpace: 'nowrap' }}>
+        {label.slice(cut)}
+        <ChevronDown
+          aria-hidden
+          size={look.title.icon}
+          strokeWidth={2}
+          style={{ flexShrink: 0, color: dcv(look.title.iconColor, mode), transform: wheel ? `rotate(${look.motion.chevronTurn}deg)` : 'rotate(0deg)', transition: reduce ? undefined : `transform ${look.motion.chevron.duration} ${look.motion.chevron.easing}` }}
+        />
+      </span>
+    </span>
   );
   const titleStyle: CSSProperties = {
     display: 'flex',
     alignItems: 'center',
-    gap: look.title.gap,
-    height: look.header.height,
+    minWidth: 0,
+    minHeight: look.header.height,
     paddingLeft: look.title.padX,
     paddingRight: look.title.padX,
     margin: 0,
@@ -722,13 +728,16 @@ export function DatePickerView({
     ...textOf(look.title.text),
     color: dcv(look.title.color, mode),
     cursor: 'pointer',
-    whiteSpace: 'nowrap',
+    textAlign: 'start',
+    wordBreak: 'keep-all',
+    overflowWrap: 'break-word',
     ...marks?.title,
   };
   return (
     <div ref={rootRef} role={live ? 'group' : undefined} aria-label={live ? ariaLabel : undefined} aria-hidden={live ? undefined : true} style={{ ...rootStyle, width: width ?? look.width }}>
       {presetRow}
-      {!bare && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: look.header.height, ...marks?.header }}>
+      {/* 머리 — 최소 48, 제목 줄 수만큼 높아진다. 이전 · 다음은 첫 줄(위 48)에 */}
+      {!bare && <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', minHeight: look.header.height, ...marks?.header }}>
         {live ? (
           <TitleButton style={titleStyle} ring={look.ring} mode={mode} expanded={wheel} controls={`${uid}-w`} onClick={toggleWheel}>
             {titleText}
@@ -736,7 +745,7 @@ export function DatePickerView({
         ) : (
           <span style={titleStyle}>{titleText}</span>
         )}
-        <span style={{ display: 'flex', ...marks?.nav }}>
+        <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0, height: look.header.height, ...marks?.nav }}>
           {navBtn(-1, prevOff)}
           {navBtn(1, nextOff)}
         </span>
