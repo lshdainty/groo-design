@@ -6,6 +6,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Figure, Panel, MARK_LINE } from '../foundations/ui';
 import { chipLook } from './chip-look';
 import { listLook } from './list-look';
+import type { RowSpec } from './list-shared';
+import { ListView } from './list-view';
 import { BottomSheetPlayground } from './overlay-playground';
 import { PeriodPickDemo, TxFormSheetDemo } from './overlay-demos';
 import {
@@ -547,6 +549,60 @@ const DeleteGuide: Fig = ({ caption }) => (
   </Panel>
 );
 
+// 보유 상세 — 자산 상세의 보유 종목 줄(꺾쇠, 매매 단추 없음)을 누르면 뜨는 조회 시트. 바닥은 Button 의 증권 매매 한 쌍
+// ([매도] brandSolid 왼쪽 · [매수] criticalSolid 오른쪽, large 반씩). 직접 입력 종목이라 "오늘" 줄이 없다
+const HOLDINGS: RowSpec[] = [
+  { kind: 'button', title: '가람전자', detail: '10주 · 직접 입력', align: 'top', suffix: { amount: '500,000원', chevron: true } },
+  { kind: 'button', title: '한화에어로스페이스', detail: '3주 · 직접 입력', align: 'top', suffix: { amount: '2,703,500원', chevron: true } },
+];
+const HOLDING_DETAIL: RowSpec[] = [
+  { kind: 'view', title: '평가액', suffix: { text: '2,703,500원' } },
+  { kind: 'view', title: '수량', suffix: { text: '3주' } },
+  { kind: 'view', title: '매수원가', suffix: { text: '2,310,000원' } },
+];
+function HoldingsPhone({ overlay }: { overlay?: ReactNode }) {
+  return (
+    <Phone title="투자 자산" mode="auto" scale={0.5} h={640} bg="bg-layer-default" overlay={overlay}>
+      <ListView look={listLook('desk')} rows={HOLDINGS} mode="auto" live={false} ariaLabel="보유 종목" />
+    </Phone>
+  );
+}
+const TradeGuide: Fig = ({ caption }) => (
+  <Panel caption={caption}>
+    <div className="flex flex-wrap items-start justify-center gap-4">
+      <Shot strong="보유 종목 줄" cap="줄 끝은 꺾쇠 — 매매 단추를 줄에 두지 않습니다">
+        <HoldingsPhone />
+      </Shot>
+      <Shot strong="보유 상세" cap="머리는 종목 이름 + 메타 줄, 본문은 키-값 줄, 바닥은 [매도] · [매수]">
+        <HoldingsPhone
+          overlay={
+            <SheetOn mode="auto">
+              <SheetSurface
+                look={sh()}
+                mode="auto"
+                title="한화에어로스페이스"
+                description="3주 · 직접 입력"
+                safe={PHONE_SAFE}
+                bodyPad={false}
+                footer={
+                  <SheetButtons
+                    items={[
+                      { label: '매도', look: sheetBtn('brandSolid') },
+                      { label: '매수', look: sheetBtn('criticalSolid') },
+                    ]}
+                  />
+                }
+              >
+                <ListView look={listLook('desk')} rows={HOLDING_DETAIL} mode="auto" live={false} />
+              </SheetSurface>
+            </SheetOn>
+          }
+        />
+      </Shot>
+    </div>
+  </Panel>
+);
+
 // ── 코드 미리보기(실제로 열고 닫는다) ────────────────────────
 const ExPick: Fig = () => <PeriodPickDemo kit={overlayKit()} chip={chipLook()} list={listLook()} />;
 const ExForm: Fig = () => <TxFormSheetDemo kit={overlayKit()} date={dateKit()} sel={desk()} field={tf().field} input={tf().input} cta={btn('neutralSolid', 'small')} />;
@@ -564,6 +620,7 @@ export const bottomSheetFigures: Record<string, Fig> = {
   'dismiss-guide': DismissGuide,
   'buttons-guide': ButtonsGuide,
   'delete-guide': DeleteGuide,
+  'trade-guide': TradeGuide,
   'ex-pick': ExPick,
   'ex-form': ExForm,
 };
