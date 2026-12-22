@@ -18,7 +18,8 @@ import { cn } from "@/lib/utils";
  *             true — 한 줄(inline-flex · 최대 폭 100%). 넘치면 항목 글이 각자 말줄임(…)하고 구분은 줄지 않는다.
  *             줄어드는 정도는 항목의 shrink — 기본 1, 0 은 줄지 않고 1 이상은 넘친 폭을 '글 폭 × shrink' 비율로 나눠 함께 준다
  *             (차례대로가 아니다 — 금액처럼 꼭 보일 항목은 0). 줄어드는 항목도 첫 글자 + "…" 까지만 — 글 칸의 최소 폭 2.1em,
- *             두 글자 이하면 글 폭(max-content — 넓히지 않는다). 모두 최소 폭이어도 넘치면 줄 끝이 잘린다
+ *             두 글자 이하면 글 폭(max-content — 넓히지 않는다). 모두 최소 폭이어도 넘치면 들어가지 못한 항목을 항목째
+ *             다음 줄로 넘긴다(flex-wrap — 구분은 앞 줄 끝에 남는다). 글자 중간에서 자르지 않는다
  *
  * 구분 " · " 는 줄이 안 바뀌는 공백(U+00A0) · 가운뎃점(U+00B7) · 공백 — 앞 항목에 붙어, 줄이 바뀌면 앞 줄 끝에 남고 다음 줄은
  * 항목으로 시작한다. 아이콘은 그 글과 한 줄에 붙어 있다(아이콘만 줄 끝에 남지 않는다 — 항목 + 구분을 한 칸으로 묶어 칸 안은
@@ -48,8 +49,9 @@ const tagGroupVariants = cva("font-sans", {
     },
     truncate: {
       false: "inline-block break-keep [overflow-wrap:break-word]",
-      // min-width 0 — 제목 옆처럼 flex 줄의 칸이어도 줄어들어 말줄임한다
-      true: "inline-flex min-w-0 max-w-full items-center whitespace-nowrap",
+      // min-width 0 — 제목 옆처럼 flex 줄의 칸이어도 줄어들어 말줄임한다. flex-wrap — 줄어든 항목까지 넣어도 넘치면
+      // 들어가지 못한 칸(RUN · FIXED)을 다음 줄로 넘긴다
+      true: "inline-flex min-w-0 max-w-full flex-wrap items-center whitespace-nowrap",
     },
   },
   defaultVariants: { size: "t2", truncate: false },
@@ -84,11 +86,14 @@ const ICON_SIZE: Record<TagGroupSize, string> = {
   t4: "[&>svg]:size-x3_5",
 };
 
-// 항목 글 — wrap 은 안쪽 띄어쓰기에서 줄을 바꾸고(묶음 칸의 nowrap 을 푼다), truncate 는 각자 말줄임
+// 항목 글 — wrap 은 안쪽 띄어쓰기에서 줄을 바꾸고(묶음 칸의 nowrap 을 푼다), truncate 는 각자 말줄임.
+// truncate 의 글 칸은 grid(열 minmax(0, max-content)) 안에 글을 두어 최소 폭(min-content)을 0 으로 만든다 — 그래야 RUN 의
+// min-content 가 '항목마다 최소 폭' 의 합이 되어, 줄을 나눌 때 줄어든 폭으로 센다. 최대 폭(max-content)은 글 폭 그대로다
 const LABEL: Record<"wrap" | "truncate", string> = {
   wrap: "whitespace-normal",
-  truncate: "min-w-0 truncate",
+  truncate: "grid min-w-0 grid-cols-[minmax(0,max-content)]",
 };
+const LABEL_TEXT = "min-w-0 truncate";
 
 // 줄어드는 항목의 최소 폭 — 글 칸에 첫 글자 + "…" 가 남는 2.1em(글자 크기를 따른다) + 아이콘(12 · 13 · 14) · 사이 2.
 // 두 글자 이하인 글은 글 폭 그대로(max-content — 넓히지 않는다). 최소 폭은 항목 칸에 준다 — 글 칸(overflow hidden)의 최소 폭은
@@ -108,11 +113,18 @@ const itemMinWidth = (node: React.ReactNode, size: TagGroupSize, icon: boolean) 
 // 묶음 칸 — 항목 하나 + 뒤 구분. wrap 은 칸을 nowrap 으로 두어 아이콘 ↔ 글 · 글(아이콘) ↔ 구분 사이에서 줄이 바뀌지 않게 한다.
 // 아이콘은 한 덩어리(inline-flex)라 그 앞뒤는 NBSP · 이음 문자가 있어도 줄바꿈 자리가 된다(CSS Text) — 둘의 가장 가까운 공통
 // 조상의 white-space 만 그 자리를 막는다. 글 안 · 구분 뒤 공백은 normal 로 풀어 거기서만 줄이 바뀐다.
-// truncate 는 칸을 contents 로 지워 항목 · 구분이 묶음의 flex 칸이 된다
+// truncate 는 칸을 contents 로 지워 항목 · 구분이 RUN · FIXED 의 flex 칸이 된다
 const UNIT: Record<"wrap" | "truncate", string> = {
   wrap: "whitespace-nowrap",
   truncate: "contents",
 };
+
+// truncate 의 줄 나눔 칸 — 줄어드는 항목(shrink ≥ 1)이 이어진 묶음은 RUN 하나, 줄지 않는 항목(shrink 0)은 FIXED 하나다.
+// RUN 은 바탕 폭 0 · 최소 폭 min-content(항목마다 최소 폭 + 구분의 합) · 최대 폭 max-content 라, 묶음의 flex-wrap 이 줄을 나눌 때
+// 줄어든 폭으로 세고, 줄 안에서는 남은 폭을 채운다. RUN 안은 한 줄 flex 라 항목이 '글 폭 × shrink' 비율로 함께 준다.
+// 그래서 이름 항목이 첫 글자 + "…" 까지 줄어도 넘칠 때만 들어가지 못한 칸이 다음 줄로 간다(구분은 앞 칸 끝 — 앞 줄 끝에 남는다)
+const RUN = "flex min-w-[min-content] max-w-[max-content] flex-[1_1_0px] items-center";
+const FIXED = "flex flex-none items-center";
 
 // 구분 — 보이는 " · "(숨김) + 보이지 않는 ", "(읽힘). wrap 은 normal — 뒤 공백이 줄바꿈 자리라 다음 항목이 다음 줄에서 시작한다.
 // truncate 의 칸은 줄지 않고, 앞뒤 공백을 지키게 pre 로 둔다
@@ -150,7 +162,7 @@ function withSuffixIcon(children: React.ReactNode, icon: React.ReactNode): { lab
 export interface TagGroupProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** 글자 크기 — t2 12/16(기본) · t3 13/18 · t4 14/19. 묶음에 하나 */
   size?: TagGroupSize;
-  /** true 면 한 줄 + 항목마다 말줄임, false(기본)면 낱말 단위 줄바꿈 */
+  /** true 면 한 줄 + 항목마다 말줄임(줄어도 넘치면 항목째 다음 줄), false(기본)면 낱말 단위 줄바꿈 */
   truncate?: boolean;
   /** 항목의 기본 톤 — 기본 neutralSubtle */
   tone?: TagGroupTone;
@@ -171,20 +183,44 @@ const TagGroup = React.forwardRef<HTMLSpanElement, TagGroupProps>(
       }
       return true;
     });
+    // truncate — 칸을 줄 나눔 칸(RUN · FIXED)으로 묶는다. wrap 은 그대로
+    const shrinkOf = (child: React.ReactNode) =>
+      React.isValidElement<TagGroupItemProps>(child) && child.type === TagGroupItem ? (child.props.shrink ?? 1) : 1;
+    const group = (units: React.ReactElement[]) => {
+      if (!truncate) return units;
+      const out: React.ReactElement[] = [];
+      let run: React.ReactElement[] = [];
+      const flush = () => {
+        if (run.length) out.push(<span key={`run-${out.length}`} data-slot="tag-group-run" className={RUN}>{run}</span>);
+        run = [];
+      };
+      units.forEach((unit, i) => {
+        if (shrinkOf(items[i]) > 0) {
+          run.push(unit);
+          return;
+        }
+        flush();
+        out.push(<span key={`fixed-${out.length}`} data-slot="tag-group-fixed" className={FIXED}>{unit}</span>);
+      });
+      flush();
+      return out;
+    };
     return (
       <TagGroupContext.Provider value={context}>
         <span ref={ref} data-slot="tag-group" className={cn(tagGroupVariants({ size, truncate }), className)} {...props}>
-          {items.map((child, i) => (
-            <span key={React.isValidElement(child) && child.key != null ? child.key : i} data-slot="tag-group-unit" className={UNIT[mode]}>
-              {typeof child === "string" || typeof child === "number" ? <TagGroupItem>{child}</TagGroupItem> : child}
-              {i < items.length - 1 && (
-                <span data-slot="tag-group-separator" className={cn(SEPARATOR, SEPARATOR_MODE[mode])}>
-                  <span aria-hidden>{SEPARATOR_GLYPH}</span>
-                  <span className="sr-only">, </span>
-                </span>
-              )}
-            </span>
-          ))}
+          {group(
+            items.map((child, i) => (
+              <span key={React.isValidElement(child) && child.key != null ? child.key : i} data-slot="tag-group-unit" className={UNIT[mode]}>
+                {typeof child === "string" || typeof child === "number" ? <TagGroupItem>{child}</TagGroupItem> : child}
+                {i < items.length - 1 && (
+                  <span data-slot="tag-group-separator" className={cn(SEPARATOR, SEPARATOR_MODE[mode])}>
+                    <span aria-hidden>{SEPARATOR_GLYPH}</span>
+                    <span className="sr-only">, </span>
+                  </span>
+                )}
+              </span>
+            )),
+          )}
         </span>
       </TagGroupContext.Provider>
     );
@@ -244,7 +280,7 @@ const TagGroupItem = React.forwardRef<HTMLSpanElement, TagGroupItemProps>(
       >
         {prefixIcon != null && icon(prefixIcon, "prefix")}
         <span data-slot="tag-group-item-label" aria-hidden={hideText || undefined} className={glued?.nowrap ? "whitespace-nowrap" : LABEL[mode]}>
-          {glued ? glued.label : children}
+          {glued ? glued.label : mode === "truncate" ? <span className={LABEL_TEXT}>{children}</span> : children}
         </span>
         {suffixIcon != null && !glued && icon(suffixIcon, "suffix")}
         {hideText && <span className="sr-only">{srLabel}</span>}
