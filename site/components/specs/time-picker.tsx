@@ -2,6 +2,8 @@
 // 휠은 time-picker · wheel-picker.yaml 을 푼 값(date-look — wheel-view 의 TimePickerView)으로, 시트 · 팝오버는 bottom-sheet · popover.yaml,
 // 칸은 input-button · field.yaml 로 그린다. 칸 값은 International Design — "오후 3:00".
 import type { CSSProperties, ReactNode } from 'react';
+import { Calendar, StickyNote } from 'lucide-react';
+import { tokenValue } from '@/lib/component-spec';
 import { Figure, Panel, MARK, MARK_LINE } from '../foundations/ui';
 import { DateFieldDemo, DateLive, FitZoom, TimeFieldDemo, TimePickerPlayground } from './date-demos';
 import { fogHeight, formatDay, formatTime, type Time } from './date-shared';
@@ -9,8 +11,12 @@ import { D, DONE, DateTimeRow, DeskPopover, Field, Floating, HeightTag, PhoneShe
 import { Band, Legend, Note, overlayKit, pinStyle } from './overlay-screens';
 import { Cap, F, desk, hr, tf } from './select-screens';
 import { TfInputView } from './text-field-view';
+import { SelectTriggerView } from './select-view';
 import { TimePickerView } from './wheel-view';
 import { Verdict, type Mode } from './kit';
+import { ListView } from './list-view';
+import { listLook } from './list-look';
+import type { RowSpec } from './list-shared';
 
 type Fig = (p: { caption?: string }) => ReactNode;
 const T = (hour: number, minute: number): Time => ({ hour, minute });
@@ -21,18 +27,40 @@ function TimeWheel({ mode, value = T(15, 0), step, focusColumn, columnDecor, mar
   const k = dk();
   return <TimePickerView wheel={k.wheel} time={k.time} mode={mode} value={value} step={step} focusColumn={focusColumn} columnDecor={columnDecor} marks={marks} showFog={showFog} decor={decor} />;
 }
-// 일정 추가 폼(폰) — 일정 · 시작(날짜 + 시각)
-function ScheduleForm({ mode, time = T(15, 0) }: { mode: Mode; time?: Time }) {
+// 매수 · 매도 폼(폰) — 고르는 칸이 상자인 폼(time-picker.md "날짜와 함께"). 결제 계좌(Select) · 거래대금 · 수수료 · 거래 일시(날짜 칸 + 시각 칸) · 메모
+const TRADE_LABEL = '거래 일시';
+function TradeAmounts({ mode }: { mode: Mode }) {
   return (
     <>
-      <F mode={mode} label="일정">
-        <TfInputView look={tf().input} mode={mode} size="large" state="enabled" value="팀 회의" />
+      <F mode={mode} label="결제 계좌">
+        <SelectTriggerView look={desk()} mode={mode} size="large" state="enabled" labels={['신한 주거래 통장']} />
       </F>
-      <DateTimeRow mode={mode} label="시작" date={START} time={time} />
+      <F mode={mode} label="거래대금">
+        <TfInputView look={tf().input} mode={mode} size="large" state="enabled" value="1,250,000원" />
+      </F>
+      <F mode={mode} label="수수료">
+        <TfInputView look={tf().input} mode={mode} size="large" state="enabled" value="1,250원" />
+      </F>
     </>
   );
 }
-// 일정 추가(데스크톱) — 시각 칸 아래 8 에 팝오버(칸 왼쪽에 맞춘다)
+function TradeMemo({ mode }: { mode: Mode }) {
+  return (
+    <F mode={mode} label="메모">
+      <TfInputView look={tf().input} mode={mode} size="large" state="enabled" value="분할 매수" />
+    </F>
+  );
+}
+function TradeForm({ mode, date = START, time = T(15, 0) }: { mode: Mode; date?: ReturnType<typeof D>; time?: Time }) {
+  return (
+    <>
+      <TradeAmounts mode={mode} />
+      <DateTimeRow mode={mode} label={TRADE_LABEL} date={date} time={time} />
+      <TradeMemo mode={mode} />
+    </>
+  );
+}
+// 매수(데스크톱) — 시각 칸 아래 8 에 팝오버(칸 왼쪽에 맞춘다)
 function DeskTime({ mode, scale = 1 }: { mode: Mode; scale?: number }) {
   const o = overlayKit().ov.popover;
   const fieldW = 300;
@@ -41,10 +69,10 @@ function DeskTime({ mode, scale = 1 }: { mode: Mode; scale?: number }) {
     <DeskPopover
       mode={mode}
       w={560}
-      title="일정 추가"
+      title="매수"
       scale={scale}
       fieldW={fieldW}
-      field={<DateTimeRow mode={mode} size="medium" label="시작" date={START} time={T(15, 0)} />}
+      field={<DateTimeRow mode={mode} size="medium" label={TRADE_LABEL} date={START} time={T(15, 0)} />}
       popLeft={fieldW - timeCol()}
       popH={popH}
       popover={
@@ -64,10 +92,10 @@ const Hero: Fig = ({ caption }) => (
         <div key={mode} className="flex items-start gap-4">
           <PhoneSheet
             mode={mode}
-            app="일정 추가"
-            h={640}
+            app="매수"
+            h={900}
             scale={0.6}
-            form={<ScheduleForm mode={mode} />}
+            form={<TradeForm mode={mode} />}
             sheet={
               <PickerSheet mode={mode} title="시간 선택" footer={sheetFooter(mode, [DONE])}>
                 <TimeWheel mode={mode} />
@@ -162,10 +190,11 @@ const Layout: Fig = ({ caption }) => {
 };
 
 // ── 날짜와 함께 — 날짜 칸 + 시각 칸 ───────────────────────────
-// 360 폰(좌우 24 — 칸 312)의 폼으로 그린다: 날짜 칸은 글이 다 들어가는 폭 이상, 시각 칸은 md 의 폭.
+// 매수 · 매도 폼(360 폰 — 좌우 24, 칸 312)으로 그린다: 날짜 칸은 글이 다 들어가는 폭 이상, 시각 칸은 md 의 폭.
 // 한 줄에 들어가지 않으면 시각 칸이 다음 줄로 내려간다 — 올해 날짜도 360 에서는 거의 꽉 찬다(가장 긴 "12월 28일 (월)" 이
-// 1px 남는다 — 글꼴에 따라 내려갈 수 있다). 이 그림의 시작("10월 15일 (목)")은 한 줄, 종료(다른 해 날짜)는 시각 칸이 다음 줄.
+// 1px 남는다 — 글꼴에 따라 내려갈 수 있다). 올해 거래("10월 15일 (목)")는 한 줄, 다른 해 거래는 시각 칸이 다음 줄.
 // 라벨은 짝마다 하나(날짜 칸 위) — 시각 칸은 라벨 없이 아래를 맞춘다(DateTimeRow)
+const PAST_YEAR = D(12, 28, 2025);
 function PhoneForm({ children }: { children: ReactNode }) {
   return (
     <div className="flex max-w-full flex-col rounded-xl" style={{ width: SCREEN, padding: '20px 24px', gap: tf().field.form.gapY, background: 'var(--p-bg-layer-default)' }}>
@@ -181,24 +210,123 @@ const DatetimeGuide: Fig = ({ caption }) => (
           {/* 폰 폭(360) 그대로 그리고 판이 좁으면 통째로 줄인다 — 판 폭에 맞춰 칸을 좁히면 줄바꿈이 360 폰과 달라진다 */}
           <FitZoom w={SCREEN}>
             <PhoneForm>
-              <DateTimeRow mode="auto" label="시작" date={START} time={T(15, 0)} />
-              <DateTimeRow mode="auto" label="종료" date={D(1, 3, 2027)} time={T(12, 30)} />
+              <TradeForm mode="auto" />
             </PhoneForm>
           </FitZoom>
-          <Cap>360 폰 — 한 줄에 들어가지 않으면(다른 해 날짜 {formatDay(D(1, 3, 2027))}) 시각 칸이 다음 줄로 내려갑니다. 라벨은 짝마다 하나입니다</Cap>
+          <Cap>360 폰 — 결제 계좌(Select) · 거래대금 · 수수료 · 거래 일시 · 메모. 고르는 칸이 모두 상자라 날짜 · 시각도 칸 둘입니다</Cap>
+          <FitZoom w={SCREEN}>
+            <PhoneForm>
+              <DateTimeRow mode="auto" label={TRADE_LABEL} date={PAST_YEAR} time={T(12, 30)} />
+            </PhoneForm>
+          </FitZoom>
+          <Cap>한 줄에 들어가지 않으면(다른 해 날짜 {formatDay(PAST_YEAR)}) 시각 칸이 다음 줄로 내려갑니다. 라벨은 짝마다 하나입니다</Cap>
         </div>
       </Verdict>
-      <Verdict ok={false} note="한 칸에 날짜 · 시각을 넣으면 시각만 바꿀 때도 날짜부터 지나야 하고, 종일이어도 시각을 걷을 수 없습니다">
+      <Verdict ok={false} note="한 칸에 날짜 · 시각을 넣으면 시각만 바꿀 때도 날짜부터 지나야 합니다">
         <FitZoom w={SCREEN}>
           <PhoneForm>
-            <Field mode="auto" label="시작" value={`${formatDay(START)} ${formatTime(T(15, 0))}`} />
-            <Field mode="auto" label="종료" value={`${formatDay(D(1, 3, 2027))} ${formatTime(T(12, 30))}`} />
+            <Field mode="auto" label={TRADE_LABEL} value={`${formatDay(START)} ${formatTime(T(15, 0))}`} />
           </PhoneForm>
         </FitZoom>
       </Verdict>
     </div>
   </Panel>
 );
+
+// ── 날짜와 함께 — 고르는 칸이 List 줄인 폼 ───────────────────────
+// 거래 추가 2단계의 한 토막(360 폰): "계좌 · 카드" · "날짜" · "메모" 줄. 날짜 줄 끝에 날짜 조각 · 시각 조각을 따로 둔다.
+// 조각 글은 줄의 값 글자(list.yaml suffix), 두 조각의 글 사이는 spacing-x2, 줄이 나뉘면 줄 사이는 값 글 한 줄 높이(글자 100% 의 22)다.
+// 좁은 줄(320 · 글자 200%)은 list.md "큰 글자에서 값을 본문 아래로" 대로 조각이 제목 아래로 내려가 왼쪽에 맞추고, 시각 조각이 다음 줄로 간다.
+const lst = () => listLook('desk');
+const ROW_DATE = D(12, 22);
+const ROW_TIME = T(13, 35);
+const PIECE_GAP = String(tokenValue('$spacing-x2'));
+const NARROW_ROW_W = 320;
+const NARROW_ROW_SCALE = 2;
+function Pieces({ align = 'end', style }: { align?: 'start' | 'end'; style?: CSSProperties }) {
+  const f = lst().faces.none.light.enabled;
+  return (
+    <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: align === 'end' ? 'flex-end' : 'flex-start', columnGap: PIECE_GAP, rowGap: f.suffix.lineHeight, ...style }}>
+      <span>{formatDay(ROW_DATE)}</span>
+      <span>{formatTime(ROW_TIME)}</span>
+    </span>
+  );
+}
+function memoIcon() {
+  const f = lst().faces.none.light.enabled;
+  return <StickyNote aria-hidden size={f.prefix.iconSize} strokeWidth={2} style={{ color: 'var(--pl-icon)' }} />;
+}
+const accountRow: RowSpec = { kind: 'button', prefix: { icon: 'wallet' }, title: '계좌 · 카드', suffix: { text: '생활비 카드' } };
+const memoRow = (): RowSpec => ({ kind: 'button', prefix: { node: memoIcon() }, title: '메모', suffix: { text: '점심 회식', chevron: true } });
+function RowForm({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex max-w-full flex-col rounded-xl py-2" style={{ width: SCREEN, background: 'var(--p-bg-layer-default)' }}>
+      {children}
+    </div>
+  );
+}
+// 좁은 줄 — 값(조각 묶음)이 제목 아래로. 앞 아이콘 · 여백은 그대로 두고 글자만 배율로 키운다(list.tsx 의 Narrow 와 같다)
+function NarrowDateRow() {
+  const lk = lst();
+  const L = lk.faces.none.light.enabled;
+  const K = lk.faces.none.dark.enabled;
+  const n = lk.narrow;
+  const s = NARROW_ROW_SCALE;
+  const px = (v?: string) => `${parseFloat(v ?? '0') * s}px`;
+  const vars = { '--pl-title-l': L.title.color, '--pl-title-d': K.title.color, '--pl-stext-l': L.suffix.color, '--pl-stext-d': K.suffix.color, '--pl-icon-l': L.prefix.iconColor, '--pl-icon-d': K.prefix.iconColor } as CSSProperties;
+  return (
+    <div className="plst rounded-xl py-2" data-mode="auto" style={{ ...vars, width: NARROW_ROW_W, fontFamily: L.title.fontFamily, background: 'var(--p-bg-layer-default)' }}>
+      <div style={{ display: 'flex', alignItems: n.alignItems, padding: `${L.pad.y}px ${L.pad.x}px` }}>
+        <span style={{ display: 'flex', flexShrink: 0, paddingRight: L.prefix.padRight }}>
+          <Calendar aria-hidden size={L.prefix.iconSize} strokeWidth={2} style={{ color: 'var(--pl-icon)' }} />
+        </span>
+        <span style={{ display: 'flex', flex: 1, minWidth: 0, flexDirection: 'column', alignItems: 'flex-start', gap: L.body.gap, paddingRight: n.bodyPadRight }}>
+          <span style={{ fontSize: px(L.title.fontSize), lineHeight: px(L.title.lineHeight ?? L.title.fontSize), fontWeight: L.title.fontWeight, color: 'var(--pl-title)' }}>날짜</span>
+          <Pieces align="start" style={{ marginTop: n.marginTop, maxWidth: '100%', fontSize: px(L.suffix.fontSize), lineHeight: px(L.suffix.lineHeight ?? L.suffix.fontSize), fontWeight: L.suffix.fontWeight, color: 'var(--pl-stext)' }} />
+        </span>
+      </div>
+    </div>
+  );
+}
+const DatetimeRowFig: Fig = ({ caption }) => {
+  const pad = lst().faces.none.light.enabled.pad;
+  const dateRow: RowSpec = { kind: 'view', prefix: { icon: 'calendar' }, title: '날짜', suffixNode: <Pieces /> };
+  return (
+    <Panel caption={caption}>
+      <div className="mx-auto flex w-full max-w-[440px] flex-col gap-4">
+        <Verdict ok note="고르는 칸이 List 줄이면 날짜 · 시각도 줄 하나입니다. 줄 끝 날짜 조각 · 시각 조각을 저마다 눌러 날짜 시트 · 시각 시트를 엽니다">
+          <div className="flex w-full flex-col items-center gap-2">
+            <FitZoom w={SCREEN}>
+              <RowForm>
+                <ListView look={lst()} live={false} rows={[accountRow, dateRow, memoRow()]} ariaLabel="거래 추가" />
+              </RowForm>
+            </FitZoom>
+            <Cap>360 폰 — 읽는 이름은 조각마다 &quot;날짜, {formatDay(ROW_DATE)}&quot; · &quot;시각, {formatTime(ROW_TIME)}&quot; 입니다</Cap>
+          </div>
+        </Verdict>
+        <Verdict ok note="값 자리가 좁으면 시각 조각이 다음 줄로 내려갑니다. 조각의 글은 자르지 않습니다">
+          <div className="flex w-full flex-col items-center gap-2">
+            <FitZoom w={NARROW_ROW_W}>
+              <NarrowDateRow />
+            </FitZoom>
+            <Cap>폭 {NARROW_ROW_W} · 글자 {NARROW_ROW_SCALE * 100}% — 조각이 제목 아래로 내려가 왼쪽에 맞추고, 시각 조각이 다음 줄로 갑니다</Cap>
+          </div>
+        </Verdict>
+        <Verdict ok={false} note="다른 고르는 칸이 List 줄인데 날짜 · 시각만 상자로 두면 한 폼에서 고르는 칸의 모양이 갈립니다">
+          <FitZoom w={SCREEN}>
+            <RowForm>
+              <ListView look={lst()} live={false} rows={[accountRow]} />
+              <div style={{ padding: `${pad.y}px ${pad.x}px` }}>
+                <DateTimeRow mode="auto" label="날짜" date={ROW_DATE} time={ROW_TIME} />
+              </div>
+              <ListView look={lst()} live={false} rows={[memoRow()]} />
+            </RowForm>
+          </FitZoom>
+        </Verdict>
+      </div>
+    </Panel>
+  );
+};
 
 // ── 코드 미리보기 ─────────────────────────────────────────
 const live = () => ({ kit: dk(), ov: overlayKit(), sel: desk(), field: tf().field });
@@ -246,6 +374,7 @@ export const timePickerFigures: Record<string, Fig> = {
   anatomy: Anatomy,
   layout: Layout,
   'datetime-guide': DatetimeGuide,
+  'datetime-row': DatetimeRowFig,
   'ex-time': ExTime,
   'ex-datetime': ExDatetime,
 };
