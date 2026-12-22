@@ -116,7 +116,7 @@ rules:
       detail:
         typography: $text-t3
         foreground: $color-fg-neutral-subtle
-        overflowWrap: { value: anywhere, note: "글 설명도 제목처럼 — 본문이 낱말 하나보다 좁아질 때만 글자 사이에서 끊어 뒤 붙이개에 닿지 않는다. Tag Group 설명은 그 스펙대로 한 줄 말줄임" }
+        overflowWrap: { value: anywhere, note: "글 설명도 제목처럼 — 본문이 낱말 하나보다 좁아질 때만 글자 사이에서 끊어 뒤 붙이개에 닿지 않는다. Tag Group 설명은 그 스펙(truncate)대로 이름 항목만 말줄임하고, 꼭 보일 항목은 자리가 모자라면 항목째 다음 줄로 넘긴다" }
       suffix:
         gap: $spacing-x1
         shrink: { value: 0, note: "줄지 않는다(flexShrink 0) — 값이 길면 본문이 제목의 가장 긴 낱말 폭까지 양보한다. 금액 · 화살표 · 컨트롤 · 작은 버튼은 한 덩어리로 선다. 값을 줄여 적는 것(억 단위 등)은 그 화면이 정한다" }
