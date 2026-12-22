@@ -304,7 +304,7 @@ const RoleGuide: Fig = ({ caption }) => {
           </Verdict>
         </Pair>
         <Pair stack>
-          <Verdict ok={false} note="폰에 쪽 넘김 · &ldquo;더 보기&rdquo; 버튼 — 폰은 끝없이 불러오기">
+          <Verdict ok={false} note="폰에 쪽 넘김 · &ldquo;더 보기&rdquo; 버튼 — 끝없이 불러오는 목록(폰 · 시트 · 옆 패널)">
             <NPhone scale={0.42} h={600} bar={<Bar title="카드 혜택" />}>
               <BenefitRows n={5} />
               <div className="flex justify-center pt-4">

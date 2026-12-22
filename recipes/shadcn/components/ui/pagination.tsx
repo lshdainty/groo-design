@@ -8,7 +8,7 @@ import { useWaitPhase } from "@/components/ui/skeleton";
 
 /*
  * Groo Pagination — 수치 원본은 specs/components/pagination.yaml(넘김 줄) ·
- * infinite-list.yaml(폰의 끝없이 불러오기 — 목록 끝 자리).
+ * infinite-list.yaml(끝없이 불러오기 — 목록 끝 자리).
  *
  *   Pagination        데스크톱(768 이상) 목록 아래 가운데의 넘김 줄 — <nav aria-label="페이지 탐색">
  *     totalPages      전체 쪽 수 — 1 이하면 그리지 않는다
@@ -18,7 +18,7 @@ import { useWaitPhase } from "@/components/ui/skeleton";
  *     disabled        목록을 다시 받는 동안 — 넘기지 않는다(두 번 넘기지 않게)
  *     aria-label      기본 "페이지 탐색" — 목록이 둘 이상이면 "카드 혜택 페이지 탐색" 처럼
  *   paginationItems(page, totalPages, slots)   칸 배열을 돌려주는 규칙 함수(앱도 같은 규칙) — 아래 "칸 수"
- *   InfiniteListEnd   폰(768 미만)의 긴 목록 끝 자리 — status "loading" · "error" · "end", onRetry · offline · retrying · endText · onReachEnd
+ *   InfiniteListEnd   끝없이 불러오는 목록(폰 · 시트 · 옆 패널)의 끝 자리 — status "loading" · "error" · "end", onRetry · offline · retrying · endText · onReachEnd
  *
  * 칸 수 — 화면 폭으로 고정이다(breakpoint-sm 480): 480 이상 9칸 · 미만 7칸(화살표 둘 포함). 쪽이 바뀌어도 줄의 폭과 칸 자리는
  *   그대로이고 생략(…)만 옮겨 간다. 전체 쪽이 칸 수보다 적으면 모든 번호를 보인다.
@@ -322,7 +322,7 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
 }
 
 /*
- * 폰의 긴 목록 끝 자리 — 목록(ul) 바로 다음에 둔다. 위아래 24 · 양옆 global-gutter(목록 줄과 같다), 가운데 — 글이 넘치면 그 안에서 가운데 맞춰 줄을 바꾼다.
+ * 끝없이 불러오는 목록(폰 · 시트 · 옆 패널)의 끝 자리 — 목록(ul) 바로 다음에 둔다. 위아래 24 · 양옆 global-gutter(목록 줄과 같다), 가운데 — 글이 넘치면 그 안에서 가운데 맞춰 줄을 바꾼다.
  *   loading  Progress Circle 24 · neutral — 1초가 지나야 보인다(그 전에는 보이지 않게 그려 높이만 지킨다 — skeleton.tsx 의 useWaitPhase)
  *   error    "더 불러오지 못했어요."(t4 · 400 · fg-neutral-muted) + 12 아래 Button neutralWeak small "다시 시도" — 이미 받은 줄은 그대로.
  *            offline 이면 "더 불러오지 못했어요. 인터넷 연결을 확인해주세요." — 망이 돌아오면 다시 시도를 저절로 한 번 누르는 것은 쓰는 쪽의 몫이다.
@@ -332,7 +332,7 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
  * 못 불러옴 · 끝 글은 상태 글(role="status")로 한 번 읽힌다. 받는 동안 목록에 aria-busy 를 거는 것은 목록(쓰는 쪽)의 몫이다.
  * onReachEnd — 이 자리가 가장 가까운 스크롤 상자(없으면 화면) 아래 끝에서 300 안으로 오면 부른다. 한 번 부르면 목록이 자라거나
  *   (바로 앞 목록 · 부모의 크기가 바뀜) 300 밖으로 나갔다 올 때까지 다시 부르지 않는다 — 받는 동안 거듭 부르지 않게. 다시 받는 동안은
- *   error(retrying)라 부르지 않고, error 에서 돌아온 loading 은 다시 받기가 끝나 줄이 붙은 것이라 바로 무장한다. "더 보기" 버튼은 두지 않는다(폰은 끝없이).
+ *   error(retrying)라 부르지 않고, error 에서 돌아온 loading 은 다시 받기가 끝나 줄이 붙은 것이라 바로 무장한다. "더 보기" 버튼은 두지 않는다(폰 · 시트 · 옆 패널 모두 끝없이).
  */
 const InfiniteListEnd = React.forwardRef<HTMLDivElement, InfiniteListEndProps>(
   ({ status, onRetry, offline = false, retrying = false, endText = "모두 봤어요.", onReachEnd, className, ...props }, ref) => {
