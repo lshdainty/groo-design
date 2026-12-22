@@ -68,7 +68,7 @@ const CURRENCY: RowSpec[] = [
   { kind: 'radio', title: '유로', detail: 'EUR', value: 'EUR' },
   { kind: 'radio', title: '일본 엔', detail: 'JPY', value: 'JPY' },
 ];
-// 거래 줄의 설명은 Tag Group(t3 · 한 줄 말줄임 — list.md Detail). 그림의 모드를 따라 그린다
+// 거래 줄의 설명은 Tag Group(t3 · truncate — 이름 항목만 말줄임, list.md Detail). 그림의 모드를 따라 그린다
 const meta = (mode: ViewMode, ...labels: string[]) => <T items={items(...labels)} size="t3" truncate mode={mode} />;
 const ledger = (mode: ViewMode = 'auto'): RowSpec[] => [
   { kind: 'button', prefix: { tile: 'brown', icon: 'coffee' }, title: '다라커피 강남점', detailNode: meta(mode, '카페', '신한카드'), suffix: { amount: '−5,800원' } },
@@ -435,7 +435,7 @@ const LongValues: Fig = ({ caption }) => {
           </div>
         ))}
         <Cap>
-          값은 줄지 않고 본문이 양보합니다 — 본문은 {f.body.minWidth}(제목의 가장 긴 낱말 폭, 뒤 여백 {f.body.padRight} 은 따로)까지 줄고, 제목은 낱말 단위(overflow-wrap: {f.title.overflowWrap}), 설명은 칸 끝에서 끊깁니다(Tag Group 설명은 한 줄 말줄임). 글을 그대로 넘긴 값 글자만 본문이 제목 낱말 폭이 된 뒤에 줄 끝에서 끊깁니다 — 겹치지 않습니다. 값을 줄여 적는 것은 그 화면이 정합니다
+          값은 줄지 않고 본문이 양보합니다 — 본문은 {f.body.minWidth}(제목의 가장 긴 낱말 폭, 뒤 여백 {f.body.padRight} 은 따로)까지 줄고, 제목은 낱말 단위(overflow-wrap: {f.title.overflowWrap}), 설명은 칸 끝에서 끊깁니다(Tag Group 설명은 이름 항목만 말줄임하고, 꼭 보일 항목은 넘치면 다음 줄로). 글을 그대로 넘긴 값 글자만 본문이 제목 낱말 폭이 된 뒤에 줄 끝에서 끊깁니다 — 겹치지 않습니다. 값을 줄여 적는 것은 그 화면이 정합니다
         </Cap>
       </div>
     </Panel>
