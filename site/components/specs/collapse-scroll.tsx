@@ -2,7 +2,7 @@
 // 스펙대로 그린 Scroll Area · Scroll Auto Hide — ScrollAreaLook · AutoHideLook(scroll-area · scroll-auto-hide.yaml 을 푼 값)만 받아 그린다.
 // 스크롤바 모양(6px 알약 · 막대 stroke-neutral-solid · 바탕 투명)은 tokens-style 이 YAML 로 깐 .psa 규칙이다 — 여기서는 상자에 이름 · 초점 · 넘침 막기를 단다.
 // 숨는 머리는 SEED Breeze ScrollAutoHide 의 동작 — 스크롤 거리 1:1 · 끝나면 50% 로 스냅(200ms enter) · translate3d 로만 옮긴다(높이 그대로) ·
-// 모션 줄이기면 끈다 · 숨은 머리 안으로 초점이 오면 다 드러낸다.
+// 머리 전체가 상자보다 길거나 같으면 스냅 없음 · 모션 줄이기면 끈다 · 숨은 머리 안으로 초점이 오면 다 드러낸다.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { icv, type AutoHideLook, type ScrollAreaLook, type Tones, type ViewMode } from './collapse-shared';
 import { useReducedMotion } from './data-card-view';
@@ -265,6 +265,8 @@ export function AutoHideLedger({ look, tones, mode = 'auto', reduce: reduceProp,
     window.clearTimeout(timer.current);
     // 스크롤이 끝나면 영역 높이의 절반을 기준으로 다 숨거나 다 드러난다
     timer.current = window.setTimeout(() => {
+      // 머리 전체(달 줄 + 숨는 부분 + 남는 부분)가 상자보다 길거나 같으면 손을 뗀 자리에 둔다
+      if (look.top + LEDGER_MONTH_H + (head.current?.offsetHeight ?? 0) >= b.clientHeight) return;
       const hh = H();
       const v = hiddenRef.current;
       if (v > 0 && v < hh) {

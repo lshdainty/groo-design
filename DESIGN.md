@@ -3914,7 +3914,7 @@ Toggle Group 은 두지 않습니다 — 하나 고르기는 Segmented Control(2
 | Tree View | 줄 44 · 위아래 12 · 좌우 8 · 단계마다 20 · 모서리 10 · `text-t4` · 꺾쇠 16(칸 20 · 표시만 — 누르는 자리는 줄 전체) · 아이콘 16 · 사이 6 · 고름 `bg-neutral-weak-pressed` · 누름 `bg-layer-default-pressed` + 콘텐츠만 2px · 패널 가장자리 8 · 노드 동작 ⋮ 하나(40 · 누르는 44) |
 | Resizable | 선 1px `stroke-neutral-weak`(올리기 · 초점 · 끌기에 `stroke-neutral-solid`) · 손잡이 표시 4 × 24 `stroke-neutral-solid` · 누르는 폭 16 · 목록 25%(20 ~ 40%) |
 | Scroll Area | 6px 알약 · 막대 `stroke-neutral-solid` · 바탕 투명 · Firefox `thin` + `scrollbar-color` 는 `@supports not selector(::-webkit-scrollbar)` 안 |
-| Scroll Auto Hide | 스크롤 상자 맨 위 `sticky` · 스크롤 거리 1:1 · 끝나면 50% 스냅 `motion-duration-d4` `motion-ease-enter` · `translate3d` 로만(높이 그대로) · 바탕 `bg-layer-default` |
+| Scroll Auto Hide | 스크롤 상자 맨 위 `sticky` · 스크롤 거리 1:1 · 끝나면 50% 스냅 `motion-duration-d4` `motion-ease-enter`(머리가 상자보다 길거나 같으면 스냅 없음) · `translate3d` 로만(높이 그대로) · 바탕 `bg-layer-default` |
 
 #### 쓰는 규칙
 
