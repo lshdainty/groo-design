@@ -252,7 +252,7 @@ HR 웹 768 미만은 하단 탭 바가 없습니다 — 모든 화면이 `standa
 - `TopNavigationActions` — 오른쪽 자리. 자식은 `TopNavigationIconButton` 3개까지 또는 `TopNavigationTextButton` 하나이고, `desktop` 이면 맨 앞에 `TopNavigationPrimaryButton` 하나를 둡니다.
 - `TopNavigationIconButton` — 상자 44 · 아이콘 24. `aria-label` 필수, `notification`(벨의 알림 점 — 이름에 "새 알림 있음" 을 넣는 것은 부르는 쪽), `<button type="button">` 속성. `aria-pressed` 는 그 자리에서 켜지고 꺼지는 단추에만 줍니다 — 이름은 그대로 두고, 아이콘이 지금 상태를 보입니다. 켬은 선 2.5, 끔은 선 2 이고 색은 켬 · 끔 모두 이웃 버튼과 같은 `fg-neutral` 입니다 — [Toggle](toggle.md) 의 흐린 끔(`fg-neutral-muted`)은 상단 바에서 쓰지 않습니다. 아이콘 줄에서 하나만 흐리면 막힌 단추처럼 보이기 때문입니다. 다른 화면으로 가는 버튼에는 `aria-pressed` 를 달지 않습니다 — 낭독기가 "눌림" 을 읽고 누르면 화면이 바뀌기 때문입니다.
 - `TopNavigationTextButton` — 글 버튼(`<button type="button">`).
-- `TopNavigationPrimaryButton` — 데스크톱 머리의 주 버튼([Button](button.md) `brandSolid` · `small` 그대로 + 오른쪽 8).
+- `TopNavigationPrimaryButton` — 데스크톱 머리의 주 버튼([Button](button.md) `brandSolid` · `small` 그대로 + 오른쪽 8). 바 높이가 56 이라 라벨은 한 줄을 지킵니다.
 - `ScreenTitle` — 데스크톱 본문 맨 위 제목(`<h1 tabIndex={-1} data-screen-title>` · `text-screen-title`). `description`(제목 아래 설명 — 16 / 22 · 400 · `fg-neutral-muted`, 위 "데스크톱 화면 제목 — 한 줄" 과 같습니다) · `actions`(그 화면의 동작 버튼 — Button small)를 주면 한 줄 제목 줄(제목 덩어리 왼쪽 · 버튼 오른쪽 아래 끝 맞춤)로 그립니다. `ref` 는 늘 `h1` 입니다.
 - `TopNavigationProvider` — `product`("그루 담다" · "그루 이음"). `useScreenTitle(title)` 가 문서 제목을 "{title} - {product}" 로 씁니다.
 - `focusScreenTitle()` — 셸이 화면을 옮긴 뒤 부릅니다. 본문 스크롤을 맨 위로 보내고 `[data-screen-title]` 에 초점을 둡니다(링은 키보드로 왔을 때만). `{ resetScroll: false }` 면 초점만 옮깁니다 — 하단 탭 · 가계부 묶음 탭을 오갈 때 셸이 기억한 스크롤을 돌려놓습니다(목록이 그려진 뒤).

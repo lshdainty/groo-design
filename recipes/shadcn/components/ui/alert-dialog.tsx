@@ -299,7 +299,7 @@ const AlertDialogDescription = React.forwardRef<
 AlertDialogDescription.displayName = "AlertDialogDescription";
 
 // 바닥 — 위 16 + 짝 버튼(ResponsivePair — 버튼 사이 8, 버튼마다 반 폭 바탕). 한쪽 글이 반을 넘으면 줄이 넘어가고
-// wrap-reverse 라 둘째(확정)가 위로 간다. 쌓은 뒤에도 폭보다 긴 라벨은 끝을 "…" 로 줄인다. 하나면 폭 전체
+// wrap-reverse 라 둘째(확정)가 위로 간다. 쌓은 뒤에도 폭보다 긴 라벨은 줄을 바꾼다. 하나면 폭 전체
 const AlertDialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, children, ...props }, ref) => {
     const size = useInputButtonSurface() === "popover" ? "small" : "medium";
