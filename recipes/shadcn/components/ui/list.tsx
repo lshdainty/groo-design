@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useExpandMotion } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { Checkmark, type CheckmarkProps } from "@/components/ui/checkbox";
 import { Radiomark, ignoreRadioJumpKeys, submitOnRadioEnter, type RadiomarkProps } from "@/components/ui/radio-group";
 import { Switchmark, type SwitchmarkProps } from "@/components/ui/switch";
@@ -42,6 +43,9 @@ import { Switchmark, type SwitchmarkProps } from "@/components/ui/switch";
  * 겹침만 막는다 — 본문은 한 글자(제목 글자 1em, 뒤 여백 10 은 따로)까지 주고, 제목 · 글 설명은 칸 끝에서 끊는다(overflow-wrap: anywhere). suffix 에 글을 그대로 넘긴
  * 값 글자(이메일 · 계좌번호 · 긴 이름)는 본문이 제목 낱말 폭이 된 뒤에야 줄고 줄 끝에서 끊는다 — 본문 위로 넘쳐 덮지 않는다. 금액 · 화살표 · 컨트롤 같은
  * 요소는 한 덩어리 그대로다. 값을 줄여 적는 것(억 단위 등)은 그 화면이 정한다.
+ *
+ * 줄 단추가 넓을 때(list.md "줄 단추가 넓으면 단추를 본문 아래로"): 뒤 붙이개가 단추 · 링크뿐인 줄(controlsOnly)은 단추가 본문 최소 폭을
+ * 남기지 못하면 본문 아래 8, 오른쪽 끝으로 내려간다(flex-wrap). 내려간 단추 쌍이 줄 안 폭에도 나란히 들지 않으면 읽는 차례대로 쌓인다.
  */
 
 const listVariants = cva("flex w-full flex-col");
@@ -62,8 +66,10 @@ const listItemVariants = cva(
         highlighted:
           "before:bg-bg-brand-weak [@media(hover:hover)]:has-[[data-list-action]:not([data-disabled]):hover]:before:bg-bg-brand-weak-pressed has-[[data-list-action]:not([data-disabled]):active]:before:bg-bg-brand-weak-pressed",
       },
+      // 단추뿐인 뒤 붙이개가 있는 줄은 줄 폭을 재는 컨테이너다 — 폭이 정해진 부모 안에 둔다(list.md)
+      controls: { true: "@container", false: "" },
     },
-    defaultVariants: { highlight: "none" },
+    defaultVariants: { highlight: "none", controls: false },
   },
 );
 
@@ -86,8 +92,19 @@ const listContentVariants = cva(
         parent: "pl-x1 pr-global-gutter",
         child: "pl-[104px] pr-global-gutter",
       },
+      // 단추뿐인 뒤 붙이개 — 들지 않으면 줄을 접는다. --list-word-cap 은 본문 최소 폭의 상한 (줄 안 폭 − 앞 자리) ÷ 2 —
+      // 100cqw 는 줄 폭, 빼는 값은 좌우 여백 + 꺾쇠 자리 48, 앞 붙이개가 있으면 + 54(가장 넓은 아바타 42 + 사이 12)
+      controls: {
+        true: "flex-wrap gap-y-x2 [--list-lead:0px] has-[>[data-slot=list-prefix]]:[--list-lead:54px] [--list-word-cap:calc((100cqw-var(--list-inset)-var(--list-lead))/2)]",
+        false: "",
+      },
     },
-    defaultVariants: { align: "center", nest: "none" },
+    compoundVariants: [
+      { controls: true, nest: "none", class: "[--list-inset:48px]" },
+      { controls: true, nest: "parent", class: "[--list-inset:76px]" },
+      { controls: true, nest: "child", class: "[--list-inset:128px]" },
+    ],
+    defaultVariants: { align: "center", nest: "none", controls: false },
   },
 );
 
@@ -106,6 +123,11 @@ const listTitleVariants = cva("font-sans text-t5 font-normal text-fg-neutral [wo
   variants: { disabled: { true: "text-fg-disabled", false: "" } },
   defaultVariants: { disabled: false },
 });
+
+// 낱말 폭 잣대 — 단추뿐인 줄의 본문 최소 폭. 높이 0 의 보이지 않는 ::before 가 가장 긴 낱말 폭(상한 --list-word-cap)만 알리고, 글 자신은 최소 폭에
+// 들지 않는다. 상한보다 긴 낱말은 칸 끝에서 끊는다
+const LIST_WORD_RULER =
+  "[overflow-wrap:anywhere] before:invisible before:block before:h-0 before:max-w-[var(--list-word-cap)] before:overflow-hidden before:content-[attr(data-ruler)] before:[overflow-wrap:normal] before:[word-break:keep-all]";
 
 // 강조 줄을 올리거나 누르는 동안 — 짙은 강조 바탕 위라 설명 · 값 글자를 한 단계 짙게(fg-neutral-subtle 은 4.32:1 로 모자란다)
 const HIGHLIGHT_MUTED =
@@ -128,7 +150,14 @@ const listSuffixVariants = cva(
   "flex items-center gap-x1 font-sans text-t5 text-fg-neutral-subtle [&>svg]:size-[18px] [&_a]:relative [&_a]:z-[1] [&_button]:relative [&_button]:z-[1]",
   {
     variants: {
-      value: { node: "shrink-0", text: "min-w-0 shrink [overflow-wrap:anywhere]" },
+      value: {
+        node: "shrink-0",
+        text: "min-w-0 shrink [overflow-wrap:anywhere]",
+        // 단추뿐 — 내려가면 오른쪽 끝, 줄 안 폭까지. 그 폭에도 나란히 들지 않으면 쌓는다(앞 단추가 위 · 각자 글 폭 · 사이는 나란할 때와 같다).
+        // 단추 쌍을 감싼 span · div 도 같다
+        controls:
+          "ml-auto max-w-full shrink-0 flex-wrap justify-end text-end [&>:is(span,div)]:min-w-0 [&>:is(span,div)]:max-w-full [&>:is(span,div)]:flex-wrap [&>:is(span,div)]:justify-end",
+      },
       disabled: { true: "text-fg-disabled", false: "" },
       highlighted: { true: HIGHLIGHT_MUTED, false: "" },
     },
@@ -137,8 +166,22 @@ const listSuffixVariants = cva(
   },
 );
 
-// 뒤 붙이개의 갈래 — 글을 그대로 넘긴 값 글자면 text(줄 끝에서 끊는다), 그 밖의 요소는 node(한 덩어리)
-const suffixValue = (suffix: React.ReactNode) => (typeof suffix === "string" || typeof suffix === "number" ? "text" : "node");
+// 단추 · 링크뿐인가 — 감싸개(span · div · Fragment)는 안을 본다. 값(글 · 금액 · 배지 · 아이콘)이 하나라도 섞이면 아니다
+function controlsOnly(node: React.ReactNode): boolean {
+  const kids = React.Children.toArray(node);
+  return (
+    kids.length > 0 &&
+    kids.every((kid) => {
+      if (!React.isValidElement<{ children?: React.ReactNode }>(kid)) return false;
+      if (kid.type === Button || kid.type === "button" || kid.type === "a") return true;
+      return (kid.type === React.Fragment || kid.type === "span" || kid.type === "div") && controlsOnly(kid.props.children);
+    })
+  );
+}
+
+// 뒤 붙이개의 갈래 — 글을 그대로 넘긴 값 글자면 text(줄 끝에서 끊는다), 단추 · 링크뿐이면 controls(넓으면 본문 아래로), 그 밖의 요소는 node(한 덩어리)
+const suffixValue = (suffix: React.ReactNode) =>
+  typeof suffix === "string" || typeof suffix === "number" ? "text" : controlsOnly(suffix) ? "controls" : "node";
 
 // 누르는 줄의 본문 버튼 · 링크 — ::after 가 줄 전체를 덮는다(누르는 영역 · 포커스 링)
 const listActionVariants = cva(
@@ -213,11 +256,16 @@ function withPress<P extends React.HTMLAttributes<HTMLElement>>(props: P): P {
   };
 }
 
-function Body({ title, detail, disabled, highlighted }: { title: React.ReactNode; detail?: React.ReactNode; disabled?: boolean; highlighted?: boolean }) {
+// 단추뿐인 줄의 글 제목 · 글 설명에 낱말 폭 잣대를 단다 — 요소로 넘긴 것은 그대로 둔다
+const ruler = (node: React.ReactNode, controls?: boolean) => (controls && typeof node === "string" ? { "data-ruler": node } : undefined);
+
+function Body({ title, detail, disabled, highlighted, controls }: { title: React.ReactNode; detail?: React.ReactNode; disabled?: boolean; highlighted?: boolean; controls?: boolean }) {
+  const titleRuler = ruler(title, controls);
+  const detailRuler = ruler(detail, controls);
   return (
     <>
-      <span className={cn(listTitleVariants({ disabled }))}>{title}</span>
-      {detail && <span className={cn(listDetailVariants({ disabled, highlighted }))}>{detail}</span>}
+      <span className={cn(listTitleVariants({ disabled }), titleRuler && LIST_WORD_RULER)} {...titleRuler}>{title}</span>
+      {detail && <span className={cn(listDetailVariants({ disabled, highlighted }), detailRuler && LIST_WORD_RULER)} {...detailRuler}>{detail}</span>}
     </>
   );
 }
@@ -247,17 +295,20 @@ export interface ListItemProps extends ItemBase, Omit<React.LiHTMLAttributes<HTM
 
 // 보기만 하는 줄 — 누르지 않는다(호버 · 누름 바탕 없음)
 const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
-  ({ className, title, detail, prefix, suffix, align, highlighted, ...props }, ref) => (
-    <li ref={ref} className={cn(listItemVariants({ highlight: hl(highlighted) }), className)} {...props}>
-      <div className={listContentVariants({ align, nest: useNest() })}>
-        {prefix && <span className={listPrefixVariants()}>{prefix}</span>}
-        <span className={listBodyVariants()}>
-          <Body title={title} detail={detail} />
-        </span>
-        {suffix && <span className={listSuffixVariants({ value: suffixValue(suffix) })}>{suffix}</span>}
-      </div>
-    </li>
-  ),
+  ({ className, title, detail, prefix, suffix, align, highlighted, ...props }, ref) => {
+    const controls = controlsOnly(suffix);
+    return (
+      <li ref={ref} className={cn(listItemVariants({ highlight: hl(highlighted), controls }), className)} {...props}>
+        <div className={listContentVariants({ align, nest: useNest(), controls })}>
+          {prefix && <span data-slot="list-prefix" className={listPrefixVariants()}>{prefix}</span>}
+          <span className={listBodyVariants()}>
+            <Body title={title} detail={detail} controls={controls} />
+          </span>
+          {suffix && <span className={listSuffixVariants({ value: suffixValue(suffix) })}>{suffix}</span>}
+        </div>
+      </li>
+    );
+  },
 );
 ListItem.displayName = "ListItem";
 
@@ -267,25 +318,28 @@ export interface ListButtonItemProps extends ItemBase, Omit<React.ButtonHTMLAttr
 
 // 누르는 줄 — 줄 전체가 버튼. 화면을 옮기면 suffix 에 오른쪽 화살표를 둔다
 const ListButtonItem = React.forwardRef<HTMLButtonElement, ListButtonItemProps>(
-  ({ className, title, detail, prefix, suffix, align, highlighted, disabled, rootProps: { className: rootClassName, ...rootRest } = {}, type = "button", ...props }, ref) => (
-    <li className={cn(listItemVariants({ highlight: hl(highlighted) }), rootClassName)} {...withPress(rootRest)}>
-      <div className={listContentVariants({ align, nest: useNest() })}>
-        {prefix && <span className={cn(listPrefixVariants({ disabled }))}>{prefix}</span>}
-        <button
-          ref={ref}
-          type={type}
-          disabled={disabled}
-          data-list-action=""
-          data-disabled={disabled ? "" : undefined}
-          className={cn(listActionVariants(), listBodyVariants(), className)}
-          {...props}
-        >
-          <Body title={title} detail={detail} disabled={disabled} highlighted={highlighted} />
-        </button>
-        {suffix && <span className={cn(listSuffixVariants({ value: suffixValue(suffix), disabled, highlighted }))}>{suffix}</span>}
-      </div>
-    </li>
-  ),
+  ({ className, title, detail, prefix, suffix, align, highlighted, disabled, rootProps: { className: rootClassName, ...rootRest } = {}, type = "button", ...props }, ref) => {
+    const controls = controlsOnly(suffix);
+    return (
+      <li className={cn(listItemVariants({ highlight: hl(highlighted), controls }), rootClassName)} {...withPress(rootRest)}>
+        <div className={listContentVariants({ align, nest: useNest(), controls })}>
+          {prefix && <span data-slot="list-prefix" className={cn(listPrefixVariants({ disabled }))}>{prefix}</span>}
+          <button
+            ref={ref}
+            type={type}
+            disabled={disabled}
+            data-list-action=""
+            data-disabled={disabled ? "" : undefined}
+            className={cn(listActionVariants(), listBodyVariants(), className)}
+            {...props}
+          >
+            <Body title={title} detail={detail} disabled={disabled} highlighted={highlighted} controls={controls} />
+          </button>
+          {suffix && <span className={cn(listSuffixVariants({ value: suffixValue(suffix), disabled, highlighted }))}>{suffix}</span>}
+        </div>
+      </li>
+    );
+  },
 );
 ListButtonItem.displayName = "ListButtonItem";
 
@@ -299,18 +353,19 @@ const ListLinkItem = React.forwardRef<HTMLAnchorElement, ListLinkItemProps>(
   ({ className, title, detail, prefix, suffix, align, highlighted, asChild = false, rootProps: { className: rootClassName, ...rootRest } = {}, children, ...props }, ref) => {
     const actionProps = { "data-list-action": "", className: cn(listActionVariants(), listBodyVariants(), className), ...props };
     const nest = useNest();
+    const controls = controlsOnly(suffix);
     return (
-      <li className={cn(listItemVariants({ highlight: hl(highlighted) }), rootClassName)} {...withPress(rootRest)}>
-        <div className={listContentVariants({ align, nest })}>
-          {prefix && <span className={listPrefixVariants()}>{prefix}</span>}
+      <li className={cn(listItemVariants({ highlight: hl(highlighted), controls }), rootClassName)} {...withPress(rootRest)}>
+        <div className={listContentVariants({ align, nest, controls })}>
+          {prefix && <span data-slot="list-prefix" className={listPrefixVariants()}>{prefix}</span>}
           {asChild ? (
             <Slot ref={ref} {...actionProps}>
               <Slottable>{children}</Slottable>
-              <Body title={title} detail={detail} highlighted={highlighted} />
+              <Body title={title} detail={detail} highlighted={highlighted} controls={controls} />
             </Slot>
           ) : (
             <a ref={ref} {...actionProps}>
-              <Body title={title} detail={detail} highlighted={highlighted} />
+              <Body title={title} detail={detail} highlighted={highlighted} controls={controls} />
             </a>
           )}
           {suffix && <span className={cn(listSuffixVariants({ value: suffixValue(suffix), highlighted }))}>{suffix}</span>}
@@ -398,10 +453,11 @@ const ListParentItem = React.forwardRef<HTMLButtonElement, ListParentItemProps>(
     };
     const subId = React.useId();
     const { ref: motionRef, hidden } = useExpandMotion<HTMLUListElement>(open);
+    const controls = controlsOnly(suffix);
     return (
       <li data-slot="list-parent-item" className={cn("flex w-full flex-col", rootClassName)} {...rootRest}>
-        <div data-slot="list-parent-row" className={listItemVariants({ highlight: hl(highlighted) })} {...withPress({})}>
-          <div className={listContentVariants({ align, nest: "parent" })}>
+        <div data-slot="list-parent-row" className={listItemVariants({ highlight: hl(highlighted), controls })} {...withPress({})}>
+          <div className={listContentVariants({ align, nest: "parent", controls })}>
             {foldable ? (
               <button
                 type="button"
@@ -418,7 +474,7 @@ const ListParentItem = React.forwardRef<HTMLButtonElement, ListParentItemProps>(
             ) : (
               <span aria-hidden data-slot="list-expand-slot" className={LIST_EXPAND_SLOT} />
             )}
-            {prefix && <span className={cn(listPrefixVariants({ disabled }))}>{prefix}</span>}
+            {prefix && <span data-slot="list-prefix" className={cn(listPrefixVariants({ disabled }))}>{prefix}</span>}
             <button
               ref={ref}
               type={type}
@@ -428,7 +484,7 @@ const ListParentItem = React.forwardRef<HTMLButtonElement, ListParentItemProps>(
               className={cn(listActionVariants(), listBodyVariants(), className)}
               {...props}
             >
-              <Body title={title} detail={detail} disabled={disabled} highlighted={highlighted} />
+              <Body title={title} detail={detail} disabled={disabled} highlighted={highlighted} controls={controls} />
             </button>
             {suffix && <span className={cn(listSuffixVariants({ value: suffixValue(suffix), disabled, highlighted }))}>{suffix}</span>}
           </div>
