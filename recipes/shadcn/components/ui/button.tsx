@@ -20,8 +20,9 @@ import { ProgressCircle } from "@/components/ui/progress-circle";
  * Sizes(4) × layout(withText · iconOnly)
  *   xsmall 32(알약) · small 36 · medium 40(기본) · large 48 — 크기는 이름이 아니라 높이로 고른다.
  *   높이는 최소 높이(min-h)라 글자 크기 설정으로 라벨이 커지면 상자도 따라 커진다. 아이콘 · 아이콘만 있는 버튼의 폭은 px 다.
- *   라벨은 한 줄을 지키고 넘치면 끝을 "…" 로 줄인다 — 이어진 글 자식은 span[data-slot=button-label] 로 묶인다(wrapLabel).
- *   버튼은 놓인 자리보다 넓어지지 않는다(max-w-full).
+ *   라벨은 한 줄이 기본이고, 놓인 자리의 폭을 다 써도 들지 않을 때만 낱말 사이에서 줄을 바꿔 다 보인다(가운데 맞춤, 높이는 줄만큼) —
+ *   이어진 글 자식은 span[data-slot=button-label] 로 묶인다(wrapLabel). 버튼은 놓인 자리보다 넓어지지 않는다(max-w-full).
+ *   한 줄을 지켜야 하는 자리(날짜 기간 · 상단 바)는 className="whitespace-nowrap" 을 준다 — 넘치면 끝이 "…" 이다.
  *
  * States
  *   hover = 누름 색(Tailwind v4 의 hover 는 hover 가능한 기기에서만). 누름은 누름 색 + 세로 2px 거리 축소 —
@@ -41,7 +42,7 @@ import { ProgressCircle } from "@/components/ui/progress-circle";
  */
 const buttonVariants = cva(
   [
-    "relative inline-flex max-w-full items-center justify-center whitespace-nowrap font-sans font-bold",
+    "relative inline-flex max-w-full items-center justify-center whitespace-normal text-center font-sans font-bold",
     // 누르는 영역 44 — 보이는 상자보다 작으면 ::before 가 넓힌다
     "before:absolute before:left-1/2 before:top-1/2 before:h-full before:min-h-[44px] before:w-full before:min-w-[44px] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']",
     // 색은 color-transition, 축소는 pressed-scale
@@ -54,6 +55,11 @@ const buttonVariants = cva(
     // 로딩 원의 두께 — 크기와 상관없이 2(button.yaml progressCircle). 크기는 size 마다 --progress-size
     "[--progress-thickness:2px]",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+    // 라벨이 여러 줄이면 앞 · 뒤 아이콘은 첫 줄 가운데 — 늘어난 줄만큼 아래를 비워 위로 올린다. 줄 수는 라벨이 알린다(ButtonLabel), 한 줄이면 0
+    "[&>svg:not([data-slot=progress-circle])]:mb-[calc((var(--button-lines,1)-1)*1lh)]",
+    // 여러 줄 라벨은 가장 긴 줄보다 칸이 넓다 — 남는 폭만큼 아이콘을 글 쪽으로 당겨 원래 간격으로 붙인다. 당길 거리는 라벨이 알린다(ButtonLabel), 한 줄이면 none
+    "[&>svg:has(~[data-slot=button-label])]:[translate:var(--button-icon-before,none)]",
+    "[&>[data-slot=button-label]~svg:not([data-slot=progress-circle])]:[translate:var(--button-icon-after,none)]",
   ].join(" "),
   {
     variants: {
@@ -132,15 +138,17 @@ const buttonVariants = cva(
 );
 
 // 짝 버튼(ResponsivePair) — 한 라벨이 반 폭을 넘으면 세로로 쌓고 주 버튼이 위(button.md "긴 라벨").
-// 사이 8 · 버튼마다 반 폭 바탕. 버튼은 글 폭보다 줄지 않되(flex 의 자동 최소 = 라벨 한 줄 폭) 짝의 폭은 넘지 않는다(max-w-full —
-// 자동 최소도 이 값에서 멈춘다). 라벨이 반 폭을 넘으면 줄이 넘어가고 wrap-reverse 라 뒤(주) 버튼이 위로 가며, 쌓은 뒤에도 짝 폭보다
-// 길면 라벨 끝을 "…" 로 줄인다(button.md "글자 크기 설정")
+// 사이 8 · 버튼마다 반 폭 바탕. 버튼은 글 폭보다 줄지 않되(flex 의 자동 최소 = 라벨 한 줄 폭 — BUTTON_LABEL 의 w-max) 짝의 폭은
+// 넘지 않는다(max-w-full — 자동 최소도 이 값에서 멈춘다). 라벨이 반 폭을 넘으면 줄이 넘어가고 wrap-reverse 라 뒤(주) 버튼이 위로 가며,
+// 쌓은 뒤에도 짝 폭보다 길 때만 라벨이 줄을 바꾼다 — 나란한 채로 두 줄이 되지 않는다
 // 글자만큼 버튼(data-fit="content" — 시트 바닥의 [삭제])은 반 폭 바탕을 받지 않고 글 폭이며, 남은 폭은 주 버튼이 채운다(bottom-sheet.md "머리 · 본문 · 바닥")
 const RESPONSIVE_PAIR =
   "flex flex-wrap-reverse gap-x2 [&>*]:max-w-full [&>*]:grow [&>*]:basis-[calc(50%-var(--spacing-x2)/2)] [&>[data-fit=content]]:grow-0 [&>[data-fit=content]]:basis-auto";
 
-// 라벨 — 한 줄을 지키고 넘치면 끝을 "…" 로(button.md "글자 크기 설정"). 글은 그대로 DOM 에 있어 보조 기술은 전체 라벨을 읽는다
-const BUTTON_LABEL = "min-w-0 truncate";
+// 라벨 — 폭은 한 줄 폭(w-max)이고 버튼이 그보다 좁을 때만 줄어(min-w-0) 낱말 사이에서 줄을 바꾼다(button.md "긴 라벨"). w-max 라 버튼이
+// 밖에 알리는 최소 폭이 가장 긴 낱말이 아니라 한 줄 폭이다 — 짝의 쌓기 판정과, 줄 안에서 옆 글보다 버튼이 먼저 줄지 않는 것이 여기에 기댄다.
+// 버튼보다 긴 낱말은 칸 끝에서 끊는다. overflow-hidden · text-ellipsis 는 부르는 쪽이 whitespace-nowrap 을 줬을 때만 일한다
+const BUTTON_LABEL = "w-max min-w-0 overflow-hidden text-ellipsis break-keep [overflow-wrap:break-word]";
 
 export interface ButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">,
@@ -167,24 +175,83 @@ function setPressBasis(e: React.PointerEvent<HTMLElement>) {
   el.style.setProperty("--press-basis", String(basis));
 }
 
+const LABEL_VARS = ["--button-lines", "--button-icon-before", "--button-icon-after"];
+
 /**
- * 라벨 감싸기 — 이어진 글(문자열 · 숫자)을 한 덩어리 span 으로 묶어 한 줄 "…" 로 줄인다. 아이콘 · 요소는 그대로 둔다(아이콘은 px).
- * 글을 나눠 쓴 자식({"총 "}{n}{"개"})도 한 span 이라 한꺼번에 줄어든다.
+ * 라벨 span. 아이콘과 함께면 두 가지를 재서 버튼에 알린다 — CSS 로는 형제의 높이도, 줄이 바뀐 글의 가장 긴 줄 폭도 읽을 수 없다.
+ *   --button-lines                       줄 수 — 아이콘이 첫 줄 가운데에 선다
+ *   --button-icon-before · -after        글 양옆에 남는 폭 — 앞 · 뒤 아이콘을 그만큼 글 쪽으로 옮긴다(translate). 양옆이 같아 묶음은 가운데에 선다
+ * 라벨 칸의 폭은 건드리지 않는다 — 폭을 줄이면 줄이 더 꺾이거나, 넓어져도 한 줄로 돌아오지 않거나, 짝의 쌓기 판정(한 줄 폭)이 바뀐다.
+ * 옮기기는 배치를 바꾸지 않아 잰 값이 다시 재기를 부르지 않는다. 줄바꿈 · 쌓기 판정은 CSS 가 한다.
+ */
+function ButtonLabel({ withIcon, children }: { withIcon: boolean; children: React.ReactNode }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    const root = el?.parentElement;
+    if (!withIcon || !el || !root || typeof ResizeObserver === "undefined") return;
+    const clear = () => LABEL_VARS.forEach((name) => root.style.removeProperty(name));
+    let live = true;
+    let fontAwaited = false;
+    const measure = () => {
+      if (!live) return;
+      const { lineHeight, fontWeight, fontSize, fontFamily } = getComputedStyle(el);
+      const lines = Math.round(el.offsetHeight / parseFloat(lineHeight));
+      if (!(lines > 1)) return clear();
+      const box = el.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+      // 누름 축소 · 창 열림의 배율이 걸린 채 재도 배율 없는 px 로
+      const scale = box.width / el.offsetWidth || 1;
+      const before = Math.max(0, (Math.min(...rects.map((r) => r.left)) - box.left) / scale);
+      const after = Math.max(0, (box.right - Math.max(...rects.map((r) => r.right))) / scale);
+      root.style.setProperty("--button-lines", String(lines));
+      root.style.setProperty("--button-icon-before", `${before}px`);
+      root.style.setProperty("--button-icon-after", `${-after}px`);
+      // 글꼴이 늦게 오면 라벨 칸의 크기는 그대로인 채 줄 폭만 바뀔 수 있어 한 번 더 잰다. WebKit 은 loadingdone 을 알리지 않아
+      // 이 글의 글꼴을 직접 기다린다
+      if (!fontAwaited && document.fonts?.status === "loading") {
+        fontAwaited = true;
+        document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`, el.textContent ?? "").then(measure, () => {});
+      }
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => {
+      live = false;
+      observer.disconnect();
+      clear();
+    };
+    // children — 글이 바뀌어도 칸의 크기가 같으면 ResizeObserver 가 부르지 않는다
+  }, [withIcon, children]);
+  return (
+    <span ref={ref} data-slot="button-label" className={BUTTON_LABEL}>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * 라벨 감싸기 — 이어진 글(문자열 · 숫자)을 한 덩어리 span 으로 묶는다. 아이콘 · 요소는 그대로 둔다(아이콘은 px).
+ * 글을 나눠 쓴 자식({"총 "}{n}{"개"})도 한 span 이라 한 글로 줄을 바꾼다.
  */
 function wrapLabel(children: React.ReactNode): React.ReactNode {
   const out: React.ReactNode[] = [];
+  // toArray — 요소에 열쇠를 달고 빈 값(null · 참거짓)을 걷는다
+  const list = React.Children.toArray(children);
+  const withIcon = list.some((c) => React.isValidElement(c));
   let text: (string | number)[] = [];
   const flush = () => {
     if (text.length === 0) return;
     out.push(
-      <span key={`label-${out.length}`} data-slot="button-label" className={BUTTON_LABEL}>
+      <ButtonLabel key={`label-${out.length}`} withIcon={withIcon}>
         {text.join("")}
-      </span>,
+      </ButtonLabel>,
     );
     text = [];
   };
-  // toArray — 요소에 열쇠를 달고 빈 값(null · 참거짓)을 걷는다
-  for (const c of React.Children.toArray(children)) {
+  for (const c of list) {
     if (typeof c === "string" || typeof c === "number") text.push(c);
     else {
       flush();
@@ -218,9 +285,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       });
     };
     if (asChild) {
+      // 바꿔 넣는 요소(<a>)의 글도 같은 라벨 span 으로 묶는다 — 자식이 없거나 함수면 그대로 둔다
+      const child = React.isValidElement<{ children?: React.ReactNode }>(children) ? children : null;
+      const inner = child?.props.children;
       return (
         <Slot ref={ref} className={classes} onPointerDown={handlePointerDown} onClick={handleClick} {...props}>
-          {children}
+          {child && inner != null && typeof inner !== "function" ? React.cloneElement(child, undefined, wrapLabel(inner)) : children}
         </Slot>
       );
     }
@@ -252,7 +322,7 @@ Button.displayName = "Button";
 
 /**
  * ResponsivePair — 짝 버튼(보조 · 주 순서로 둔다). 어느 한 라벨이 짝 폭의 절반을 넘으면 둘 다 세로로 쌓고
- * 주 버튼이 위로 가며, 라벨은 한 줄을 지킨다(button.md "긴 라벨"). 판정은 CSS 가 한다 — 줄바꿈 거꾸로(flex-wrap-reverse) +
+ * 주 버튼이 위로 가며, 쌓은 뒤에도 들지 않는 라벨만 줄을 바꾼다(button.md "긴 라벨"). 판정은 CSS 가 한다 — 줄바꿈 거꾸로(flex-wrap-reverse) +
  * 버튼마다 반 폭 바탕(basis) + 글 폭보다 줄지 않음(flex 의 자동 최소). 시트 · 확인창 바닥도 이 부품을 쓴다.
  */
 const ResponsivePair = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(

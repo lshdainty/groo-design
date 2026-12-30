@@ -268,9 +268,9 @@ const TopNavigationTextButton = React.forwardRef<HTMLButtonElement, Omit<React.B
 );
 TopNavigationTextButton.displayName = "TopNavigationTextButton";
 
-// 데스크톱 머리의 주 버튼 — Button brandSolid small 그대로, 첫 아이콘 버튼 상자와 8
+// 데스크톱 머리의 주 버튼 — Button brandSolid small 그대로, 첫 아이콘 버튼 상자와 8. 바 높이가 56 이라 라벨은 한 줄을 지킨다(넘치면 "…")
 const TopNavigationPrimaryButton = React.forwardRef<HTMLButtonElement, Omit<ButtonProps, "variant" | "size">>(({ className, ...props }, ref) => (
-  <Button ref={ref} variant="brandSolid" size="small" data-slot="top-navigation-primary-button" className={cn("mr-x2", className)} {...props} />
+  <Button ref={ref} variant="brandSolid" size="small" data-slot="top-navigation-primary-button" className={cn("mr-x2 whitespace-nowrap", className)} {...props} />
 ));
 TopNavigationPrimaryButton.displayName = "TopNavigationPrimaryButton";
 
