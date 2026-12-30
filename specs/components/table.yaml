@@ -214,7 +214,7 @@ rules:
         display: { value: List 줄, note: "768 미만은 표를 그리지 않습니다 — 줄마다 List 의 누르는 줄(list.yaml)입니다. 넘김 줄 대신 끝없이 불러옵니다(infinite-list.yaml)" }
         overflowX: { value: visible, note: "가로로 밀지 않습니다" }
       cell:
-        display: { value: "제목 · 설명 · 값", note: "첫 열 → 제목(t5 16 / 22), 다음 열 1 ~ 2개 → 설명(t3 13 · \" · \" 로 잇습니다), 핵심 숫자 하나 또는 상태 → 오른쪽 값(숫자는 t5 · 고정폭 숫자, 상태는 Badge). 나머지 열은 줄을 눌러 여는 상세에 둡니다" }
+        display: { value: "제목 · 설명 · 값", note: "첫 열 → 제목(t5 16 / 22), 다음 열 1 ~ 2개 → 설명(t3 13 · \" · \" 로 잇습니다 — 예 · 아니오와 뜻이 보이지 않는 숫자 · 날짜는 열 이름을 붙입니다), 핵심 숫자 하나 또는 상태 → 오른쪽 값(숫자는 t5 · 고정폭 숫자, 상태는 Badge). 나머지 열은 줄을 눌러 여는 상세에 둡니다" }
       checkbox:
         display: { value: 앞 체크 24, note: "고르는 표는 List 의 여럿 고르기(ListCheckItem) — 체크를 앞에 둡니다" }
       moreButton:
