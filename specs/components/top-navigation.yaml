@@ -144,7 +144,7 @@ rules:
     focused:
       focusRing:
         width: 2px
-        offset: { value: -2px, note: "상자 안쪽 — 붙은 이웃 버튼 · 화면 끝에 걸리지 않습니다" }
+        offset: { value: -2px, note: "버튼 — 상자 안쪽. 붙은 이웃 버튼 · 화면 끝에 걸리지 않습니다. 제목은 글을 감싸 바깥 2 · 모서리 r1 입니다" }
         color: $color-stroke-focus-ring
     disabled:
       iconButton:

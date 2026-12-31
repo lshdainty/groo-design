@@ -111,7 +111,7 @@
 | `enabled` | 버튼 바탕 없음 |
 | `hovered` | 웹 — 누름과 같은 바탕 `bg-layer-default-pressed`, 축소 없음 |
 | `pressed` | 상자 바탕 `bg-layer-default-pressed` + 2px 거리 축소 |
-| `focused` | 웹 · 앱 — 키보드 포커스에만 상자 안쪽 2px 링(터치에는 없음) |
+| `focused` | 웹 · 앱 — 키보드 포커스에만 그립니다(터치에는 없음). 버튼은 상자 안쪽 2px 링이고, 화면을 옮겨 초점을 받는 제목은 상자가 없어 글을 감싼 링입니다(바깥 2 · 모서리 `r1`, 말줄임이면 보이는 글까지 — DESIGN.md Focus ring 의 "글에 그리는 링") |
 | `disabled` | 아이콘 · 글 `fg-disabled` — 흐리게 하지 않습니다 |
 
 [그림: 상태 — 기본 · 호버 · 누름 · 포커스 · 막힘](../../site/components/specs/top-navigation.tsx#states)
