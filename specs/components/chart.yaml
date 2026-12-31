@@ -107,7 +107,7 @@ rules:
       tooltipRow:
         typography: $text-t3
         foreground: { value: $color-fg-neutral-subtle, note: "라벨(계열 이름) — 덧붙인 정보라 축 · 툴팁 머리와 같은 subtle(글자 역할). 떠 있는 면 위 5.50 · 다크 5.27. 값은 fg-neutral · 700 · 고정폭 숫자, 오른쪽 맞춤. 돈은 줄이지 않고 원까지" }
-        gap: { value: $spacing-x1_5, note: "네모 ↔ 라벨 · 라벨 ↔ 값은 12 이상" }
+        gap: { value: $spacing-x1_5, note: "네모 ↔ 라벨 · 라벨 ↔ 값은 12 이상. 옆에서 라벨이 세 줄 이상이면 값이 라벨 아래(사이 0) 오른쪽 끝" }
       swatch:
         size: { value: 8px, note: "툴팁 — 도넛 범례는 10" }
         radius: { value: 2px, note: "모서리 2 — 네모(■)" }
