@@ -183,7 +183,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 |---|---|
 | **WCAG 1.4.3** Color contrast(글자 ≥ 4.5:1) | 제목 · 설명 `fg-neutral` 떠 있는 표면 위 16.41 · 다크 11.62 ✓. 버튼 글자는 [Button](button.md) 의 검증 |
 | **WCAG 1.4.4** Resize text | 제목 · 설명 · 버튼 글이 글자 크기 설정을 따라 커지고, 폭은 그대로 둔 채 높이가 늘어납니다 — 넘치면 확인창 전체가 스크롤되어 글이 잘리지 않습니다 ✓ |
-| **WCAG 2.4.3** Focus order | 열면 확인창으로, 닫으면 연 자리로 갑니다. 열린 동안 초점이 확인창 안을 돕니다 |
+| **WCAG 2.4.3** Focus order | 열면 확인창으로, 닫으면 연 자리로 갑니다. 열린 동안 초점이 확인창 안을 보이는 차례로 돕니다 — 나란하면 취소 → 확정, 쌓이면 확정 → 취소. 처음 초점은 버튼이 아니라 확인창이라 바로 누른 `Enter` 가 확정하지 않습니다 |
 | **WCAG 2.5.8** Target Size — Minimum(AA ≥ 24×24) | 버튼 40 · 36 ✓ |
 | **WCAG 2.5.5** Target Size — Enhanced(AAA ≥ 44×44) | 버튼은 누르는 영역을 44 까지 넓힙니다(Button) ✓ |
 | **ARIA** | `role="alertdialog"` + `aria-modal="true"`, 제목 `aria-labelledby` · 설명 `aria-describedby`. 제목이 없으면 `aria-label` 로 묻는 말을 답니다 |

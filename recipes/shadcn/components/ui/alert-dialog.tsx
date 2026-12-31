@@ -22,7 +22,7 @@ import { useInputButtonSurface } from "@/components/ui/input-button";
  * 열린 동안 확인창 안을 돌며, 닫으면 연 자리(트리거, 없으면 열 때 초점이 있던 곳)로 돌아간다. role="alertdialog" + aria-modal.
  * 버튼은 1280 미만 medium 40 · 이상 small 36 — Footer 가 Input Button 과 같은 경계(useInputButtonSurface)로 정해,
  * 크기를 주지 않은 바로 아래 자식에 넣는다. 배치는 CSS 가 정한다 — 버튼마다 반 폭(사이 8)을 바탕으로 두고 글 폭보다 줄지
- * 않게 해, 한쪽이 반을 넘으면 줄이 넘어가고(wrap-reverse) 둘째(확정)가 위로 간다. DOM 순서는 늘 [취소] [확정] 이다.
+ * 않게 해, 한쪽이 반을 넘으면 줄이 넘어가고(wrap-reverse) 둘째(확정)가 위로 간다. Tab · 낭독 차례는 보이는 차례다 — 나란하면 [취소] [확정], 쌓이면 [확정] [취소].
  * 딤 z-alert 300 · 확인창 z-alert-content 301(specs/z-index.md L5) — 열린 대화상자 · 시트 위에 뜬다. 딤은 overlay-dim(라이트 0.50 · 다크 0.65).
  * 모션: 200ms enter-expressive 로 1.3 배에서 줄며 나타나고 100ms exit 로 줄지 않고 사라진다(딤은 100ms 로 나타나고 사라진다).
  * 모션 줄이기면 150ms 서서히 나타난다.

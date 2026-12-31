@@ -226,6 +226,8 @@
 
 이 판정은 부품 하나가 맡습니다 — 웹 `ResponsivePair` · 앱 `PResponsivePair`(자식 둘 — 보조 버튼 · 주 버튼 순서, 쌓이면 주 버튼이 위). 시트 · 확인창 바닥의 짝 버튼도 이 부품을 씁니다 — 같은 판정을 바닥마다 따로 적지 않습니다.
 
+**Tab · 화면 낭독기의 차례는 보이는 차례입니다** — 나란하면 보조 → 주, 쌓이면 위에 선 주 → 보조입니다. 지우는 확인창도 같습니다. 버튼에 초점이 있거나 로딩 중일 때 글자 크기 · 폭이 바뀌어 차례가 뒤집혀도 초점과 로딩은 그 버튼에 남습니다. 웹은 CSS 만으로는 보이는 자리만 바뀌고 차례가 남으므로 `useVisualOrder` 가 DOM 의 차례를 맞춥니다([Dialog](dialog.md) 바닥도 함께 씁니다).
+
 [그림: 넘칠 땐 세로로](../../site/components/specs/button.tsx#long-label)
 
 ### 아이콘
@@ -420,6 +422,7 @@ import { Button, ResponsivePair } from "@/components/ui/button"
 | **WCAG 1.4.4** Resize text | 라벨이 글자 크기 설정을 따라 커지고, 한 줄에 들지 않으면 줄을 바꿔 상자가 글을 따라 늘어납니다 ✓. 아이콘은 글이 아니라 크기를 그대로 둡니다 |
 | **WCAG 2.5.8** Target Size — Minimum(AA, 24×24) | 네 크기 모두 통과 |
 | **WCAG 2.5.5** Target Size — Enhanced(AAA, 44×44) | 보이는 크기는 `large` 48 만 넘지만, 누르는 영역을 44 까지 넓혀 모두 통과 |
+| **WCAG 2.4.3** Focus order | 짝 버튼이 쌓이면 초점도 보이는 차례(위 → 아래)로 갑니다 ✓ |
 | **WCAG 2.4.7** Focus visible | 키보드 포커스에만 링(`focus-visible`) — 앱도 키보드로 옮길 때만 같은 링 |
 | **ARIA** | `<button>` 기본. 아이콘만이면 `aria-label` 필수. 로딩이면 `aria-busy="true"`. `asChild` 로 `<a>` 를 쓸 때 `role="button"` 을 따로 달지 않습니다 |
 | **모션 줄이기** | 축소를 하지 않습니다 — 누름은 색으로만 |
