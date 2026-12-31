@@ -114,10 +114,9 @@ const TEXT_T5 =
   "text-[length:clamp(var(--text-t5-static),var(--text-t5),calc(var(--text-t5-static)*1.2))] leading-[clamp(var(--text-t5-static--line-height),var(--text-t5--line-height),calc(var(--text-t5-static--line-height)*1.2))]";
 
 // 제목 — 한 줄 말줄임 · 700, 오른쪽 자리 앞 8 은 TopNavigationActions 가 비운다. 화면을 옮기면 초점을 받는다(링은 키보드로 왔을 때만)
-const TITLE = [
-  "m-0 min-w-0 flex-1 truncate font-bold text-fg-neutral",
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus-ring",
-].join(" ");
+// 제목은 상자 없는 글이라 링이 글을 감싼다(바깥 2 · 모서리 r1) — 칸을 다 차지하지 않고 mr-auto 로 오른쪽 버튼을 끝에 둔다
+const FOCUS_TEXT = "rounded-r1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus-ring";
+const TITLE = cn("m-0 mr-auto min-w-0 truncate font-bold text-fg-neutral", FOCUS_TEXT);
 // root — 화면 끝에서 16(바의 6 + 10). standard — ← 다음 6 = 화면 끝에서 56(왼쪽 버튼이 없으면 50 을 띄워 같은 자리)
 const TITLE_TYPE: Record<Exclude<TopNavigationType, "desktop">, string> = {
   root: cn("ml-[10px]", TEXT_T8),
@@ -368,7 +367,7 @@ TopNavigationMenuButton.displayName = "TopNavigationMenuButton";
 
 // ── 데스크톱 본문 제목 ───────────────────────────────────────
 // 제목 h1 — 26 / 35 · 700. 홀로 서면 머리 아래 20, 제목 줄 안에서는 줄이 20 을 갖는다
-const SCREEN_TITLE = "m-0 font-sans text-screen-title font-bold text-fg-neutral";
+const SCREEN_TITLE = "m-0 w-fit max-w-full font-sans text-screen-title font-bold text-fg-neutral";
 // 제목 줄 — 제목 덩어리(제목 + 설명) 왼쪽 · 버튼 오른쪽(사이 16), 버튼은 덩어리 아래 끝에 맞춘다
 const SCREEN_TITLE_ROW = "mt-nav-to-title flex items-end gap-x4";
 const SCREEN_DESCRIPTION = "m-0 mt-x0_5 text-t5 font-normal text-fg-neutral-muted break-keep [overflow-wrap:break-word]";
@@ -388,7 +387,7 @@ const ScreenTitle = React.forwardRef<HTMLHeadingElement, ScreenTitleProps>(({ de
       tabIndex={-1}
       data-screen-title=""
       data-slot="screen-title"
-      className={cn(SCREEN_TITLE, description == null && actions == null && "mt-nav-to-title", FOCUS_INSIDE, className)}
+      className={cn(SCREEN_TITLE, description == null && actions == null && "mt-nav-to-title", FOCUS_TEXT, className)}
       {...props}
     />
   );
