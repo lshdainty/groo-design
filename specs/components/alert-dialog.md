@@ -96,7 +96,7 @@
 
 ### 확정 버튼 — 되돌릴 수 없으면 Critical
 
-지우는 · 잃는 확정은 `criticalSolid`, 그 밖의 확정은 `neutralSolid`, 취소는 `neutralWeak` 입니다. Critical 은 확정에만 쓰고, 취소를 빨갛게 칠하지 않습니다. 확정은 이 둘뿐이고 `brandSolid` 확정은 두지 않습니다 — Button 의 `brandSolid` 는 서비스 중심 동작 하나에만 쓰기 때문입니다. 확정과 보조의 중요도 차이도 확정 색으로만 가릅니다 — 확정을 위에 두고 보조를 글 버튼으로 낮추는 배치는 두지 않습니다.
+지우는 · 잃는 확정은 `criticalSolid`, 그 밖의 확정은 `neutralSolid`, 취소는 `neutralWeak` 입니다. 가르는 기준은 되돌릴 수 있는가입니다 — 삭제 · 이용 해지는 되돌릴 수 없어 `criticalSolid`, 로그아웃(다시 로그인) · 구독 해지(다시 시작)는 `neutralSolid` 입니다. Critical 은 확정에만 쓰고, 취소를 빨갛게 칠하지 않습니다. 확정은 이 둘뿐이고 `brandSolid` 확정은 두지 않습니다 — Button 의 `brandSolid` 는 서비스 중심 동작 하나에만 쓰기 때문입니다. 확정과 보조의 중요도 차이도 확정 색으로만 가릅니다 — 확정을 위에 두고 보조를 글 버튼으로 낮추는 배치는 두지 않습니다.
 
 [그림: 확정 — 지우기는 Critical · 취소를 Critical 로](../../site/components/specs/alert-dialog.tsx#tone-guide)
 
