@@ -3311,7 +3311,7 @@ groo 가 사용자에게 말하는 방법입니다. 심플하고 믿음직하게
 #### 접근성
 
 - WCAG 2.4.11(Focus Appearance, AA): 링은 이웃 표면과 3:1 이상이고, 컴포넌트 둘레에 2 CSS px 이상이며, 포커스 아닌 상태와 3:1 이상 차이 납니다 — 모든 브랜드의 `stroke-focus-ring` 이 지킵니다.
-- WCAG 2.4.12(Focus Not Obscured, AA): 포커스 받은 요소가 고정 머리 · 떠 있는 표면에 다 가리지 않게 합니다 — 고정 머리 아래로 포커스가 가면 `scroll-margin-top: <머리 높이>` 로 스크롤합니다.
+- WCAG 2.4.12(Focus Not Obscured, AA): 포커스 받은 요소가 고정 머리 · 떠 있는 표면에 다 가리지 않게 합니다 — 고정 머리 아래로 포커스가 가면 `scroll-margin-top: <머리 높이>` 로 스크롤합니다. 떠 있는 하단 탭 바에 가릴 때도 요소와 링이 펼친 바 위에 다 보일 만큼만 올립니다. 이미 다 보이면 움직이지 않습니다.
 - `:focus` 가 아니라 `focus-visible` 만 씁니다 — `:focus` 에 그리면 누른 뒤에도 링이 남아 어지럽습니다.
 - 다크 모드는 `[data-theme="dark"]` · `prefers-color-scheme: dark` 블록이 `--color-stroke-focus-ring` 을 다크 값으로 바꿉니다.
 
