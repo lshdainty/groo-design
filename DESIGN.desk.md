@@ -3151,7 +3151,7 @@ groo 가 사용자에게 말하는 방법입니다. 심플하고 믿음직하게
 - 낱말마다 대문자(Title Case)로 쓰지 않습니다 — `Budget Settings` · `Add Budget` 로 쓰지 않습니다. 한국어처럼 한 가지 규칙이라 웹 · 앱이 같게 맞고, 짧은 낱말이 많은 화면에서 읽기 쉽기 때문입니다.
 - 고유명사(서비스 · 기관 · 브랜드 이름)는 원래 표기 그대로입니다 — `Damda` · `Toss` · 카드사 이름.
 - 문장 안에서 화면 이름을 부를 때는 메뉴에 보이는 그대로 씁니다 — 화면 이름의 첫 글자 대문자를 그대로 둡니다(`Go to Accounts & cards` · `Couldn't open Stocks` · `Add them in Settings → Accounts & cards.`). `Go to accounts & cards` · `Couldn't open securities` 로 쓰지 않습니다. 사용자가 문장 속 글자를 메뉴에서 그대로 찾아 갈 수 있게 하기 위해서입니다. 화면으로 가는 이름이 아니라 내용을 말하는 일반명사는 소문자입니다(`December ledger`).
-- 가운뎃점(·)으로 늘어놓은 목록(설명 줄 등)은 한 문장으로 봅니다 — 첫 낱말만 대문자이고, 가운뎃점 뒤는 소문자입니다(`Goals · progress` · `Due · priority · tags` · `Category · trends · compare`). `Goals · Progress` · `Due · Priority · Tags` 로 쓰지 않습니다. 고유명사 · 약어는 원래 표기 그대로입니다(`CSV`).
+- 가운뎃점(·)으로 늘어놓은 목록(설명 줄 등)은 한 문장으로 봅니다 — 첫 낱말만 대문자이고, 가운뎃점 뒤는 소문자입니다(`Goals · progress` · `Due · priority · tags` · `Category · trends · compare`). `Goals · Progress` · `Due · Priority · Tags` 로 쓰지 않습니다. 고유명사 · 약어는 원래 표기 그대로입니다(`CSV`). 둘 가운데 하나를 고르는 칸의 이름은 영어에서 가운뎃점 · 빗금 대신 `or` 로 잇습니다(계좌 · 카드 — `Account or card`).
 - 가운뎃점 목록 규칙은 한 덩어리로 쓴 설명 · 안내 줄에만 적용합니다. 다른 자리에서도 따로 쓰이는 이름표 · 값을 " · " 로 이어 붙인 메타 줄은 칸마다 제 표기 그대로 둡니다 — 칸마다 첫 글자가 대문자입니다(`Expense −₩111,950 · Income ₩0` · `Annual fee ₩10,000 · Spending ₩300,000`). `Expense −₩111,950 · income ₩0` 로 쓰지 않습니다. 뒤 칸이 완전한 문장이어도 그 칸은 제 표기입니다(`Balance −₩111,950 · You spent ₩7,463 a day on average.`). 같은 이름은 어디서나 같은 꼴이어야 하기 때문입니다.
 - 낱말을 줄인 줄임말 뒤에는 마침표를 찍습니다(미국식) — `Avg. expense` · `vs. last month` · `Spending vs. limit %`. `Avg expense` · `vs last month` 로 쓰지 않습니다. 숫자 뒤에 붙는 단위 기호는 마침표 없이 씁니다 — `3 min ago` · `2 hr ago` · `≈ ₩2,500/mo` · 개수 줄임 `12K` · `1.2M`.
 
@@ -3360,7 +3360,7 @@ groo 가 사용자에게 말하는 방법입니다. 심플하고 믿음직하게
 
 #### A11y
 
-- WCAG 2.4.11 · 2.4.12 · 2.4.13 — 위 대비를 지킵니다. 고정 머리 아래로 포커스가 가면 `scroll-margin-top` 으로 스크롤합니다. 떠 있는 하단 탭 바에 가릴 때도 요소와 링이 펼친 바 위에 다 보일 만큼만 올립니다. 이미 다 보이면 움직이지 않습니다.
+- WCAG 2.4.11 · 2.4.12 · 2.4.13 — 위 대비를 지킵니다. 고정 머리 아래로 포커스가 가면 `scroll-margin-top` 으로 스크롤합니다. 떠 있는 하단 탭 바에 가릴 때도 요소와 링이 펼친 바 위에 다 보일 만큼만 올립니다. 이미 다 보이면 움직이지 않습니다. 스낵바가 떠 있으면 그 윗변까지를 가리는 것으로 셉니다. 초점이 온 뒤에 뜬 스낵바가 가릴 때는 화면을 움직이지 않습니다 — 몇 초 뒤 저절로 사라지고, 읽던 자리가 갑자기 밀리지 않게 하기 위해서입니다.
 - 다크 모드는 `[data-theme="dark"]` · `prefers-color-scheme: dark` 블록이 `--color-stroke-focus-ring` 을 다크 값으로 바꿉니다.
 
 ### Divider — Desk
