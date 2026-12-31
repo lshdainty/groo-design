@@ -3,7 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Button, type ButtonProps } from "@/components/ui/button";
+import { Button, useVisualOrder, type ButtonProps } from "@/components/ui/button";
 import { useLeaveConfirm } from "@/components/ui/alert-dialog";
 import {
   BottomSheet,
@@ -459,16 +459,20 @@ DialogBody.displayName = "DialogBody";
 // 바로 위가 끝 흐림 없는 본문이면 위 12 — 본문 아래 안쪽 4 와 합쳐 16(dialog.yaml footer.paddingTop)
 const FOOTER = "flex shrink-0 flex-wrap-reverse items-center justify-end gap-x2 px-x6 pb-x6 pt-x4 [[data-slot=dialog-body]:not([data-scroll-fog])+&]:pt-x3";
 const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, children, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="dialog-footer"
-      className={cn(FOOTER, className)}
-      {...props}
-    >
-      {withButtonSize(children, "small")}
-    </div>
-  ),
+  ({ className, children, ...props }, ref) => {
+    // 쌓이면 Tab · 낭독 차례도 보이는 차례를 따른다 — ResponsivePair 와 같다
+    const visual = useVisualOrder(withButtonSize(children, "small"));
+    return (
+      <div
+        ref={mergeRefs(ref, visual.ref)}
+        data-slot="dialog-footer"
+        className={cn(FOOTER, className)}
+        {...props}
+      >
+        {visual.children}
+      </div>
+    );
+  },
 );
 DialogFooter.displayName = "DialogFooter";
 
